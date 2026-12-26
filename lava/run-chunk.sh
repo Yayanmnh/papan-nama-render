@@ -6,8 +6,9 @@ IDX="$1"; OUT="$2"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 mkdir -p "$OUT"
 echo "== chunk $IDX, root $ROOT, out $OUT"
-which node npm python3 ffmpeg git
-node --version
+node --version; python3 --version
+command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+ffmpeg -version | head -1
 
 rm -rf /tmp/anim
 git clone --depth 1 https://github.com/artemnovitckii/claude-animation-skills.git /tmp/anim
