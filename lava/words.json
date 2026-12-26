@@ -1,0 +1,164 @@
+[
+  {
+    "line": 1,
+    "start": 0.15,
+    "end": 3.875,
+    "text": "Pagi ini, lantai warung Bu Rum berubah jadi lava. Beneran. Meleleh!",
+    "words": [
+      [
+        "Pagi",
+        0.15,
+        0.403
+      ],
+      [
+        "ini,",
+        0.403,
+        0.592
+      ],
+      [
+        "lantai",
+        0.592,
+        0.97
+      ],
+      [
+        "warung",
+        0.97,
+        1.35
+      ],
+      [
+        "Bu",
+        1.35,
+        1.476
+      ],
+      [
+        "Rum",
+        1.476,
+        1.666
+      ],
+      [
+        "berubah",
+        1.666,
+        2.107
+      ],
+      [
+        "jadi",
+        2.107,
+        2.36
+      ],
+      [
+        "lava.",
+        2.36,
+        2.739
+      ],
+      [
+        "Beneran.",
+        2.739,
+        3.307
+      ],
+      [
+        "Meleleh!",
+        3.307,
+        3.875
+      ]
+    ],
+    "file": "/home/hatch/workspace/di-kota-ini/roblox-skill/sampel-lava/suara/1.mp3"
+  },
+  {
+    "line": 2,
+    "start": 4.075,
+    "end": 6.413,
+    "text": "Sapi'i lompat ke bangku. Gorengannya hampir jatuh!",
+    "words": [
+      [
+        "Sapi'i",
+        4.075,
+        4.381
+      ],
+      [
+        "lompat",
+        4.381,
+        4.685
+      ],
+      [
+        "ke",
+        4.685,
+        4.787
+      ],
+      [
+        "bangku.",
+        4.787,
+        5.194
+      ],
+      [
+        "Gorengannya",
+        5.194,
+        5.752
+      ],
+      [
+        "hampir",
+        5.752,
+        6.057
+      ],
+      [
+        "jatuh!",
+        6.057,
+        6.413
+      ]
+    ],
+    "file": "/home/hatch/workspace/di-kota-ini/roblox-skill/sampel-lava/suara/2.mp3"
+  },
+  {
+    "line": 3,
+    "start": 6.613,
+    "end": 9.393,
+    "text": "Bu Rum santai saja. \"Sudah biasa, Pi. Tiap Senin.\"",
+    "words": [
+      [
+        "Bu",
+        6.613,
+        6.752
+      ],
+      [
+        "Rum",
+        6.752,
+        6.96
+      ],
+      [
+        "santai",
+        6.96,
+        7.377
+      ],
+      [
+        "saja.",
+        7.377,
+        7.794
+      ],
+      [
+        "\"Sudah",
+        7.794,
+        8.142
+      ],
+      [
+        "biasa,",
+        8.142,
+        8.489
+      ],
+      [
+        "Pi.",
+        8.489,
+        8.767
+      ],
+      [
+        "Tiap",
+        8.767,
+        9.045
+      ],
+      [
+        "Senin.\"",
+        9.045,
+        9.393
+      ]
+    ],
+    "file": "/home/hatch/workspace/di-kota-ini/roblox-skill/sampel-lava/suara/3.mp3"
+  }
+]
