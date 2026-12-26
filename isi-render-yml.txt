@@ -1,0 +1,45 @@
+name: Render Papan Nama
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        include:
+          - {start: 117, end: 214}
+          - {start: 214, end: 311}
+          - {start: 311, end: 408}
+          - {start: 408, end: 505}
+          - {start: 505, end: 600}
+          - {start: 704, end: 804}
+          - {start: 804, end: 904}
+          - {start: 904, end: 1004}
+          - {start: 1004, end: 1104}
+          - {start: 1104, end: 1200}
+          - {start: 1295, end: 1396}
+          - {start: 1396, end: 1497}
+          - {start: 1497, end: 1598}
+          - {start: 1598, end: 1699}
+          - {start: 1699, end: 1800}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-audit --no-fund
+      - run: WORKERS=2 node render.mjs ${{matrix.start}} ${{matrix.end}} out
+      - env:
+          GH_TOKEN: ${{github.token}}
+        run: |
+          tar -cf /tmp/frames.tar -C out .
+          mkdir /tmp/chunk && cp /tmp/frames.tar /tmp/chunk/ && cd /tmp/chunk
+          git init -q -b chunk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frames.tar && git commit -qm frames
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/frames-${{matrix.start}}-${{matrix.end}}
