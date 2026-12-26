@@ -1,0 +1,1 @@
+{"dependencies":{"puppeteer-core":"^26.3.0"},"description":"Render frame film Papan Nama Besok Jangan Dibuka Part 1 di GitHub Actions (headless Chrome SwiftShader, 720x1280 24fps)","engines":{"node":">=20"},"name":"papan-nama-render","private":true,"scripts":{"render":"node render.mjs"},"type":"module"}

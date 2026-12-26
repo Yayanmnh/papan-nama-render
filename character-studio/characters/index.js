@@ -1,0 +1,21 @@
+// index.js — pintu masuk character codebase.
+// Karakter itu codebase: satu builder, preset sebagai data, dipakai ulang
+// di studio, sheet model, preview QA, dan render film. Jangan gambar ulang
+// karakter di scene film; impor dari sini.
+
+export { makeCharacter } from './character.js';
+export { makeCreature } from './creature.js';
+export { BASE_CHARACTERS, resolvePreset } from './presets.js';
+export { POSES, POSE_NAMES, blendPose, resolvePose, EASE } from './poses.js';
+export { EXPRESSIONS, FACE_PARAMS, EXPRESSION_CHAINS, TRANSITION_DUR, CHANNEL_LAG,
+  drawFace, drawFaceParams, faceParams, blendFaceParams, expressionAt,
+  validateExpressionChain } from './faces.js';
+
+import { makeCharacter } from './character.js';
+import { makeCreature } from './creature.js';
+import { resolvePreset } from './presets.js';
+
+export function makeActor(presetInput) {
+  const preset = resolvePreset(presetInput);
+  return preset.creature ? makeCreature(preset) : makeCharacter(preset);
+}

@@ -1,0 +1,1233 @@
+[
+  {
+    "line": 1,
+    "start": 0.3,
+    "end": 3.815,
+    "speaker": "NARATOR",
+    "text": "Papan ini tahu siapa yang datang besok. Dan pagi ini, namanya SAPI'I.",
+    "words": [
+      {
+        "w": "Papan",
+        "start": 0.3,
+        "end": 0.598
+      },
+      {
+        "w": "ini",
+        "start": 0.598,
+        "end": 0.777
+      },
+      {
+        "w": "tahu",
+        "start": 0.777,
+        "end": 1.015
+      },
+      {
+        "w": "siapa",
+        "start": 1.015,
+        "end": 1.313
+      },
+      {
+        "w": "yang",
+        "start": 1.313,
+        "end": 1.551
+      },
+      {
+        "w": "datang",
+        "start": 1.551,
+        "end": 1.909
+      },
+      {
+        "w": "besok.",
+        "start": 1.909,
+        "end": 2.326
+      },
+      {
+        "w": "Dan",
+        "start": 2.326,
+        "end": 2.505
+      },
+      {
+        "w": "pagi",
+        "start": 2.505,
+        "end": 2.743
+      },
+      {
+        "w": "ini,",
+        "start": 2.743,
+        "end": 2.922
+      },
+      {
+        "w": "namanya",
+        "start": 2.922,
+        "end": 3.339
+      },
+      {
+        "w": "SAPI'I.",
+        "start": 3.339,
+        "end": 3.815
+      }
+    ],
+    "triggers": [
+      {
+        "phrase": "SAPI'I.",
+        "start": 3.339,
+        "end": 3.815
+      }
+    ],
+    "file": "suara-papan-nama/01_narator_papan-ini-tahu-siapa-yang-datang-besok-dan-pagi-.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 2,
+    "start": 4.165,
+    "end": 8.527,
+    "speaker": "NARATOR",
+    "text": "Kemarin papan itu menulis POLISI. Hurufnya bergeser sendiri. P-O-L-I-S-I.",
+    "words": [
+      {
+        "w": "Kemarin",
+        "start": 4.165,
+        "end": 4.65
+      },
+      {
+        "w": "papan",
+        "start": 4.65,
+        "end": 4.996
+      },
+      {
+        "w": "itu",
+        "start": 4.996,
+        "end": 5.204
+      },
+      {
+        "w": "menulis",
+        "start": 5.204,
+        "end": 5.688
+      },
+      {
+        "w": "POLISI.",
+        "start": 5.688,
+        "end": 6.242
+      },
+      {
+        "w": "Hurufnya",
+        "start": 6.242,
+        "end": 6.796
+      },
+      {
+        "w": "bergeser",
+        "start": 6.796,
+        "end": 7.35
+      },
+      {
+        "w": "sendiri.",
+        "start": 7.35,
+        "end": 7.973
+      },
+      {
+        "w": "P-O-L-I-S-I.",
+        "start": 7.973,
+        "end": 8.527
+      }
+    ],
+    "triggers": [
+      {
+        "phrase": "P-O-L-I-S-I.",
+        "start": 7.973,
+        "end": 8.527
+      }
+    ],
+    "file": "suara-papan-nama/02_narator_kemarin-papan-itu-menulis-polisi-hurufnya-berges.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 3,
+    "start": 8.877,
+    "end": 10.964,
+    "speaker": "NARATOR",
+    "text": "Bu Rum santai saja. \"Sudah biasa, Pi.\"",
+    "words": [
+      {
+        "w": "Bu",
+        "start": 8.877,
+        "end": 9.021
+      },
+      {
+        "w": "Rum",
+        "start": 9.021,
+        "end": 9.237
+      },
+      {
+        "w": "santai",
+        "start": 9.237,
+        "end": 9.669
+      },
+      {
+        "w": "saja.",
+        "start": 9.669,
+        "end": 10.1
+      },
+      {
+        "w": "\"Sudah",
+        "start": 10.1,
+        "end": 10.46
+      },
+      {
+        "w": "biasa,",
+        "start": 10.46,
+        "end": 10.82
+      },
+      {
+        "w": "Pi.\"",
+        "start": 10.82,
+        "end": 10.964
+      }
+    ],
+    "triggers": [],
+    "file": "suara-papan-nama/03_narator_bu-rum-santai-saja-sudah-biasa-pi.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 4,
+    "start": 11.314,
+    "end": 15.289,
+    "speaker": "NARATOR",
+    "text": "Lima menit kemudian, polisi beneran datang. Beli gorengan. Seribu.",
+    "words": [
+      {
+        "w": "Lima",
+        "start": 11.314,
+        "end": 11.579
+      },
+      {
+        "w": "menit",
+        "start": 11.579,
+        "end": 11.911
+      },
+      {
+        "w": "kemudian,",
+        "start": 11.911,
+        "end": 12.441
+      },
+      {
+        "w": "polisi",
+        "start": 12.441,
+        "end": 12.838
+      },
+      {
+        "w": "beneran",
+        "start": 12.838,
+        "end": 13.302
+      },
+      {
+        "w": "datang.",
+        "start": 13.302,
+        "end": 13.832
+      },
+      {
+        "w": "Beli",
+        "start": 13.832,
+        "end": 14.097
+      },
+      {
+        "w": "gorengan.",
+        "start": 14.097,
+        "end": 14.759
+      },
+      {
+        "w": "Seribu.",
+        "start": 14.759,
+        "end": 15.289
+      }
+    ],
+    "triggers": [],
+    "file": "suara-papan-nama/04_narator_lima-menit-kemudian-polisi-beneran-datang-beli-g.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 5,
+    "start": 15.639,
+    "end": 18.631,
+    "speaker": "NARATOR",
+    "text": "Sapi'i tidak bisa tidur. Besoknya dia datang paling pagi.",
+    "words": [
+      {
+        "w": "Sapi'i",
+        "start": 15.639,
+        "end": 15.991
+      },
+      {
+        "w": "tidak",
+        "start": 15.991,
+        "end": 16.285
+      },
+      {
+        "w": "bisa",
+        "start": 16.285,
+        "end": 16.519
+      },
+      {
+        "w": "tidur.",
+        "start": 16.519,
+        "end": 16.93
+      },
+      {
+        "w": "Besoknya",
+        "start": 16.93,
+        "end": 17.399
+      },
+      {
+        "w": "dia",
+        "start": 17.399,
+        "end": 17.575
+      },
+      {
+        "w": "datang",
+        "start": 17.575,
+        "end": 17.927
+      },
+      {
+        "w": "paling",
+        "start": 17.927,
+        "end": 18.279
+      },
+      {
+        "w": "pagi.",
+        "start": 18.279,
+        "end": 18.631
+      }
+    ],
+    "triggers": [],
+    "file": "suara-papan-nama/05_narator_sapi-i-tidak-bisa-tidur-besoknya-dia-datang-pali.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 6,
+    "start": 18.981,
+    "end": 21.584,
+    "speaker": "NARATOR",
+    "text": "Papan itu sudah berubah. Tulisannya: SAPI'I.",
+    "words": [
+      {
+        "w": "Papan",
+        "start": 18.981,
+        "end": 19.307
+      },
+      {
+        "w": "itu",
+        "start": 19.307,
+        "end": 19.502
+      },
+      {
+        "w": "sudah",
+        "start": 19.502,
+        "end": 19.827
+      },
+      {
+        "w": "berubah.",
+        "start": 19.827,
+        "end": 20.413
+      },
+      {
+        "w": "Tulisannya:",
+        "start": 20.413,
+        "end": 21.064
+      },
+      {
+        "w": "SAPI'I.",
+        "start": 21.064,
+        "end": 21.584
+      }
+    ],
+    "triggers": [
+      {
+        "phrase": "SAPI'I.",
+        "start": 21.064,
+        "end": 21.584
+      }
+    ],
+    "file": "suara-papan-nama/06_narator_papan-itu-sudah-berubah-tulisannya-sapi-i.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 7,
+    "start": 21.934,
+    "end": 24.671,
+    "speaker": "NARATOR",
+    "text": "Sapi'i tersenyum. Berarti hari ini dia tamu istimewa.",
+    "words": [
+      {
+        "w": "Sapi'i",
+        "start": 21.934,
+        "end": 22.276
+      },
+      {
+        "w": "tersenyum.",
+        "start": 22.276,
+        "end": 22.904
+      },
+      {
+        "w": "Berarti",
+        "start": 22.904,
+        "end": 23.303
+      },
+      {
+        "w": "hari",
+        "start": 23.303,
+        "end": 23.531
+      },
+      {
+        "w": "ini",
+        "start": 23.531,
+        "end": 23.702
+      },
+      {
+        "w": "dia",
+        "start": 23.702,
+        "end": 23.873
+      },
+      {
+        "w": "tamu",
+        "start": 23.873,
+        "end": 24.101
+      },
+      {
+        "w": "istimewa.",
+        "start": 24.101,
+        "end": 24.671
+      }
+    ],
+    "triggers": [],
+    "file": "suara-papan-nama/07_narator_sapi-i-tersenyum-berarti-hari-ini-dia-tamu-istim.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 8,
+    "start": 25.021,
+    "end": 28.619,
+    "speaker": "NARATOR",
+    "text": "Tapi waktu dia masuk... Sapi'i sudah duduk di dalam. Sedang makan gorengan.",
+    "words": [
+      {
+        "w": "Tapi",
+        "start": 25.021,
+        "end": 25.243
+      },
+      {
+        "w": "waktu",
+        "start": 25.243,
+        "end": 25.519
+      },
+      {
+        "w": "dia",
+        "start": 25.519,
+        "end": 25.685
+      },
+      {
+        "w": "masuk...",
+        "start": 25.685,
+        "end": 26.073
+      },
+      {
+        "w": "Sapi'i",
+        "start": 26.073,
+        "end": 26.405
+      },
+      {
+        "w": "sudah",
+        "start": 26.405,
+        "end": 26.682
+      },
+      {
+        "w": "duduk",
+        "start": 26.682,
+        "end": 26.959
+      },
+      {
+        "w": "di",
+        "start": 26.959,
+        "end": 27.069
+      },
+      {
+        "w": "dalam.",
+        "start": 27.069,
+        "end": 27.457
+      },
+      {
+        "w": "Sedang",
+        "start": 27.457,
+        "end": 27.789
+      },
+      {
+        "w": "makan",
+        "start": 27.789,
+        "end": 28.066
+      },
+      {
+        "w": "gorengan.",
+        "start": 28.066,
+        "end": 28.619
+      }
+    ],
+    "triggers": [],
+    "file": "suara-papan-nama/08_narator_tapi-waktu-dia-masuk-sapi-i-sudah-duduk-di-dalam.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 9,
+    "start": 28.969,
+    "end": 33.505,
+    "speaker": "NARATOR",
+    "text": "Yang di dalam menoleh. Wajahnya sama. Kopyahnya sama. Senyumnya... lebih lebar.",
+    "words": [
+      {
+        "w": "Yang",
+        "start": 28.969,
+        "end": 29.221
+      },
+      {
+        "w": "di",
+        "start": 29.221,
+        "end": 29.347
+      },
+      {
+        "w": "dalam",
+        "start": 29.347,
+        "end": 29.662
+      },
+      {
+        "w": "menoleh.",
+        "start": 29.662,
+        "end": 30.229
+      },
+      {
+        "w": "Wajahnya",
+        "start": 30.229,
+        "end": 30.733
+      },
+      {
+        "w": "sama.",
+        "start": 30.733,
+        "end": 31.111
+      },
+      {
+        "w": "Kopyahnya",
+        "start": 31.111,
+        "end": 31.678
+      },
+      {
+        "w": "sama.",
+        "start": 31.678,
+        "end": 32.056
+      },
+      {
+        "w": "Senyumnya...",
+        "start": 32.056,
+        "end": 32.749
+      },
+      {
+        "w": "lebih",
+        "start": 32.749,
+        "end": 33.064
+      },
+      {
+        "w": "lebar.",
+        "start": 33.064,
+        "end": 33.505
+      }
+    ],
+    "triggers": [
+      {
+        "phrase": "lebih lebar.",
+        "start": 32.749,
+        "end": 33.505
+      }
+    ],
+    "file": "suara-papan-nama/09_narator_yang-di-dalam-menoleh-wajahnya-sama-kopyahnya-sa.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 10,
+    "start": 33.855,
+    "end": 37.219,
+    "speaker": "NARATOR",
+    "text": "Sapi'i lari ke gang samping. Di belakangnya, papan itu bergetar.",
+    "words": [
+      {
+        "w": "Sapi'i",
+        "start": 33.855,
+        "end": 34.216
+      },
+      {
+        "w": "lari",
+        "start": 34.216,
+        "end": 34.456
+      },
+      {
+        "w": "ke",
+        "start": 34.456,
+        "end": 34.576
+      },
+      {
+        "w": "gang",
+        "start": 34.576,
+        "end": 34.816
+      },
+      {
+        "w": "samping.",
+        "start": 34.816,
+        "end": 35.357
+      },
+      {
+        "w": "Di",
+        "start": 35.357,
+        "end": 35.477
+      },
+      {
+        "w": "belakangnya,",
+        "start": 35.477,
+        "end": 36.138
+      },
+      {
+        "w": "papan",
+        "start": 36.138,
+        "end": 36.438
+      },
+      {
+        "w": "itu",
+        "start": 36.438,
+        "end": 36.619
+      },
+      {
+        "w": "bergetar.",
+        "start": 36.619,
+        "end": 37.219
+      }
+    ],
+    "triggers": [],
+    "file": "suara-papan-nama/10_narator_sapi-i-lari-ke-gang-samping-di-belakangnya-papan.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 11,
+    "start": 37.569,
+    "end": 40.894,
+    "speaker": "NARATOR",
+    "text": "Huruf-hurufnya jatuh satu-satu. Lalu menyusun kalimat baru.",
+    "words": [
+      {
+        "w": "Huruf-hurufnya",
+        "start": 37.569,
+        "end": 38.385
+      },
+      {
+        "w": "jatuh",
+        "start": 38.385,
+        "end": 38.698
+      },
+      {
+        "w": "satu-satu.",
+        "start": 38.698,
+        "end": 39.326
+      },
+      {
+        "w": "Lalu",
+        "start": 39.326,
+        "end": 39.577
+      },
+      {
+        "w": "menyusun",
+        "start": 39.577,
+        "end": 40.079
+      },
+      {
+        "w": "kalimat",
+        "start": 40.079,
+        "end": 40.518
+      },
+      {
+        "w": "baru.",
+        "start": 40.518,
+        "end": 40.894
+      }
+    ],
+    "triggers": [],
+    "file": "suara-papan-nama/11_narator_huruf-hurufnya-jatuh-satu-satu-lalu-menyusun-kal.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 12,
+    "start": 41.394,
+    "end": 43.65,
+    "speaker": "NARATOR",
+    "text": "BESOK. JANGAN. BUKA. WARUNG.",
+    "words": [
+      {
+        "w": "BESOK.",
+        "start": 41.394,
+        "end": 41.938
+      },
+      {
+        "w": "JANGAN.",
+        "start": 41.938,
+        "end": 42.561
+      },
+      {
+        "w": "BUKA.",
+        "start": 42.561,
+        "end": 43.027
+      },
+      {
+        "w": "WARUNG.",
+        "start": 43.027,
+        "end": 43.65
+      }
+    ],
+    "triggers": [
+      {
+        "phrase": "BESOK. JANGAN. BUKA. WARUNG.",
+        "start": 41.394,
+        "end": 43.65
+      }
+    ],
+    "file": "suara-papan-nama/12_narator_besok-jangan-buka-warung.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 13,
+    "start": 44.0,
+    "end": 48.007,
+    "speaker": "NARATOR",
+    "text": "Malam itu Sapi'i memohon. Bu Rum menggeleng. \"Warung ini penghidupanku, Pi.\"",
+    "words": [
+      {
+        "w": "Malam",
+        "start": 44.0,
+        "end": 44.313
+      },
+      {
+        "w": "itu",
+        "start": 44.313,
+        "end": 44.501
+      },
+      {
+        "w": "Sapi'i",
+        "start": 44.501,
+        "end": 44.876
+      },
+      {
+        "w": "memohon.",
+        "start": 44.876,
+        "end": 45.44
+      },
+      {
+        "w": "Bu",
+        "start": 45.44,
+        "end": 45.565
+      },
+      {
+        "w": "Rum",
+        "start": 45.565,
+        "end": 45.753
+      },
+      {
+        "w": "menggeleng.",
+        "start": 45.753,
+        "end": 46.505
+      },
+      {
+        "w": "\"Warung",
+        "start": 46.505,
+        "end": 46.88
+      },
+      {
+        "w": "ini",
+        "start": 46.88,
+        "end": 47.068
+      },
+      {
+        "w": "penghidupanku,",
+        "start": 47.068,
+        "end": 47.882
+      },
+      {
+        "w": "Pi.\"",
+        "start": 47.882,
+        "end": 48.007
+      }
+    ],
+    "triggers": [],
+    "file": "suara-papan-nama/13_narator_malam-itu-sapi-i-memohon-bu-rum-menggeleng-warun.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 14,
+    "start": 48.357,
+    "end": 51.642,
+    "speaker": "NARATOR",
+    "text": "Jadi pagi besoknya, Sapi'i menunggu di depan warung yang masih tutup.",
+    "words": [
+      {
+        "w": "Jadi",
+        "start": 48.357,
+        "end": 48.58
+      },
+      {
+        "w": "pagi",
+        "start": 48.58,
+        "end": 48.803
+      },
+      {
+        "w": "besoknya,",
+        "start": 48.803,
+        "end": 49.248
+      },
+      {
+        "w": "Sapi'i",
+        "start": 49.248,
+        "end": 49.582
+      },
+      {
+        "w": "menunggu",
+        "start": 49.582,
+        "end": 50.027
+      },
+      {
+        "w": "di",
+        "start": 50.027,
+        "end": 50.139
+      },
+      {
+        "w": "depan",
+        "start": 50.139,
+        "end": 50.417
+      },
+      {
+        "w": "warung",
+        "start": 50.417,
+        "end": 50.751
+      },
+      {
+        "w": "yang",
+        "start": 50.751,
+        "end": 50.974
+      },
+      {
+        "w": "masih",
+        "start": 50.974,
+        "end": 51.252
+      },
+      {
+        "w": "tutup.",
+        "start": 51.252,
+        "end": 51.642
+      }
+    ],
+    "triggers": [],
+    "file": "suara-papan-nama/14_narator_jadi-pagi-besoknya-sapi-i-menunggu-di-depan-waru.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 15,
+    "start": 51.992,
+    "end": 54.417,
+    "speaker": "NARATOR",
+    "text": "Kunci masih tergantung. Pintu masih rapat.",
+    "words": [
+      {
+        "w": "Kunci",
+        "start": 51.992,
+        "end": 52.303
+      },
+      {
+        "w": "masih",
+        "start": 52.303,
+        "end": 52.614
+      },
+      {
+        "w": "tergantung.",
+        "start": 52.614,
+        "end": 53.36
+      },
+      {
+        "w": "Pintu",
+        "start": 53.36,
+        "end": 53.67
+      },
+      {
+        "w": "masih",
+        "start": 53.67,
+        "end": 53.981
+      },
+      {
+        "w": "rapat.",
+        "start": 53.981,
+        "end": 54.417
+      }
+    ],
+    "triggers": [],
+    "file": "suara-papan-nama/15_narator_kunci-masih-tergantung-pintu-masih-rapat.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 16,
+    "start": 54.767,
+    "end": 57.23,
+    "speaker": "NARATOR",
+    "text": "Tapi dari dalam... terdengar suara gorengan digoreng.",
+    "words": [
+      {
+        "w": "Tapi",
+        "start": 54.767,
+        "end": 54.976
+      },
+      {
+        "w": "dari",
+        "start": 54.976,
+        "end": 55.186
+      },
+      {
+        "w": "dalam...",
+        "start": 55.186,
+        "end": 55.553
+      },
+      {
+        "w": "terdengar",
+        "start": 55.553,
+        "end": 56.025
+      },
+      {
+        "w": "suara",
+        "start": 56.025,
+        "end": 56.287
+      },
+      {
+        "w": "gorengan",
+        "start": 56.287,
+        "end": 56.706
+      },
+      {
+        "w": "digoreng.",
+        "start": 56.706,
+        "end": 57.23
+      }
+    ],
+    "triggers": [],
+    "file": "suara-papan-nama/16_narator_tapi-dari-dalam-terdengar-suara-gorengan-digoren.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 17,
+    "start": 57.58,
+    "end": 62.154,
+    "speaker": "NARATOR",
+    "text": "Sapi'i menempelkan telinga. Di dalam, seseorang bersenandung. Suaranya... suara Bu Rum.",
+    "words": [
+      {
+        "w": "Sapi'i",
+        "start": 57.58,
+        "end": 57.932
+      },
+      {
+        "w": "menempelkan",
+        "start": 57.932,
+        "end": 58.577
+      },
+      {
+        "w": "telinga.",
+        "start": 58.577,
+        "end": 59.105
+      },
+      {
+        "w": "Di",
+        "start": 59.105,
+        "end": 59.222
+      },
+      {
+        "w": "dalam,",
+        "start": 59.222,
+        "end": 59.515
+      },
+      {
+        "w": "seseorang",
+        "start": 59.515,
+        "end": 60.043
+      },
+      {
+        "w": "bersenandung.",
+        "start": 60.043,
+        "end": 60.864
+      },
+      {
+        "w": "Suaranya...",
+        "start": 60.864,
+        "end": 61.45
+      },
+      {
+        "w": "suara",
+        "start": 61.45,
+        "end": 61.743
+      },
+      {
+        "w": "Bu",
+        "start": 61.743,
+        "end": 61.861
+      },
+      {
+        "w": "Rum.",
+        "start": 61.861,
+        "end": 62.154
+      }
+    ],
+    "triggers": [
+      {
+        "phrase": "suara Bu Rum.",
+        "start": 61.45,
+        "end": 62.154
+      }
+    ],
+    "file": "suara-papan-nama/17_narator_sapi-i-menempelkan-telinga-di-dalam-seseorang-be.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 18,
+    "start": 62.504,
+    "end": 66.098,
+    "speaker": "NARATOR",
+    "text": "Padahal Bu Rum baru saja datang dari arah pasar. Membawa belanjaan.",
+    "words": [
+      {
+        "w": "Padahal",
+        "start": 62.504,
+        "end": 62.93
+      },
+      {
+        "w": "Bu",
+        "start": 62.93,
+        "end": 63.052
+      },
+      {
+        "w": "Rum",
+        "start": 63.052,
+        "end": 63.235
+      },
+      {
+        "w": "baru",
+        "start": 63.235,
+        "end": 63.479
+      },
+      {
+        "w": "saja",
+        "start": 63.479,
+        "end": 63.722
+      },
+      {
+        "w": "datang",
+        "start": 63.722,
+        "end": 64.088
+      },
+      {
+        "w": "dari",
+        "start": 64.088,
+        "end": 64.332
+      },
+      {
+        "w": "arah",
+        "start": 64.332,
+        "end": 64.575
+      },
+      {
+        "w": "pasar.",
+        "start": 64.575,
+        "end": 65.002
+      },
+      {
+        "w": "Membawa",
+        "start": 65.002,
+        "end": 65.428
+      },
+      {
+        "w": "belanjaan.",
+        "start": 65.428,
+        "end": 66.098
+      }
+    ],
+    "triggers": [],
+    "file": "suara-papan-nama/18_narator_padahal-bu-rum-baru-saja-datang-dari-arah-pasar-.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 19,
+    "start": 66.448,
+    "end": 70.399,
+    "speaker": "NARATOR",
+    "text": "Mereka berdua menatap papan itu. Hurufnya bergeser lagi. Pelan-pelan.",
+    "words": [
+      {
+        "w": "Mereka",
+        "start": 66.448,
+        "end": 66.824
+      },
+      {
+        "w": "berdua",
+        "start": 66.824,
+        "end": 67.201
+      },
+      {
+        "w": "menatap",
+        "start": 67.201,
+        "end": 67.64
+      },
+      {
+        "w": "papan",
+        "start": 67.64,
+        "end": 67.953
+      },
+      {
+        "w": "itu.",
+        "start": 67.953,
+        "end": 68.267
+      },
+      {
+        "w": "Hurufnya",
+        "start": 68.267,
+        "end": 68.768
+      },
+      {
+        "w": "bergeser",
+        "start": 68.768,
+        "end": 69.27
+      },
+      {
+        "w": "lagi.",
+        "start": 69.27,
+        "end": 69.646
+      },
+      {
+        "w": "Pelan-pelan.",
+        "start": 69.646,
+        "end": 70.399
+      }
+    ],
+    "triggers": [],
+    "file": "suara-papan-nama/19_narator_mereka-berdua-menatap-papan-itu-hurufnya-bergese.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 20,
+    "start": 70.899,
+    "end": 71.911,
+    "speaker": "NARATOR",
+    "text": "SUDAH DIBILANG.",
+    "words": [
+      {
+        "w": "SUDAH",
+        "start": 70.899,
+        "end": 71.236
+      },
+      {
+        "w": "DIBILANG.",
+        "start": 71.236,
+        "end": 71.911
+      }
+    ],
+    "triggers": [
+      {
+        "phrase": "SUDAH DIBILANG.",
+        "start": 70.899,
+        "end": 71.911
+      }
+    ],
+    "file": "suara-papan-nama/20_narator_sudah-dibilang.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  },
+  {
+    "line": 21,
+    "start": 72.461,
+    "end": 74.16,
+    "speaker": "NARATOR",
+    "text": "PART 2 — SIAPA YANG BUKA WARUNG?",
+    "words": [
+      {
+        "w": "PART",
+        "start": 72.461,
+        "end": 72.713
+      },
+      {
+        "w": "2",
+        "start": 72.713,
+        "end": 72.776
+      },
+      {
+        "w": "—",
+        "start": 72.776,
+        "end": 72.839
+      },
+      {
+        "w": "SIAPA",
+        "start": 72.839,
+        "end": 73.153
+      },
+      {
+        "w": "YANG",
+        "start": 73.153,
+        "end": 73.405
+      },
+      {
+        "w": "BUKA",
+        "start": 73.405,
+        "end": 73.657
+      },
+      {
+        "w": "WARUNG?",
+        "start": 73.657,
+        "end": 74.16
+      }
+    ],
+    "triggers": [],
+    "file": "suara-papan-nama/21_narator_part-2-siapa-yang-buka-warung.mp3",
+    "voice": "Brave Cloud — pria muda Indonesia energetik/ringan",
+    "voice_id": "avocado_v2:vg_id_m22",
+    "speed": 125
+  }
+]
