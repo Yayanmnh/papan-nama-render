@@ -30,7 +30,7 @@ lines = head.rstrip().splitlines()
 while lines and (lines[-1].startswith('// #') or set(lines[-1]) <= set('/# ')):
     lines.pop()
 (work / 'scene-lava.html').write_text('\n'.join(lines) + '\n' + scene + '\n</script>\n</div>\n</body></html>\n')
-dur = 10 / 15
+dur = 5 / 15
 spec = {"lines": ["lantainya", "adalah", "LAVA"], "oof": "oof",
         "board": ["WARUNG", "BU RUM"], "hoodie": "#d92b2b", "beanie": "#141414",
         "template": "scene-lava.html", "hold": dur - 4.4, "t0": idx * dur,
