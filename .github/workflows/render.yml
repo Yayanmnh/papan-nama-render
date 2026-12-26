@@ -1,1 +1,84 @@
 
+name: Render Papan Nama
+
+# Render sisa frame film "Papan Nama Besok Jangan Dibuka — Part 1".
+# 316/1800 frame sudah jadi lokal (0-116, 600-703, 1200-1294), jadi matrix
+# ini hanya merender 1484 frame yang belum ada, 15 job paralel.
+# Push ke main langsung memicu render (konektor Muse tidak punya tool
+# workflow_dispatch), workflow_dispatch tetap ada untuk re-run manual.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    name: frame ${{ matrix.start }}-${{ matrix.end }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        include:
+          - { start: 117, end: 214 }
+          - { start: 214, end: 311 }
+          - { start: 311, end: 408 }
+          - { start: 408, end: 505 }
+          - { start: 505, end: 600 }
+          - { start: 704, end: 804 }
+          - { start: 804, end: 904 }
+          - { start: 904, end: 1004 }
+          - { start: 1004, end: 1104 }
+          - { start: 1104, end: 1200 }
+          - { start: 1295, end: 1396 }
+          - { start: 1396, end: 1497 }
+          - { start: 1497, end: 1598 }
+          - { start: 1598, end: 1699 }
+          - { start: 1699, end: 1800 }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install puppeteer-core (Chrome pakai bawaan runner)
+        run: npm install --no-audit --no-fund
+
+      - name: Render chunk ${{ matrix.start }}-${{ matrix.end }}
+        env:
+          WORKERS: "2"
+        run: node render.mjs ${{ matrix.start }} ${{ matrix.end }} out
+
+      - name: Upload frame chunk
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.start }}-${{ matrix.end }}
+          path: out/*.jpg
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+      # Artifact Actions butuh auth untuk diunduh; konektor Muse tidak
+      # punya token itu. Jadi chunk juga di-commit ke branch sendiri
+      # frames-<start>-<end> sebagai frames.tar, bisa diunduh publik via
+      # raw.githubusercontent.com. Tiap job branch-nya sendiri, tanpa race.
+      - name: Commit chunk ke branch frames-${{ matrix.start }}-${{ matrix.end }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tar -cf frames.tar -C out .
+          mkdir -p /tmp/chunk && cp frames.tar /tmp/chunk/
+          cd /tmp/chunk
+          git init -q -b chunk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frames.tar
+          git commit -qm "frames ${{ matrix.start }}-${{ matrix.end }}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            HEAD:refs/heads/frames-${{ matrix.start }}-${{ matrix.end }}
