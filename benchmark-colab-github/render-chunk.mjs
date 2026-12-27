@@ -7,13 +7,16 @@
 //
 // Pakai: node render-chunk.mjs <dirWeb> <mulai> <selesai> <dirKeluar>
 //   dirWeb = folder hasil rakitan scaffold (render.html + story.js + subs.json)
-// Chrome: CHROME_PATH env, default google-chrome di PATH runner.
+// Chrome: dicari berurutan dari CHROME_BIN/CHROME_PATH, nama umum di PATH
+// (google-chrome-stable, google-chrome, chromium, chromium-browser), lalu
+// path absolut umum — runner GitHub tidak selalu punya 'google-chrome'.
 // Subtitle satu kata: subs.json ditulis SEBELUM render (perbaikan terkunci
 // dari film Antri — tools/subs.py mereka menolak karaoke <0,45 dtk).
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
+import { execFileSync } from 'node:child_process';
 
 const [dirWeb, mulaiS, selesaiS, dirKeluar] = process.argv.slice(2);
 const mulai = +mulaiS, selesai = +selesaiS;
@@ -33,9 +36,34 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
 
+function cariChrome() {
+  const kandidat = [process.env.CHROME_BIN, process.env.CHROME_PATH,
+    'google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser',
+    '/usr/bin/google-chrome-stable', '/usr/bin/google-chrome',
+    '/usr/bin/chromium', '/usr/bin/chromium-browser',
+    '/opt/google/chrome/chrome', '/snap/bin/chromium'].filter(Boolean);
+  for (const k of kandidat) {
+    if (k.includes('/') && fs.existsSync(k)) return k;
+    if (!k.includes('/')) {
+      try {
+        const hasil = execFileSync('which', [k], { encoding: 'utf8' }).trim();
+        if (hasil && fs.existsSync(hasil)) return hasil;
+      } catch { /* lanjut kandidat berikutnya */ }
+    }
+  }
+  return null;
+}
+const chromePath = cariChrome();
+console.log('CHROME=' + (chromePath || 'TIDAK_DITEMUKAN'));
+if (!chromePath) {
+  console.error('Chrome/Chromium tidak ditemukan di runner (env, PATH, /usr/bin dicek semua).');
+  server.close();
+  process.exit(1);
+}
+
 const t0 = Date.now();
 const browser = await puppeteer.launch({
-  executablePath: process.env.CHROME_PATH || 'google-chrome',
+  executablePath: chromePath,
   headless: 'new',
   args: ['--no-sandbox', '--disable-dev-shm-usage', '--mute-audio',
     '--force-device-scale-factor=1', '--ignore-gpu-blocklist',
@@ -55,17 +83,33 @@ await page.goto(`http://127.0.0.1:${port}/render.html`, { waitUntil: 'load' });
 
 // Tunggu mesin siap: flag ready / TOTAL terisi (nama global diprobe di
 // langkah pertama workflow; harness menerima beberapa nama umum).
-await page.waitForFunction(() =>
-  window.__ready || window.ready || (window.TOTAL > 0) ||
-  document.querySelector('canvas'), { timeout: 120000 });
+async function probeHalaman() {
+  try {
+    return await page.evaluate(() => ({
+      total: window.TOTAL ?? null,
+      punyaRenderFrame: typeof window.renderFrame === 'function',
+      adaCanvas: !!document.querySelector('canvas'),
+      kunci: Object.keys(window).filter(k => /render|total|ready|frame/i.test(k)),
+    }));
+  } catch (e) { return { probeGagal: e.message }; }
+}
+let siap = true;
+try {
+  await page.waitForFunction(() =>
+    window.__ready || window.ready || (window.TOTAL > 0) ||
+    document.querySelector('canvas'), { timeout: 120000 });
+} catch { siap = false; }
 
-const info = await page.evaluate(() => ({
-  total: window.TOTAL ?? null,
-  punyaRenderFrame: typeof window.renderFrame === 'function',
-  kunci: Object.keys(window).filter(k => /render|total|ready|frame/i.test(k)),
-}));
+// PROBE + GALAT_HALAMAN selalu dicetak, termasuk saat timeout —
+// supaya log menunjukkan sebabnya, bukan exit bisu.
+const info = await probeHalaman();
 console.log('PROBE', JSON.stringify(info));
 if (galat.length) console.error('GALAT_HALAMAN', galat.slice(0, 20).join('\n'));
+if (!siap) {
+  console.error('Timeout 120 detik menunggu mesin siap — cek PROBE + GALAT_HALAMAN di atas.');
+  await browser.close(); server.close();
+  process.exit(1);
+}
 if (!info.punyaRenderFrame) {
   console.error('renderFrame tidak ditemukan — cek PROBE + GALAT_HALAMAN di atas.');
   await browser.close(); server.close();
