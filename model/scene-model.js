@@ -14,11 +14,11 @@ PROPS.cloud(scene, -12, 14, -17, 1.1); PROPS.cloud(scene, 13, 15.5, -19, 1.3);
 
 // ---------- preset karakter persis kit ----------
 const prBudiPiyama = { skin: '#c98a5a', shirt: '#7fb2e5', stripe: '#ffffff', pants: '#5b8fd6', shoes: '#f07d1a', sole: '#c95f10', hair: ['short', '#141414'] };
-const prBudiPresiden = { skin: '#c98a5a', shirt: '#f7f7f7', stripe: '#f7f7f7', pants: '#23232e', shoes: '#141414', sole: '#333333', hair: ['short', '#141414'] };
-const prAjudan = { skin: '#d9a878', shirt: '#f7f7f7', stripe: '#f7f7f7', pants: '#1c1c22', shoes: '#141414', sole: '#333333', hair: ['short', '#2a2a2a'] };
-const prDewanA = { skin: '#b97a4a', shirt: '#f7f7f7', stripe: '#f7f7f7', pants: '#3a3a44', shoes: '#141414', sole: '#333333', hair: ['short', '#9a9a9a'] };
-const prDewanB = { skin: '#d9a878', shirt: '#f7f7f7', stripe: '#f7f7f7', pants: '#5d2f7d', skirt: '#4a2566', shoes: '#8a5a35', sole: '#6b4226', hair: ['buns', '#141414'], face: { blush: true } };
-const prDewanC = { skin: '#8a5a35', shirt: '#f7f7f7', stripe: '#f7f7f7', pants: '#6b4226', shoes: '#141414', sole: '#333333', hair: ['short', '#141414'] };
+const prBudiPresiden = { skin: '#c98a5a', shirt: '#232c4a', stripe: '#232c4a', pants: '#23232e', shoes: '#141414', sole: '#333333', hair: ['short', '#141414'] };
+const prAjudan = { skin: '#d9a878', shirt: '#1c1c22', stripe: '#1c1c22', pants: '#1c1c22', shoes: '#141414', sole: '#333333', hair: ['short', '#2a2a2a'] };
+const prDewanA = { skin: '#b97a4a', shirt: '#3a3a44', stripe: '#3a3a44', pants: '#3a3a44', shoes: '#141414', sole: '#333333', hair: ['short', '#9a9a9a'] };
+const prDewanB = { skin: '#d9a878', shirt: '#4a2566', stripe: '#4a2566', pants: '#5d2f7d', skirt: '#4a2566', shoes: '#8a5a35', sole: '#6b4226', hair: ['buns', '#141414'], face: { blush: true } };
+const prDewanC = { skin: '#8a5a35', shirt: '#6b4226', stripe: '#6b4226', pants: '#6b4226', shoes: '#141414', sole: '#333333', hair: ['short', '#141414'] };
 const prPasukan = { skin: '#c98a5a', shirt: '#5a7038', stripe: '#5a7038', pants: '#44542a', shoes: '#2e2e2e', sole: '#1c1c1c', hair: ['short', '#141414'] };
 const prWarga = [
   { skin: '#d9a878', shirt: '#2e9e4f', stripe: '#ffffff', pants: '#3a5a8c', shoes: '#f7f7f7', sole: '#cccccc', hair: ['short', '#141414'] },
@@ -40,11 +40,12 @@ function prJas(x, z, yaw, col, big) {
   const g = group(scene, x, 0, z); g.rotation.y = yaw * D;
   const w = big ? 1.06 : .92, len = big ? 2.5 : 1.9, top = 3.32;
   for (const s of [-1, 1]) {
-    add(g, block(.62, len, .14, { r: .05 }), col, s * w, top - len / 2, .72);          // panel depan terbuka
+    add(g, block(.95, len, .14, { r: .05 }), col, s * (w - .12), top - len / 2, .7);          // panel depan terbuka
     add(g, block(.14, len, 1.35, { r: .05 }), col, s * (w + .34), top - len / 2, 0);   // sisi
     add(g, block(.5, .7, .1, { r: .04 }), col, s * .55, top - .32, .78).rotation.z = s * -.35; // kerah/lapel
   }
   add(g, block(2.5, len, .14, { r: .05 }), col, 0, top - len / 2, -.72);               // punggung
+  add(g, block(.95, 1.7, .1, { r: .04 }), '#f7f7f7', 0, top - .85, .74);                 // dada kemeja putih
   if (big) for (const s of [-1, 1]) add(g, block(.8, 1.1, .12, { r: .05 }), col, s * .55, .55, -.78); // ekor jas kebesaran
   return g;
 }
@@ -75,8 +76,8 @@ function prRambutAcak(x, z, yaw) {
 }
 function prHelm(x, z, yaw) {
   const g = group(scene, x, 0, z); g.rotation.y = yaw * D;
-  add(g, ball(.92), '#4a5c2e', 0, 4.18, 0).scale.set(1, .62, 1);
-  add(g, tube(1.0, .12, { seg: 24 }), '#3d4c26', 0, 4.02, 0);
+  add(g, ball(.92), '#4a5c2e', 0, 4.5, 0).scale.set(1, .62, 1);
+  add(g, tube(1.0, .12, { seg: 24 }), '#3d4c26', 0, 4.34, 0);
   add(g, block(1.5, 1.7, .5, { r: .12 }), '#5a7038', 0, 2.6, -.95); // ransel
   return g;
 }
@@ -84,7 +85,7 @@ function prBudiPresidenAt(x, z, yaw, face, base) {
   prKid(prBudiPresiden, x, z, yaw, face, base);
   prJas(x, z, yaw, '#232c4a', true);
   prDasi(x, z, yaw, '#d92b2b', true);
-  prMahkota(x + Math.sin(yaw * D) * .1, 4.18, z + Math.cos(yaw * D) * .1, yaw, true);
+  prMahkota(x + Math.sin(yaw * D) * .1, 4.34, z + Math.cos(yaw * D) * .1, yaw, true);
   prRambutAcak(x, z, yaw);
 }
 function prAjudanAt(x, z, yaw, face, base) {
@@ -232,7 +233,7 @@ switch (prPanel) {
     prKid(prWarga[1], -1.5, .5, -6, 'happy', { ...POSES.stand(0), armR: [70, 16, 12] });
     prKid(prWarga[2], 1.5, 0, 14, 'grin', POSES.run(2));
     prKid(prWarga[3], 4.5, .4, -12, 'shock', POSES.panic(0));
-    prCam(0, 3.7, 15.5, 0, 2.4, 0); break;
+    prCam(0, 3.7, 17.5, 0, 2.4, 0); break;
   case 6: // ekspresi Budi: ngantuk, bingung, melongo
     prKid(prBudiPiyama, -3.2, 0, 6, 'wince', prSlump); prRambutAcak(-3.2, 0, 6);
     prBudiPresidenAt(0, .3, 0, 'awkward', prShrug);
@@ -261,7 +262,7 @@ switch (prPanel) {
     prBantal(2.9, .55, .6, -12, '#7fb2e5');
     prBantal(2.9, 1.35, .6, 8, '#f7f7f7');
     prBantal(4.9, .55, -.4, 20, '#f2b705');
-    prCam(0, 3.7, 15, .2, 2.6, 0); break;
+    prCam(.4, 3.7, 16.5, .4, 2.6, 0); break;
   case 10: // kursi presiden + Budi tidur (hook)
     prKursiPresiden(0, -.8, 0);
     prBudiPresidenAt(0, -.55, 5, 'happy', { ...POSES.stand(0), head: [18, 0, 12], armL: [12, 26, 18], armR: [12, 26, 18] });
@@ -269,11 +270,11 @@ switch (prPanel) {
     prAjudanAt(3.6, .6, -18, 'awkward', prShrug);
     prCam(0, 3.9, 15, 0, 2.8, 0); break;
   case 11: // mobil mewah konvoi + ajudan turun + Budi piyama
-    prMobil(-2.2, -2.6, 24, '#14141c');
-    prMobil(3.4, -5.6, 24, '#232c4a');
+    prMobil(-1.4, -3.2, 18, '#14141c').scale.setScalar(1.3);
+    prMobil(4.6, -6.4, 18, '#232c4a').scale.setScalar(1.3);
     prAjudanAt(2.6, 1.2, -20, 'smile', { ...POSES.stand(0), armR: [72, 14, 10] });
     prKid(prBudiPiyama, -3.4, 1.6, 12, 'shock', prShrug); prRambutAcak(-3.4, 1.6, 12);
-    prCam(0, 4.4, 17.5, 0, 2.6, -1); break;
+    prCam(0, 4.6, 19.5, 0, 2.6, -1); break;
   case 12: // bukti skala orang vs pintu istana
     add(scene, block(15, 12.5, 2.2, { r: .1 }), '#f7ead2', 0, 6.25, -5.2);
     add(scene, block(16.5, 1.1, 3.2, { r: .12 }), '#8c1f2f', 0, 12.9, -5.2);
@@ -290,7 +291,7 @@ switch (prPanel) {
     prBendera(-8.6, -3.4, '#d92b2b', '#ffffff', 11);
     prBudiPresidenAt(-1.6, 1.8, 8, 'awkward', prShrug);
     prAjudanAt(1.9, 1.8, -10, 'smile');
-    prCam(0, 5.2, 19.5, 0, 4.4, -2); break;
+    prCam(0, 5.6, 22.5, 0, 4.8, -2); break;
   case 13: // staging jalan kota hidup (hook/ending mirror)
     add(scene, block(34, .18, 8.5, { r: .04 }), '#3a3a44', 0, .1, 2.2);     // aspal
     for (let i = -5; i <= 5; i++) add(scene, block(1.9, .06, .42), '#f7f7f7', i * 3.1, .22, 2.2);
@@ -311,7 +312,7 @@ switch (prPanel) {
     prKid(prWarga[2], -7.6, -.6, 30, 'grin', { ...POSES.stand(0), armR: [70, 16, 12] });
     prKid(prWarga[3], 7.8, -.4, -26, 'shock', POSES.panic(0));
     prAjudanAt(-3.1, 1.4, 16, 'awkward', prShrug);
-    prCam(0, 4.8, 19, 0, 3.2, -1); break;
+    prCam(0, 5.0, 21.5, 0, 3.4, -1); break;
   case 14: // rapat kabinet mini + grafik ekonomi turun
     add(scene, block(11.5, .35, 3.0, { r: .08 }), '#6b4226', 0, 2.1, -.6);
     add(scene, block(11.5, 1.9, .3, { r: .06 }), '#8a5a35', 0, 1.0, .85);
@@ -326,7 +327,7 @@ switch (prPanel) {
     prAjudanAt(-6.4, .8, 24, 'shock', POSES.panic(0));
     prBantal(2.2, 2.65, -.5, -10, '#7fb2e5');
     prBantal(-2.2, 2.65, -.5, 14, '#f7f7f7');
-    prCam(0, 4.6, 17.5, 0, 3.1, -1); break;
+    prCam(0, 4.6, 19.5, 0, 3.1, -1); break;
   default:
     prBudiPresidenAt(0, 0, 0, 'smile'); prCam(0, 3.6, 13, 0, 2.3, 0);
 }
