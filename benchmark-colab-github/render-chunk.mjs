@@ -46,6 +46,10 @@ const browser = await puppeteer.launch({
     '--disable-backgrounding-occluded-windows'],
 });
 const page = await browser.newPage();
+const galat = [];
+page.on('console', m => { if (m.type() === 'error') galat.push(m.text()); });
+page.on('pageerror', e => galat.push('PAGEERROR ' + e.message));
+page.on('requestfailed', r => galat.push('REQFAIL ' + r.url()));
 await page.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 });
 await page.goto(`http://127.0.0.1:${port}/render.html`, { waitUntil: 'load' });
 
@@ -61,9 +65,11 @@ const info = await page.evaluate(() => ({
   kunci: Object.keys(window).filter(k => /render|total|ready|frame/i.test(k)),
 }));
 console.log('PROBE', JSON.stringify(info));
+if (galat.length) console.error('GALAT_HALAMAN', galat.slice(0, 20).join('\n'));
 if (!info.punyaRenderFrame) {
-  console.error('renderFrame tidak ditemukan — cek PROBE di atas, sesuaikan harness.');
-  process.exit(2);
+  console.error('renderFrame tidak ditemukan — cek PROBE + GALAT_HALAMAN di atas.');
+  await browser.close(); server.close();
+  process.exit(1);
 }
 
 const canvas = await page.$('canvas');
