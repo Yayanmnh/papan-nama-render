@@ -26,10 +26,15 @@ try {
   fs.writeFileSync(path.join(outDir,'log-rakit.txt'), (r1.stdout||'')+(r1.stderr||''));
   console.log(r1.stdout); console.error(r1.stderr);
   if (r1.status !== 0) throw new Error('rakit.sh exit '+r1.status);
-  const r2 = spawnSync('node', ['render-chunk.mjs','web',String(mulai),String(selesai),outDir],
-    { cwd: kt, encoding:'utf8', maxBuffer: 64*1024*1024, env: { ...process.env, MESIN:'github-cpu' } });
-  fs.writeFileSync(path.join(outDir,'log-render.txt'), (r2.stdout||'')+(r2.stderr||''));
-  console.log(r2.stdout); console.error(r2.stderr);
+  let r2;
+  for (let percobaan = 1; percobaan <= 4; percobaan++) {
+    r2 = spawnSync('node', ['render-chunk.mjs','web',String(mulai),String(selesai),outDir],
+      { cwd: kt, encoding:'utf8', maxBuffer: 64*1024*1024, env: { ...process.env, MESIN:'github-cpu' } });
+    fs.writeFileSync(path.join(outDir,'log-render.txt'), (r2.stdout||'')+(r2.stderr||''));
+    console.log(r2.stdout); console.error(r2.stderr);
+    if (r2.status === 0) break;
+    console.error('RETRY render-chunk percobaan', percobaan);
+  }
   if (r2.status !== 0) throw new Error('render-chunk exit '+r2.status);
 } catch (e) {
   // Selalu exit 0 agar chunk ter-commit; sebab gagal ditulis ke out/error.txt
