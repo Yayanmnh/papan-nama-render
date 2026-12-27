@@ -144,8 +144,8 @@ for (const s of [-1, 1]) {
   const wh = add(cartG, tube(.85, .3, { seg: 24 }), '#2b2b33', s * 2.6, .85, 0); wh.rotation.z = Math.PI / 2;
   const hub = add(cartG, tube(.28, .38, { seg: 16 }), '#f2b705', s * 2.6, .85, 0); hub.rotation.z = Math.PI / 2;
 }
-add(cartG, block(7.6, .2, 4.2, { r: .05 }), '#ff5040', 0, 4.85, .3, 12);
-board(cartG, 0, 4.02, 1.5, ['GORENGAN', 'BU RUM'], .78);   // plang terbaca penuh
+add(cartG, block(7.6, .2, 4.2, { r: .05 }), '#ff5040', 0, 5.75, .1, 12);
+board(cartG, 0, 4.35, 1.72, ['GORENGAN', 'BU RUM'], .72);   // plang terbaca penuh
 const umbrellaG = group(scene, 0, -80, 0);
 {
   const cone = add(umbrellaG, tube(1.55, .9, { top: .08, seg: 10 }), '#2f7be0', 0, .45, 0);
@@ -181,11 +181,9 @@ const cloudG = group(scene, 14, 34, -3);
   for (const [x, y, z, r] of [[0,0,0,1.9],[-1.7,-.25,0,1.35],[1.7,-.25,0,1.4],[-.9,.75,-.2,1.3],[.95,.8,-.15,1.35],[0,-.65,.35,1.55]]) {
     const p = add(cloudG, ball(r), cm, x, y, z); p.scale.set(1, .78, .82);
   }
-  for (const ex of [-.75, .75]) {  // mata tutup melengkung
-    for (let i = 0; i < 5; i++) {
-      const a = Math.PI * (1.15 + i * .175);
-      add(cloudG, ball(.11), '#17141f', ex + Math.cos(a) * .42, .35 + Math.sin(a) * .42, 1.55);
-    }
+  for (const ex of [-.75, .75]) {  // mata tutup: dua garis miring
+    const e1 = add(cloudG, block(.62, .13, .1, { r: .05 }), '#17141f', ex, .42, 1.58); e1.rotation.z = .5;
+    const e2 = add(cloudG, block(.62, .13, .1, { r: .05 }), '#17141f', ex, .42, 1.58); e2.rotation.z = -.5;
   }
   add(cloudG, ball(.4), '#17141f', 0, -.55, 1.5).scale.set(.8, 1.1, .4);  // mulut O kosong
   add(cloudG, ball(.24), '#241f31', 0, -.55, 1.62).scale.set(.8, 1.1, .4);
@@ -248,7 +246,8 @@ for (let i = 0; i < 6; i++) {
 const heroDrop = group(scene, 0, -80, 0);
 add(heroDrop, tube(.17, .6, { top: .02, seg: 12 }), '#4db2f0', 0, .28, 0);
 add(heroDrop, ball(.18), '#4db2f0', 0, -.05, 0).scale.y = 1.2;
-const qmark = board(scene, 0, -80, 0, ['?'], 2.6, '#241f38', '#f2b705');
+const qmark = group(scene, 0, -80, 0);
+signText(qmark, '?', 0, 0, 0, '#f2b705', .42);
 // hujan naik/turun deterministik (vfx_particles)
 const rainDrops = [];
 for (let i = 0; i < 240; i++) {
@@ -353,7 +352,7 @@ function renderAt(tc) {
   }
   // celemek + spatula lag sepersekian detik
   const apronLag = Math.sin(t * 3.4 - .9) * .14;
-  apron.position.set(bx + Math.sin(byaw * D) * .62, by + 2.15 + bob(t - .18, 2.6, .05), bz + Math.cos(byaw * D) * .62);
+  apron.position.set(bx + Math.sin(byaw * D) * .5, by + 2.0 + bob(t - .18, 2.6, .05), bz + Math.cos(byaw * D) * .62);
   apron.rotation.set(apronLag, byaw * D, Math.sin(t * 2.8 - .7) * .1);
   spatula.visible = t >= 41.662 && t < 56.303;
   if (spatula.visible) {
@@ -489,10 +488,10 @@ function renderAt(tc) {
   if (t < 26.628 || cheer) {
     if (cheer) {
       P(bapak, { ...POSES.cheer(t), face: faceAt(FACE_W, t), y: Math.abs(Math.sin(t * 6.2)) * .3,
-        head: [-8, Math.sin(t * 3.4) * 16, 0] }, -3.6, 3.2, -28, 0);
+        head: [-8, Math.sin(t * 3.4) * 16, 0] }, -5.6, 4.6, -28, 0);
       P(ibu, { ...POSES.cheer(t, 2), face: faceAt(FACE_W, t), y: Math.abs(Math.sin(t * 6.8 + 1.4)) * .3,
-        head: [-8, Math.sin(t * 3.1 + 1) * 16, 0] }, -6.0, 2.8, -40, 0);
-      mustache.position.set(-3.6 + Math.sin(-28 * D) * .58, 3.62 + Math.abs(Math.sin(t * 6.2)) * .3, 3.2 + Math.cos(-28 * D) * .58);
+        head: [-8, Math.sin(t * 3.1 + 1) * 16, 0] }, -8.4, 4.2, -40, 0);
+      mustache.position.set(-5.6 + Math.sin(-28 * D) * .62, 4.08 + Math.abs(Math.sin(t * 6.2)) * .3, 4.6 + Math.cos(-28 * D) * .62);
       mustache.rotation.y = -28 * D;
     } else {
       // pegangan atap/tiang, badan terayun angin hujan naik
@@ -504,7 +503,7 @@ function renderAt(tc) {
         armL: [168 + Math.sin(t * 7.1 + 2) * 10, 16, 8], armR: [150 - Math.sin(t * 7.1 + 2) * 12, 22, 12],
         lean: Math.sin(t * 3.3 + 1) * 9, head: [-12, Math.sin(t * 2.8 + 1) * 18, Math.sin(t * 4.1) * 6] },
         14.5, -1.2, -23, Math.abs(Math.sin(t * 4.4)) * .35);
-      mustache.position.set(-4.5 + Math.sin(20 * D) * .58, 6.9 + 3.62 + Math.sin(t * 2.9) * .18, -5.6 + Math.cos(20 * D) * .58);
+      mustache.position.set(-4.5 + Math.sin(20 * D) * .62, 6.9 + 4.08 + Math.sin(t * 2.9) * .18, -5.6 + Math.cos(20 * D) * .58);
       mustache.rotation.y = 20 * D;
     }
   } else { hide(bapak); hide(ibu); mustache.position.y = -80; }
@@ -599,7 +598,7 @@ function renderAt(tc) {
     heroDrop.position.set(lerp(cx - .6, hx, rise), lerp(3.2, hy, rise) + Math.sin(t * 2.6) * .08 * seg(t, 81, 82), lerp(3, hz, rise));
     heroDrop.scale.setScalar(1.4 + seg(t, 83.415, 84.76) * .9);
     const qp = backOut(seg(t, 84.76, 85.6));
-    qmark.position.set(hx + 1.5, hy + 1.6, hz + .9);
+    qmark.position.set(hx + 2.3, hy + 2.1, hz + .9);
     qmark.scale.setScalar(Math.max(.01, qp));
     qmark.rotation.z = Math.sin(t * 2.2 - .6) * .08;
   }
@@ -645,7 +644,7 @@ function renderAt(tc) {
     [2.949,5.806,'mbut',[5,2.2,11],[2.5,2,10],[0,.5,0]],
     [5.806,8.884,'street',[0,10,21],[0,6.5,18],[0,1,0]],
     [8.884,11.706,'warung',[-10,3.6,18],[-7,3.2,17],[0,.3,0]],
-    [11.706,14.691,'wheel',[4.4,.15,6.8],[3.6,.1,5.9],[0,-.15,0]],
+    [11.706,14.691,'wheel',[3.4,.7,8.2],[2.7,.55,7.1],[0,0,0]],
     [14.691,17.466,'cart',[-8.5,1.6,14.5],[-7.5,3.2,13.5],[0,.4,0]],
     [17.466,20.214,'cart',[8.5,2.6,16],[5.5,3,15],[0,0,0]],
     [20.214,23.821,'cart',[-10.5,6.5,18.5],[-8.5,4.5,16.5],[0,.2,0]],
