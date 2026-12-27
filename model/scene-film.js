@@ -5,8 +5,8 @@ const { scene, camera } = stage;
 const bmT0 = SPEC.t0 || 0;
 const bmCaps = (SPEC.words || []).map(([w, a, b, dg]) =>
   caption(w, { t0: a, t1: b, y: 1450, size: w.length > 9 ? 92 : 118, color: dg ? '#ffd23e' : '#ffffff' }));
-const bmEnd1 = caption('PART 2', { t0: 75.7, t1: 77.2, y: 600, size: 104, color: '#ffd23e' });
-const bmEnd2 = caption('MBUT KEGEDEAN?', { t0: 75.7, t1: 77.2, y: 770, size: 72, color: '#ffffff' });
+const bmEnd1 = caption('PART 2', { t0: 75.7, t1: 77.2, y: 250, size: 104, color: '#ffd23e' });
+const bmEnd2 = caption('MBUT KEGEDEAN?', { t0: 75.7, t1: 77.2, y: 395, size: 72, color: '#ffffff' });
 const bmClamp = v => Math.max(0, Math.min(1, v));
 const bmSeg = (t, a, b) => smooth(a, b, t);
 function bmKeys(t, ks) {
@@ -26,7 +26,55 @@ add(scene, block(52, 16, .6, { r: .06 }), '#f6e7cb', 0, 8, -9.6);
 add(scene, block(52, .8, 6.5, { r: .08 }), '#8c3b3b', 0, 16.2, -7.2, 10);
 add(scene, block(9, 2.1, .3, { r: .08 }), '#a8673a', 1.8, 9.6, -9.2);
 add(scene, block(8.4, 1.55, .14, { r: .05 }), '#fff3d6', 1.8, 9.6, -9.0);
-for (let i = 0; i < 6; i++) add(scene, block(.9, .28, .14, { r: .04 }), '#d92b2b', -.9 + i * 1.25, 9.6, -8.9);
+
+// plang huruf piksel terbaca: WARUNG / BU RUM
+const bmFont = { W:['10001','10001','10001','10101','01010'], A:['01110','10001','11111','10001','10001'],
+ R:['11110','10001','11110','10100','10010'], U:['10001','10001','10001','10001','01110'],
+ N:['10001','11001','10101','10011','10001'], G:['01110','10000','10111','10001','01111'],
+ B:['11110','10001','11110','10001','11110'], M:['10001','11011','10101','10001','10001'], ' ':['00000','00000','00000','00000','00000'] };
+function bmSignText(txt, cx, cy, px) {
+  const w = txt.length * 6 * px - px;
+  [...txt].forEach((ch, ci) => {
+    bmFont[ch].forEach((row, ry) => [...row].forEach((bit, rx) => {
+      if (bit === '1') add(scene, block(px * .92, px * .92, .1), '#b3231b',
+        cx - w / 2 + (ci * 6 + rx) * px, cy + (2 - ry) * px, -8.88);
+    }));
+  });
+}
+bmSignText('WARUNG', 1.8, 10.05, .17);
+bmSignText('BU RUM', 1.8, 9.05, .17);
+// zona warung padat: rak botol, jendela, lampu gantung, kompor+wajan, galon, krat, bangku foreground
+add(scene, block(7.5, .22, .8), '#8a5a35', -6.8, 6.4, -9.0);
+add(scene, block(7.5, .22, .8), '#8a5a35', -6.8, 7.7, -9.0);
+for (let i = 0; i < 9; i++) {
+  add(scene, tube(.3, .95, { seg: 12 }), ['#e84a7a','#2fbf71','#f2b705','#2f7be0'][i % 4], -9.9 + i * .78, 7.0, -9.0);
+  add(scene, tube(.34, .8, { seg: 12 }), ['#fff3d6','#c96f4a','#7ec850'][i % 3], -9.9 + i * .78, 8.3, -9.0);
+}
+for (const wx of [7.6, 11.2]) {
+  add(scene, block(2.7, 3.4, .18), '#7ec8e8', wx, 6.6, -9.25);
+  add(scene, block(3.0, .28, .24), '#8a5a35', wx, 8.42, -9.2);
+  add(scene, block(3.0, .28, .24), '#8a5a35', wx, 4.78, -9.2);
+  add(scene, block(.22, 3.4, .24), '#8a5a35', wx, 6.6, -9.2);
+}
+for (const lx of [-4.5, .5, 5.5]) {
+  add(scene, tube(.05, 2.2, { seg: 8 }), '#333333', lx, 8.6, -4.6);
+  add(scene, tube(.28, .55, { top: .62, seg: 14 }), '#ffd23e', lx, 7.35, -4.6);
+  add(scene, ball(.3), '#fff3b0', lx, 7.05, -4.6);
+}
+add(scene, block(3.2, 1.5, 2.2, { r: .06 }), '#5a5a66', 7.4, .78, -3.4);           // kompor
+add(scene, tube(1.25, .35, { top: 1.5, seg: 22 }), '#2b2b33', 7.4, 1.75, -3.4);   // wajan
+add(scene, ball(.75), '#f6b73c', 7.4, 1.95, -3.4).scale.y = .35;                 // minyak/gorengan
+add(scene, tube(.85, 1.9, { seg: 18 }), '#7ec8e8', 9.6, .98, -1.6);              // galon
+add(scene, tube(.34, .55, { seg: 12 }), '#2f7be0', 9.6, 2.15, -1.6);
+for (let i = 0; i < 3; i++) add(scene, block(1.7, .8, 1.7, { r: .05 }), ['#c96f4a','#2e9e4f','#f2b705'][i], -8.6, .42 + i * .82, -2.6);
+for (const sx of [-6.4, 6.6]) {  // bangku foreground tepi frame
+  add(scene, tube(1.05, .28, { seg: 18 }), '#2f7be0', sx, 1.45, 5.6);
+  add(scene, tube(.22, 1.35, { seg: 10 }), '#8a5a35', sx, .68, 5.6);
+}
+for (let i = 0; i < 7; i++)  // bunting tepi kanopi
+  add(scene, block(.62, .8, .08), ['#e84a7a','#ffd23e','#2fbf71','#2f7be0'][i % 4], -2.6 + i * 1.35, 6.35, -2.75);
+add(scene, block(52, 2.6, .2), '#e8b98a', 0, 1.3, -9.28);  // pita dinding bawah anti-pucat
+
 PROPS.cloud(scene, -12, 14, -17, 1.1); PROPS.cloud(scene, 13, 15.5, -19, 1.3);
 PROPS.tree(scene, -10.5, -5, 1.05); PROPS.tree(scene, 11, -4.5, .95);
 // jam dinding
@@ -42,13 +90,16 @@ const bmBurumPreset = { skin: '#d9a878', shirt: '#7a3fa0', pants: '#7a3fa0', ski
 const bmMbut = makeKid(bmMbutPreset);
 const bmBurum = makeKid(bmBurumPreset);
 scene.add(bmMbut.root, bmBurum.root);
+const bmWarga1 = makeKid({ skin: '#a86a42', shirt: '#2e9e4f', stripe: '#2e9e4f', pants: '#5a4632', shoes: '#333333', sole: '#222222', hair: ['short', '#141414'] });
+const bmWarga2 = makeKid({ skin: '#d9a878', shirt: '#f2b705', stripe: '#f2b705', pants: '#7a3fa0', skirt: '#5d2f7d', shoes: '#8a5a35', sole: '#6b4226', hair: ['buns', '#141414'] });
+scene.add(bmWarga1.root, bmWarga2.root);
 const bmApron = group(scene, 1.6, 2.75, -3.4);
 add(bmApron, block(1.55, 1.8, .12, { r: .05 }), '#f7ead2', 0, 0, 0);
 add(bmApron, block(.72, .52, .08), '#e3d2ae', 0, -.48, .08);
 add(bmApron, block(1.6, .17, .06), '#c96f4a', 0, .84, .05);
 
 // ---------- prop ----------
-const bmH = 4.6, bmScale = { normal: 1, t1: .82, t2: .64, t3: .47, besar: 1.44 };
+const bmH = 4.6, bmScale = { normal: 1, t1: .82, t2: .64, t3: .47, besar: 1.52 };
 function bmTiang(x, z) {
   const g = group(scene, x, 0, z);
   add(g, tube(.14, 7.2), '#8a5a35', 0, 3.6, 0);
@@ -61,7 +112,7 @@ function bmTiang(x, z) {
   }
   return g;
 }
-bmTiang(-3.9, -.6);
+bmTiang(-4.7, -.6);
 const bmMejaG = group(scene, 1.8, 0, -2.2);
 add(bmMejaG, block(6.2, .3, 2.7, { r: .07 }), '#c98850', 0, 2.62, 0);
 add(bmMejaG, block(5.7, 1.7, .16, { r: .04 }), '#bfefff', 0, 1.55, 1.28);
@@ -136,8 +187,9 @@ const bmKucing = group(scene, 3.6, 0, 1.7);
 
 // ---------- garis waktu ukuran badan ----------
 function bmBodyScale(t) {
+  if (t < 2.255) return bmKeys(t, [[0, 1], [1.68, 1], [2.05, bmScale.t1], [2.255, bmScale.t1]]);
   return bmKeys(t, [
-    [0, 1], [12.40, 1], [12.90, bmScale.t1], [21.59, bmScale.t1], [22.05, bmScale.t2],
+    [2.255, 1], [12.40, 1], [12.90, bmScale.t1], [21.59, bmScale.t1], [22.05, bmScale.t2],
     [29.59, bmScale.t2], [30.05, bmScale.t3], [52.36, bmScale.t3], [53.30, bmScale.t2],
     [55.63, bmScale.t2], [56.50, bmScale.t1], [58.24, bmScale.t1], [59.30, 1],
     [69.78, 1], [70.90, bmScale.besar], [77.2, bmScale.besar]]);
@@ -156,8 +208,8 @@ const bmMbutPath = [
   [13.2, -1.9, .7, 10, 0], [15.8, -1.9, .7, 10, 0], [18.7, -1.6, .7, 34, 0], [21.2, -1.6, .7, 20, 0],
   [24.0, -1.5, .8, 6, 0], [26.9, -1.5, .8, 6, 0], [29.3, -1.3, .9, -30, 0], [35.4, -1.3, .9, 8, 0],
   [38.5, -.4, 1.5, 55, 0], [40.8, 1.6, 1.9, 95, 0], [42.0, 2.6, .9, 150, 0], [43.6, -1.1, .15, -95, 0],
-  [44.8, -1.05, .1, -20, 1.5], [45.6, -.55, -.7, 0, 3.3], [46.4, -.3, -1.35, 0, 3.12], [59.3, -.3, -1.35, 0, 3.12],
-  [60.4, -1.2, .9, 18, 0], [61.6, -1.2, .9, 18, 0], [62.2, -2.65, 1.2, -35, 0],
+  [44.8, -1.05, .1, -20, 1.5], [45.6, -.55, -.7, 0, 3.3], [46.4, -.3, -1.35, 0, 3.12], [59.6, -.3, -1.35, 0, 3.12],
+  [60.25, -1.2, .9, 18, 0], [61.6, -1.2, .9, 18, 0], [62.2, -2.65, 1.2, -35, 0],
   [63.0, -2.65, 1.2, -20, 0], [63.8, -2.55, .85, 8, 0], [68.6, -2.2, .7, 8, 0],
   [71.5, -1.2, .35, 8, 0], [73.0, -.85, .1, 8, 0], [77.2, -.85, .1, 8, 0]];
 function bmMbutPos(t) {
@@ -217,20 +269,49 @@ function bmFaceBurum(t) {
   if (t < 68.6) return 'happy';
   return 'shock';
 }
-// kamera per beat [t, x,y,z, lx,ly,lz]
-const bmCamPath = [
-  [0, .8, 4.4, 15.5, -.5, 2.7, -.6], [4.0, .4, 4.1, 13.5, -.7, 2.6, -.2],
-  [6.8, .8, 4.2, 13, -.2, 2.6, -.8], [10.3, .2, 4.0, 12.5, -.8, 2.6, 0],
-  [13.2, -.2, 3.9, 14.5, -1.2, 2.4, .2], [15.8, 1.0, 4.3, 13.5, .5, 2.9, -1.6],
-  [18.7, 1.3, 3.9, 14.5, .7, 2.2, .4], [21.2, .6, 3.8, 14, -.2, 2.2, 0],
-  [24.0, -.4, 1.9, 11.5, -.2, 3.0, -1.4], [26.9, -.4, 3.4, 12, -1.1, 2.0, .6],
-  [29.6, -.2, 3.4, 12.5, -1.1, 1.8, .6], [32.2, -.4, 2.9, 10.5, -1.3, 1.6, .9],
-  [35.5, .6, 3.4, 13.5, -.2, 1.7, .9], [38.5, 1.0, 4.4, 15, .2, 1.8, 0],
-  [44.0, 0, 4.6, 15.5, -.8, 2.8, -.8], [47.7, -.2, 4.7, 12, .3, 3.7, -1.5],
-  [51.8, .6, 4.6, 13, .2, 3.5, -1.4], [57.5, .8, 4.8, 14.5, -.2, 3.2, -1.0],
-  [60.5, .6, 4.3, 13.5, -.4, 2.7, -.2], [63.0, -.2, 4.2, 14.5, -1.0, 2.7, .2],
-  [65.8, -.2, 4.1, 13.5, -1.4, 2.8, .4], [68.6, .4, 4.5, 14.5, -.8, 3.1, -.4],
-  [72.5, .2, 4.6, 16.5, -.4, 3.6, -.6], [77.2, .2, 4.6, 16.5, -.4, 3.6, -.6]];
+// kamera v3: HARD CUT per baris VO (+sub-cut dialog), lompat skala, drift kecil dalam shot
+// [tMulai, camX,camY,camZ, lookX,lookY,lookZ, camAkhirX,camAkhirY,camAkhirZ]
+const bmShots = [
+  [0,      .2,4.2,5.8,   -2.0,3.5,0,     -.2,4.1,5.2],    // L1a ECU hook menyusut+tiang
+  [2.255,  6.5,6.2,20,    .5,3.6,-2,     5.5,5.8,18.5],  // L1b wide eksterior plang terbaca
+  [4.049,  1.8,4.7,5.4,  -1.0,3.3,-.8,   1.4,4.5,4.8],   // L2 close makan+piring
+  [6.795,  2.5,4.5,.6,    2.5,4.0,-4.75, 2.3,4.4,0],     // L3a ECU Bu Rum dialog
+  [8.491, -.9,4.3,4.4,   -.9,3.95,-.1,  -1.1,4.2,3.9],   // L3b ECU Mbut senyum kaku dialog
+  [10.266, .9,3.1,5.0,   -.9,2.1,0,      .6,3.0,4.5],     // L4a close saku/uang
+  [12.406,-1.9,3.9,4.6,  -1.9,3.35,.7,  -1.9,3.8,4.1],   // L4b ECU shock menyusut
+  [13.25,  2.6,3.7,7.2,  -3.3,3.1,0,     2.2,3.6,6.6],   // L5 tiang ukur garis pertama
+  [15.79,  1.0,4.7,.9,    2.0,4.0,-4.2,  .8,4.6,.3],     // L6 ECU Bu Rum+mangkuk samping wajah
+  [18.72, -5.8,3.3,7.6,    .6,1.9,.9,   -5.2,3.2,7.0],   // L7 Mbut tunjuk kucing
+  [21.18,  5.2,5.2,15,   -.6,2.2,-1,     4.6,4.9,14],    // L8 wide menyusut setinggi meja
+  [24.03, -1.6,1.1,5.6,   1.3,3.9,-3,   -1.4,1.3,5.0],   // L9 low angle Bu Rum raksasa
+  [26.91,  1.8,3.9,6.2,  -2.6,3.5,-1,    1.4,3.8,5.6],   // L10 close panik+jam latar
+  [29.59,  3.0,2.7,7.2,  -1.3,1.45,.9,   2.6,2.6,6.6],   // L11 medium celana kedodoran
+  [32.25,  .7,2.3,4.7,   -1.3,1.55,.9,   .4,2.2,4.2],    // L12 ECU tangan pegang celana
+  [35.46,  2.7,1.9,7.6,  -.1,1.35,1.2,   2.3,1.8,7.0],   // L13 low two-shot kucing sama besar
+  [38.53, -6.5,5.2,13,     .6,1.5,.4,    6.5,5.2,13],    // L14 tracking wide kejar keliling meja
+  [40.87,  7.5,3.6,9.5,    .2,1.6,.8,   -5.5,3.6,10.5],  // L15 tracking medium arah berlawanan
+  [43.99, -7.2,4.3,8.2,  -.9,2.7,-.6,   -6.6,4.2,7.6],   // L16 samping: angkat ke nampan
+  [47.67,  2.5,4.5,.6,    2.5,4.0,-4.75, 2.3,4.4,0],     // L17a ECU Bu Rum 'Sekarang jujur'
+  [48.63, -.3,5.2,2.7,   -.3,4.95,-1.35,-.3,5.1,2.3],    // L17b ECU wajah Mbut di nampan
+  [51.83,  4.6,4.9,9.2,  -1.3,3.7,-1,    4.2,4.8,8.6],   // L18 medium tumbuh di nampan+tiang
+  [54.86,  5.0,5.3,3.2,  -.3,4.3,-1.6,   4.6,5.2,2.7],   // L19 over-shoulder Bu Rum
+  [57.52, -6.2,5.6,15,     .2,2.9,-1,   -5.6,5.3,14],    // L20 wide kembali normal
+  [60.49,  2.0,3.9,5.2,  -.3,3.0,-.9,    1.7,3.8,4.7],   // L21a close serah uang
+  [61.60, -1.6,3.3,6.8,  -4.3,1.7,1.3,  -1.9,3.2,6.2],   // L21b zona bak cuci
+  [63.03,  4.0,4.5,7.6,  -.7,3.3,-.6,    3.6,4.4,7.0],   // L22 two-shot penjepit gorengan gratis
+  [65.77, -2.2,4.3,4.5,  -2.2,3.95,.7,  -2.2,4.2,4.0],   // L23 ECU gigit enak
+  [68.61,  6.2,5.2,16,   -1.6,3.5,-.5,   5.6,5.0,15],    // L24 wide melewati garis normal
+  [72.48,   .2,2.1,17,   -.2,4.3,-1,      .2,2.4,16],     // L25 low wide kepala sentuh kanopi
+];
+function bmShotCam(t) {
+  let i = 0;
+  for (let k = 0; k < bmShots.length; k++) if (t >= bmShots[k][0]) i = k;
+  const sh = bmShots[i], tEnd = i + 1 < bmShots.length ? bmShots[i + 1][0] : 77.2;
+  const u = bmClamp((t - sh[0]) / Math.max(.01, tEnd - sh[0]));
+  const e = u * u * (3 - 2 * u);
+  return { x: lerp(sh[1], sh[7], e), y: lerp(sh[2], sh[8], e), z: lerp(sh[3], sh[9], e),
+           lx: sh[4], ly: sh[5], lz: sh[6] };
+}
 
 function bmRenderAt(tc) {
   const t = tc + bmT0;
@@ -269,7 +350,7 @@ function bmRenderAt(tc) {
   const bowlArm = (t > 15.9 && t < 18.6) ? 1 : 0;
   const giveArm = bmSeg(t, 63.2, 63.8) - bmSeg(t, 65.4, 66.0);
   const brPath = [[0, 2.5, -4.75, -12], [43.8, 2.5, -4.75, -12], [44.6, -2.5, -2.6, 35],
-    [45.4, -2.35, -.55, 62], [46.4, -2.35, -.55, 62], [46.9, -2.5, -2.6, 35], [47.6, 2.5, -4.75, -12], [77.2, 2.5, -4.75, -12]];
+    [45.4, -2.35, -.55, 62], [46.4, -2.35, -.55, 62], [46.9, -2.5, -2.6, 35], [47.6, 2.5, -4.75, -12], [68.6, 2.5, -4.75, -12], [71.0, 3.6, -4.75, -20], [77.2, 3.6, -4.75, -20]];
   const brc = i => bmKeys(t, brPath.map(p => [p[0], p[i]]));
   const brX = brc(1), brZ = brc(2), brYaw = brc(3);
   pose(bmBurum, { ...POSES.stand(t), face: bmFaceBurum(t),
@@ -282,7 +363,7 @@ function bmRenderAt(tc) {
   bmApron.rotation.y = brYaw * D;
   // mangkuk sambal: di meja, diangkat ke samping wajah Bu Rum line 6, kembali
   const bowlUp = bmSeg(t, 15.9, 16.6) - bmSeg(t, 18.6, 19.3);
-  bmMangkuk.position.set(lerp(3.7, 1.35, bowlUp), lerp(2.77, 4.5, bowlUp), lerp(-2.0, -3.85, bowlUp));
+  bmMangkuk.position.set(lerp(3.7, .55, bowlUp), lerp(2.77, 3.95, bowlUp), lerp(-2.0, -3.4, bowlUp));
   // gorengan piring berkurang + di tangan saat makan / gigitan gratis
   bmPlateFood[0].visible = t < 5.3; bmPlateFood[1].visible = t < 5.9; bmPlateFood[2].visible = t < 6.5;
   if (eating) {
@@ -291,13 +372,13 @@ function bmRenderAt(tc) {
   } else if (t > 65.8 && t < 68.6) {
     bmHandFood.visible = true;
     const take = bmSeg(t, 65.8, 66.5);
-    bmHandFood.position.set(lerp(-.75, mp.x + .42, take), lerp(3.3, 4.28, take), lerp(-.15, mp.z + .78, take));
+    bmHandFood.position.set(lerp(.15, mp.x + .42, take), lerp(3.45, 4.28, take), lerp(.55, mp.z + .78, take));
   } else bmHandFood.visible = false;
   // gorengan gratis: penjepit Bu Rum -> piring Mbut line 22
   const give = bmSeg(t, 63.6, 65.15);
   if (t > 63.0 && t < 65.8) {
     bmFreeFood.visible = true; bmJepit.visible = true;
-    const fx = lerp(1.7, -.75, give), fy = lerp(3.9, 3.3, give), fz = lerp(-3.2, -.15, give);
+    const fx = lerp(1.7, .15, give), fy = lerp(3.9, 3.45, give), fz = lerp(-3.2, .55, give);
     bmFreeFood.position.set(fx, fy, fz);
     bmJepit.position.set(fx, fy + .3, fz); bmJepit.rotation.z = .5; bmJepit.scale.setScalar(1.5);
   } else { bmFreeFood.visible = false; bmJepit.visible = false; }
@@ -314,7 +395,7 @@ function bmRenderAt(tc) {
   // cuci piring line 21 akhir
   if (t > 61.6 && t < 63.0) {
     bmPiring.visible = true;
-    bmPiring.position.set(-3.95 + Math.sin(t * 9) * .2, 1.15, 1.35);
+    bmPiring.position.set(-4.3 + Math.sin(t * 9) * .2, 1.25, 1.5);
     bmPiring.rotation.x = .5;
   } else bmPiring.visible = false;
   // kucing: duduk terlihat -> menatap -> mendekat samping -> mengejar di belakang Mbut
@@ -322,23 +403,26 @@ function bmRenderAt(tc) {
   if (t < 35.5) { kx = 3.6; kz = 1.7; kyaw = -28; bmKucing.position.y = 0; }
   else if (t < 38.5) { const k = bmSeg(t, 35.5, 38.3); kx = lerp(3.6, 1.2, k); kz = lerp(1.7, 1.45, k); kyaw = -55; bmKucing.position.y = Math.abs(Math.sin(t * 8)) * .12; }
   else if (t < 43.9) {
-    const cp = bmMbutPos(Math.max(37.2, t - 1.3));
-    kx = cp.x - .2; kz = cp.z + .65; kyaw = cp.yaw + 35;
+    const cp = bmMbutPos(Math.max(36.8, t - 1.7));
+    kx = cp.x - 1.15; kz = cp.z + 1.15; kyaw = cp.yaw + 35;
     bmKucing.position.y = Math.abs(Math.sin(t * 11)) * .22;
   } else {
     const k = bmSeg(t, 43.9, 47.7);
     kx = lerp(2.4, 3.9, k); kz = lerp(1.55, 1.9, k); kyaw = -35; bmKucing.position.y = 0;
   }
   bmKucing.position.x = kx; bmKucing.position.z = kz; bmKucing.rotation.y = kyaw * D;
-  // kamera per beat + shock-shake 3 momen menyusut
-  const cc = i => bmKeys(t, bmCamPath.map(p => [p[0], p[i]]));
+  // warga latar hidup, jauh dari subjek, siluet terpisah
+  pose(bmWarga1, { ...POSES.stand(t + 2), face: t > 68.6 ? 'shock' : 'smile', armL: [26, 14, 20], armR: [26, 14, 20], x: -8.4, z: -4.6, yaw: 24, y: Math.abs(Math.sin(t * 2.6)) * .05 });
+  pose(bmWarga2, { ...POSES.stand(t + 5), face: t > 68.6 ? 'shock' : 'happy', armL: [30, 16, 22], armR: [30, 16, 22], x: 8.8, z: -5.2, yaw: -26, y: Math.abs(Math.sin(t * 2.9 + 1)) * .05 });
+  // kamera hard cut per baris + shock-shake 3 momen menyusut
+  const sc3 = bmShotCam(t);
   let shake = 0;
   for (const c of [12.65, 21.82, 29.82]) {
     const u = t - c;
     if (u > 0 && u < .45) shake += Math.sin(u * 62) * .14 * (1 - u / .45);
   }
-  camera.position.set(cc(1) + shake, cc(2) + shake * .6, cc(3));
-  camera.lookAt(cc(4), cc(5), cc(6));
+  camera.position.set(sc3.x + shake, sc3.y + shake * .6, sc3.z);
+  camera.lookAt(sc3.lx, sc3.ly, sc3.lz);
   stage.render();
   for (const c of bmCaps) c(t);
   bmEnd1(t); bmEnd2(t);
