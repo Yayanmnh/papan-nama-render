@@ -3,7 +3,7 @@
 // offset + frame per job. Mesin Kisalora di-clone di runner via rakit.sh.
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const root = path.dirname(fileURLToPath(import.meta.url));
 const starts = [117,214,311,408,505,704,804,904,1004,1104,1295,1396,1497,1598,1699];
@@ -22,9 +22,15 @@ fs.writeFileSync(path.join(outDir,'frame-99999.jpg'),
   Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvwH/2Q==','base64'));
 const kt = path.join(root, 'kisalora-terbang');
 try {
-  execFileSync('bash', ['rakit.sh'], { cwd: kt, stdio: 'inherit' });
-  execFileSync('node', ['render-chunk.mjs','web',String(mulai),String(selesai),outDir],
-    { cwd: kt, stdio: 'inherit', env: { ...process.env, MESIN:'github-cpu' } });
+  const r1 = spawnSync('bash', ['rakit.sh'], { cwd: kt, encoding:'utf8', maxBuffer: 64*1024*1024 });
+  fs.writeFileSync(path.join(outDir,'log-rakit.txt'), (r1.stdout||'')+(r1.stderr||''));
+  console.log(r1.stdout); console.error(r1.stderr);
+  if (r1.status !== 0) throw new Error('rakit.sh exit '+r1.status);
+  const r2 = spawnSync('node', ['render-chunk.mjs','web',String(mulai),String(selesai),outDir],
+    { cwd: kt, encoding:'utf8', maxBuffer: 64*1024*1024, env: { ...process.env, MESIN:'github-cpu' } });
+  fs.writeFileSync(path.join(outDir,'log-render.txt'), (r2.stdout||'')+(r2.stderr||''));
+  console.log(r2.stdout); console.error(r2.stderr);
+  if (r2.status !== 0) throw new Error('render-chunk exit '+r2.status);
 } catch (e) {
   // Selalu exit 0 agar chunk ter-commit; sebab gagal ditulis ke out/error.txt
   fs.writeFileSync(path.join(outDir,'error.txt'), String(e.stack||e));
