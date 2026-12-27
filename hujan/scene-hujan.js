@@ -9,6 +9,7 @@ const T0 = SPEC.t0 || 0;
 const WORDS = SPEC.words || [];
 const caps = WORDS.map(([w, a, b, dg]) => caption(w, { t0: a, t1: b, y: 1420, size: w.length > 9 ? 92 : 118, color: dg ? '#ffd23e' : '#ffffff' }));
 const R = rng(2712);
+try {
 const clamp01 = v => Math.max(0, Math.min(1, v));
 const seg = (t, a, b) => smooth(a, b, t);
 const easeOut = u => 1 - Math.pow(1 - clamp01(u), 3);
@@ -702,3 +703,10 @@ function renderAt(tc) {
 }
 window.addEventListener('hf-seek', e => renderAt(e.detail.time));
 renderAt(window.__hfThreeTime || 0);
+
+} catch (e) {
+  const msg = String((e && e.message) || e).slice(0, 70);
+  const c1 = caption('ERR ' + msg, { t0: 0, t1: 999, y: 700, size: 52, color: '#ff3b30' });
+  stage.render(); c1(1);
+  window.addEventListener('hf-seek', ev => { stage.render(); c1(ev.detail.time + T0); });
+}
