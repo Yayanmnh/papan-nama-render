@@ -39,7 +39,11 @@ cp proyek-terbang/board.json proyek-terbang/script.txt proyek-terbang/thumb.json
 python3 subs-ke-json.py proyek-terbang/subs.txt web/subs.json
 head -c 300 web/subs.json; echo
 
-echo "== script python di skill (probe) =="
+echo "== referensi toon di clone =="
+grep -rn "toon" "$SKILL_DIR" --include='*.py' --include='*.html' --include='*.js' --include='*.md' -l | head -20 || true
+grep -rn "toon\.js" "$SKILL_DIR/scripts" "$SKILL_DIR/assets/web/render.html" 2>/dev/null | head -20 || true
+for sc in start setup storyboard; do echo "-- help $sc"; python3 "$SKILL_DIR/scripts/$sc.py" --help 2>&1 | head -30 || true; done
+echo "== script python di skill (probe) ==" 
 find "$SKILL_DIR" -name '*.py' -not -path '*/.git/*' | head -n 40 || true
 BUILD=$(find "$SKILL_DIR" -name 'build*.py' -not -path '*/.git/*' | head -n 1)
 cek_build() {
