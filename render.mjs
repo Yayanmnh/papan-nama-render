@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Sheet model Presiden Terlambat Bangun: workflow lama 15 job dipakai ulang apa adanya.
-// Tiap job merender satu panel model (kit Roblox lava persis) lewat
-// model/run-film.sh di runner ini. Matrix start -> indeks panel 0..14.
+// Kit skill asli: workflow lama 15 job dipakai ulang apa adanya.
+// Tiap job merender satu panel karakter kit asli lewat model/run.sh.
+// Matrix start -> indeks panel 0..14.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +14,7 @@ const idx = starts.indexOf(start);
 if (idx < 0) { console.error('start tidak dikenal:', start); process.exit(2); }
 const outDir = path.resolve(process.argv[4] ?? path.join(root, 'out'));
 fs.mkdirSync(outDir, { recursive: true });
-console.log(`film chunk ${idx}/15 (matrix start ${start}) -> ${outDir}`);
-execFileSync('bash', [path.join(root, 'model', 'run-film.sh'), String(idx), outDir],
+console.log(`kit panel ${idx}/15 (matrix start ${start}) -> ${outDir}`);
+execFileSync('bash', [path.join(root, 'model', 'run.sh'), String(idx), outDir],
   { stdio: 'inherit', cwd: root });
-console.log('film selesai:', fs.readdirSync(outDir));
+console.log('panel selesai:', fs.readdirSync(outDir));
