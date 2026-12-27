@@ -1,0 +1,239 @@
+{
+ "pemeran": [
+  [
+   "MBUT",
+   "Mbut",
+   "Peci hitam, kaos loreng merah-putih, celana panjang hitam, sandal hitam."
+  ],
+  [
+   "MBUT_BELAKANG",
+   "Mbut (belakang)",
+   "Tampak belakang di dalam antrian."
+  ],
+  [
+   "MBUT_MELONGO",
+   "Mbut melongo",
+   "Ekspresi besar di kata pemicu."
+  ],
+  [
+   "IBU",
+   "Ibu di depan",
+   "Hijab merah muda, celemek. Menunjuk tanpa menoleh."
+  ],
+  [
+   "BAPAK",
+   "Bapak di depan ibu",
+   "Topi biru, kumis. Wajah kosong."
+  ],
+  [
+   "WARGA",
+   "Warga antri",
+   "Wajah kosong membeku, semua menunjuk ke depan."
+  ],
+  [
+   "MBUT_CERMIN",
+   "Mbut di cermin",
+   "Pantulan Mbut di dalam cermin besar, berkedip duluan."
+  ]
+ ],
+ "panel": [
+  [
+   "1A",
+   "\"Mbut sudah antri dua jam.\"",
+   "MBUT SUDAH ANTRI / *DUA JAM*",
+   "Wide antrian panjang kampung pagi, Mbut di tengah, semua membeku, jam tiang di kiri.",
+   "Maju pelan dari belakang antrian.",
+   "Musik pagi tipis, burung jauh.",
+   0.7
+  ],
+  [
+   "1B",
+   "\"Dan antriannya belum bergerak sama sekali.\"",
+   "BELUM BERGERAK / *SAMA SEKALI*",
+   "Close Mbut garuk kepala, alis naik di kata sekali, antrian diam di belakang.",
+   "Maju pelan ke muka Mbut.",
+   "Musik berhenti pelan, jreng kecil.",
+   0.85
+  ],
+  [
+   "2A",
+   "\"Di depannya ada ibu-ibu.\"",
+   "DI DEPANNYA ADA / *IBU-IBU*",
+   "Over-shoulder Mbut: ibu berhijab merah muda tepat di depannya, membeku.",
+   "Maju pelan di belakang bahu.",
+   "Hening, langkah jauh.",
+   0.7
+  ],
+  [
+   "2B",
+   "\"Di depan ibu itu, ada bapak-bapak.\"",
+   "ADA / *BAPAK-BAPAK*",
+   "Kepala-kepala berurutan menyusuri antrian, Mbut menjulurkan leher.",
+   "Geser menyusuri antrian.",
+   "Dengung kampung pelan.",
+   0.85
+  ],
+  [
+   "3A",
+   "\"Tapi nggak ada yang tahu antri apa.\"",
+   "NGGAK ADA YANG TAHU / *ANTRI APA*",
+   "Close wajah ibu dan bapak kosong menatap lurus di zona warung, Mbut melongo.",
+   "Maju pelan ke wajah kosong.",
+   "Musik misteri masuk.",
+   0.85
+  ],
+  [
+   "4A",
+   "\"Mbut bertanya ke orang di depannya.\"",
+   "MBUT *BERTANYA* / KE DEPANNYA",
+   "Mbut menepuk bahu ibu, wajah bertanya besar.",
+   "Maju pelan.",
+   "Tepuk bahu pelan.",
+   0.7
+  ],
+  [
+   "4B",
+   "\"Orang itu cuma menunjuk ke depan.\"",
+   "CUMA *MENUNJUK* / KE DEPAN",
+   "Ibu menunjuk ke depan tanpa menoleh, Mbut menatap jarinya.",
+   "Geser ke tangan ibu.",
+   "Satu nada rendah.",
+   0.8
+  ],
+  [
+   "5A",
+   "\"Semua menunjuk ke depan.\"",
+   "SEMUA *MENUNJUK* / KE DEPAN",
+   "Deretan tangan menunjuk seirama menyusuri antrian sampai jauh.",
+   "Menyusuri deretan tangan.",
+   "Detak pelan seirama.",
+   0.7
+  ],
+  [
+   "5B",
+   "\"Nggak ada yang menoleh.\"",
+   "NGGAK ADA YANG / *MENOLEH*",
+   "Close Mbut menelan ludah takut, kepala di depannya tetap lurus.",
+   "Maju pelan ke muka.",
+   "Hening satu beat.",
+   0.8
+  ],
+  [
+   "6A",
+   "\"Matahari naik. Bayangan semua orang memanjang.\"",
+   "BAYANGAN SEMUA ORANG / *MEMANJANG*",
+   "High angle: bayangan panjang semua orang antri miring di jalan kampung.",
+   "Turun miring dari atas.",
+   "Musik naik, angin.",
+   0.75
+  ],
+  [
+   "6B",
+   "\"Kecuali bayangan Mbut.\"",
+   "*KECUALI* BAYANGAN / MBUT",
+   "ECU kaki Mbut tanpa bayangan, kaki ibu di depannya berbayangan panjang, Mbut menunjuk ke bawah.",
+   "Turun mendekat ke kaki.",
+   "Jreng misteri.",
+   0.8
+  ],
+  [
+   "7A",
+   "\"Mbut melangkah keluar antrian. Nggak ada yang melarang.\"",
+   "KELUAR ANTRIAN. / NGGAK ADA YANG *MELARANG*",
+   "Mbut menyelinap keluar barisan, antrian tetap diam tidak ada yang menoleh.",
+   "Mundur mengikuti Mbut.",
+   "Langkah pelan, hening.",
+   0.8
+  ],
+  [
+   "8A",
+   "\"Ia berjalan menyusuri antrian.\"",
+   "BERJALAN / *MENYUSURI ANTRIAN*",
+   "Tracking samping Mbut berjalan melewati antrian membeku, zona musholla.",
+   "Tracking sejajar Mbut.",
+   "Langkah di semen.",
+   0.7
+  ],
+  [
+   "8B",
+   "\"Wajah-wajah itu... mirip warga kampungnya.\"",
+   "WAJAH-WAJAH ITU... / *MIRIP*",
+   "Wajah warga satu-satu datar menatap lurus, langkah Mbut melambat.",
+   "Maju pelan menyusuri wajah.",
+   "Nada rendah memanjang.",
+   0.8
+  ],
+  [
+   "9A",
+   "\"Terlalu mirip. Seperti sedang menunggu giliran jadi dirinya.\"",
+   "MENUNGGU GILIRAN / JADI *DIRINYA*",
+   "Close satu orang antri berpeci kaos loreng persis Mbut, mata Mbut membesar.",
+   "Maju pelan ke dua wajah mirip.",
+   "Hening, detak jantung pelan.",
+   0.85
+  ],
+  [
+   "10A",
+   "\"Di ujung antrian, Mbut berhenti.\"",
+   "DI UJUNG ANTRIAN, / MBUT *BERHENTI*",
+   "Wide ujung jalan: antrian habis, Mbut berhenti mendadak.",
+   "Maju pelan dari belakang.",
+   "Musik berhenti.",
+   0.75
+  ],
+  [
+   "10B",
+   "\"Di depannya cuma ada cermin besar.\"",
+   "CUMA ADA / *CERMIN BESAR*",
+   "Cermin raksasa berbingkai kayu gelap di ujung jalan, Mbut kecil di depannya.",
+   "Tembus maju pelan.",
+   "Hening satu beat, kilau kaca.",
+   0.85
+  ],
+  [
+   "11A",
+   "\"Dan di dalam cermin, antrian yang sama.\"",
+   "DI DALAM CERMIN, / ANTRIAN YANG *SAMA*",
+   "Di dalam cermin antrian yang sama menunggu, Mbut asli menatap dari samping.",
+   "Push-in ke cermin.",
+   "Nada cermin bergetar pelan.",
+   0.8
+  ],
+  [
+   "11B",
+   "\"Mbut yang sama. Menunggu.\"",
+   "MBUT YANG SAMA. / *MENUNGGU.*",
+   "ECU Mbut di cermin berkedip duluan, Mbut asli melongo menunjuk.",
+   "Maju pelan, sentak di menunggu.",
+   "Satu detak, hening.",
+   0.85
+  ],
+  [
+   "12A",
+   "\"Ternyata selama ini semua orang antri di belakang bayangannya sendiri.\"",
+   "ANTRI DI BELAKANG / BAYANGANNYA *SENDIRI*",
+   "Pull-back tinggi: antrian nyata dan pantulannya simetris menghadap cermin, bahu Mbut jatuh.",
+   "Naik mundur tinggi.",
+   "Musik misteri penuh.",
+   0.8
+  ],
+  [
+   "13A",
+   "\"Mbut mundur selangkah. Antrian di cermin ikut mundur.\"",
+   "ANTRIAN DI CERMIN / *IKUT MUNDUR*",
+   "Mbut mundur selangkah, Mbut di cermin ikut mundur bersamaan.",
+   "Maju pelan mengikuti mundur.",
+   "Langkah mundur, kaca berderit pelan.",
+   0.85
+  ],
+  [
+   "14A",
+   "\"Kalau Mbut pulang sekarang... siapa yang tetap antri di dalam sana?\"",
+   "SIAPA YANG TETAP ANTRI / *DI DALAM SANA?*",
+   "Mbut berbalik mau pulang, Mbut di cermin tetap berdiri menatap kamera. Kartu PART 2 bersih di atas.",
+   "Tembus maju pelan, tahan di kartu.",
+   "Hening, jreng akhir, cut to black.",
+   0.92
+  ]
+ ]
+}
