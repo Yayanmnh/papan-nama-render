@@ -1,1 +1,55 @@
+# Benchmark render Kisalora — 15 job paralel, frame 450..899 film Antri.
+# File ini yang Iyan paste manual ke .github/workflows/kisalora-bench.yml
+# di repo Yayanmnh/papan-nama-render (Mat tidak punya izin workflows).
+name: kisalora-bench
+on:
+  workflow_dispatch:
 
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk:
+          - { mulai: 450, selesai: 480 }
+          - { mulai: 480, selesai: 510 }
+          - { mulai: 510, selesai: 540 }
+          - { mulai: 540, selesai: 570 }
+          - { mulai: 570, selesai: 600 }
+          - { mulai: 600, selesai: 630 }
+          - { mulai: 630, selesai: 660 }
+          - { mulai: 660, selesai: 690 }
+          - { mulai: 690, selesai: 720 }
+          - { mulai: 720, selesai: 750 }
+          - { mulai: 750, selesai: 780 }
+          - { mulai: 780, selesai: 810 }
+          - { mulai: 810, selesai: 840 }
+          - { mulai: 840, selesai: 870 }
+          - { mulai: 870, selesai: 900 }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ukur mulai
+        run: echo "MULAI=$(date +%s)" >> "$GITHUB_ENV"
+      - name: Rakit mesin Kisalora (clone di runner)
+        working-directory: benchmark-colab-github
+        run: bash rakit.sh
+      - name: Pasang puppeteer-core
+        working-directory: benchmark-colab-github
+        run: npm init -y >/dev/null && npm i puppeteer-core --no-fund --no-audit
+      - name: Render chunk ${{ matrix.chunk.mulai }}-${{ matrix.chunk.selesai }}
+        working-directory: benchmark-colab-github
+        env:
+          MESIN: github-cpu
+        run: >
+          node render-chunk.mjs web
+          ${{ matrix.chunk.mulai }} ${{ matrix.chunk.selesai }}
+          keluar-${{ matrix.chunk.mulai }}
+      - name: Catat total job
+        if: always()
+        run: echo "TOTAL_JOB_DETIK=$(( $(date +%s) - MULAI ))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frame-${{ matrix.chunk.mulai }}-${{ matrix.chunk.selesai }}
+          path: benchmark-colab-github/keluar-${{ matrix.chunk.mulai }}
+          retention-days: 3
