@@ -11,6 +11,8 @@ export const ITEM_CATEGORIES = [
     ['seragam-tni','Seragam TNI loreng'],['rompi-reflektif','Rompi reflektif'],
     ['jas-hujan','Jas hujan'],['baju-koki','Baju koki'],['baju-dokter','Baju dokter'],
     ['kaos-loreng','Kaos loreng merah-putih'],['baju-bunga','Baju bunga'],
+    ['piyama','Piyama garis'],['jas-kebesaran','Jas kebesaran presiden'],
+    ['jas-ajudan','Jas ajudan rapi'],['seragam-pasukan','Seragam pasukan'],
   ]},
   { id: 'luaran', label: 'Luaran', items: [
     ['kosong','Kosong'],['jaket','Jaket'],['rompi-tempur','Rompi tempur'],
@@ -31,7 +33,8 @@ export const ITEM_CATEGORIES = [
     ['topi-polisi','Topi polisi'],['topi-merah','Topi merah sekolah'],['hijab','Hijab'],
     ['sanggul','Sanggul'],['helm-kurir','Helm kurir'],['cap','Cap'],['caping','Caping'],
     ['mahkota','Mahkota'],['topi-koki','Topi koki'],['helm-astronot','Helm astronot'],
-    ['peci','Peci'],['bandana','Bandana'],
+    ['peci','Peci'],['bandana','Bandana'],['beanie','Beanie lava'],
+    ['helm-pasukan','Helm pasukan'],['rambut-acak','Rambut acak bangun tidur'],
   ]},
   { id: 'kacamata', label: 'Kacamata', items: [
     ['kosong','Kosong'],['kacamata-bulat','Kacamata bulat'],
@@ -50,7 +53,7 @@ export const ITEM_CATEGORIES = [
     ['medali','Kalung medali'],['id-card','ID card'],
   ]},
   { id: 'benda', label: 'Benda', items: [
-    ['kosong','Kosong'],['buku','Buku'],['hp','HP'],['payung','Payung'],
+    ['kosong','Kosong'],['buku','Buku'],['hp','HP'],['payung','Payung'],['mikrofon','Mikrofon'],
     ['sapu','Sapu'],['wajan','Wajan'],['bola','Bola'],['tongkat','Tongkat'],
     ['pedang-mainan','Pedang mainan'],['paket','Paket'],['obor','Obor'],
     ['stetoskop','Stetoskop'],['senapan-mainan','Senapan mainan'],
@@ -71,8 +74,11 @@ export const POSE_LABELS_ID = {
   hold:'Memegang benda', phone:'Main HP', salute:'Hormat militer', run:'Berlari',
   leap:'Melompat', crouch:'Jongkok', bow:'Membungkuk', cheer:'Bersorak',
   point:'Menunjuk', carry:'Mengangkat', climb:'Memanjat', count:'Menghitung',
-  sit:'Duduk', sleep:'Tidur', dance:'Menari', pray:'Berdoa', walk:'Berjalan',
+  sit:'Duduk sungguhan', 'sit-sleep':'Duduk tidur', slump:'Merosot kalah',
+  'stand-sleep':'Berdiri tidur', sleep:'Tidur', dance:'Menari', pray:'Berdoa', walk:'Berjalan',
   shrug:'Mengangkat bahu', yell:'Berteriak', land:'Mendarat',
+  'lava-jump':'Lompat lava', 'lava-step':'Langkah lava',
+  'lava-cheer-jump':'Sorak lompat lava', 'lava-arms-out':'Tangan terbuka lava',
 };
 
 export const VIEWS = ['depan','serong','samping','belakang','atas','wajah'];
@@ -87,6 +93,19 @@ export const DISPLAY = {
 
 // Template karakter Indonesia: preset parsial di atas satu body yang sama.
 export const TEMPLATES = [
+  { id:'mbut', name:'Mbut (kit lava)', tags:['mbut','beanie','loreng','lava'],
+    preset:{ base:'mbut' } },
+  { id:'budi-piyama', name:'Budi piyama', tags:['budi','piyama','ngantuk','presiden'],
+    preset:{ base:'budi-piyama' } },
+  { id:'budi-presiden', name:'Budi presiden', tags:['budi','presiden','mahkota','jas'],
+    preset:{ base:'budi-presiden' } },
+  { id:'ajudan', name:'Ajudan', tags:['ajudan','jas','istana'],
+    preset:{ base:'ajudan' } },
+  { id:'dewan', name:'Dewan ngantuk', tags:['dewan','rapat','ngantuk'],
+    preset:{ base:'dewan-1' } },
+  { id:'pasukan', name:'Pasukan helm', tags:['pasukan','helm','perang'],
+    preset:{ base:'pasukan-1' } },
+
   { id:'sapii', name:"Sapi'i", tags:['kopyah','loreng','anak'], preset:{ base:'sapii' } },
   { id:'bu-rum', name:'Bu Rum', tags:['hijab','warung','ibu'], preset:{ base:'bu-rum' } },
   { id:'polisi', name:'Polisi', tags:['seragam','keamanan'], preset:{ base:'polisi' } },
@@ -156,6 +175,14 @@ export const TEMPLATES = [
 
 // "Buat dari kata": kata kunci -> preset + keterangan bagian terpasang.
 const WORD_RULES = [
+  { keys:['presiden','mahkota'], template:'budi-presiden',
+    dipasang:'Jas kebesaran, dasi merah miring, mahkota emas miring' },
+  { keys:['piyama','bangun tidur','kesiangan'], template:'budi-piyama',
+    dipasang:'Piyama garis biru, rambut acak, sandal oranye, wajah ngantuk' },
+  { keys:['ajudan'], template:'ajudan', dipasang:'Jas hitam rapi, dasi hitam, name tag' },
+  { keys:['dewan','rapat kabinet'], template:'dewan', dipasang:'Jas dewan, kacamata, wajah ngantuk' },
+  { keys:['pasukan','serdadu'], template:'pasukan', dipasang:'Helm pasukan, seragam loreng, selempang' },
+  { keys:['mbut','beanie'], template:'mbut', dipasang:'Beanie hitam pompom, kaos loreng merah-putih, celana hitam' },
   { keys:['tentara','tni','militer','prajurit'], template:'awak-meriam-tni',
     dipasang:'Baret hijau, seragam loreng TNI, rompi tempur, celana loreng, boots, hormat militer' },
   { keys:['pelajar','siswa','sekolah','murid'], template:'siswa',

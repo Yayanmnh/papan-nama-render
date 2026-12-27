@@ -1,30 +1,32 @@
-// character.js — builder karakter BODY STYLIZED MEMBULAT (standar baru
-// 2026-12-26, referensi gambar Iyan "CONVENIENCE KID — STYLIZED 3D
-// CHARACTER"): kepala besar membulat halus ±1/3 tinggi badan, wajah datar
-// sederhana, telinga kecil menonjol, rambut pendek mengikuti kepala, leher
-// pendek, torso kaos oversized membulat lengan pendek lebar, lengan bawah
-// panjang warna cream/kulit, tangan membulat, celana baggy jatuh lurus
-// menutup sebagian sepatu, sneakers besar membulat. Material matte lembut,
-// warna flat jenuh. Menggantikan body blok plastik sebelumnya.
+// character.js — KIT KARAKTER ROBLOX LAVA (standar studio 2026-12-27,
+// arahan Iyan: "benerin dulu studionya pake sama persis sama kek roblox
+// lava ... biar ga ngebug" + "studionya benerin dulu sesuai kit dari
+// roblox lava. nanti tinggal bikin kek bajunya, aksesoris dll. pas
+// tinggal pake aja").
 //
-// ARSITEKTUR (klarifikasi Iyan 2026-12-26: "1 body bisa digunain banyak
-// charakter"): SATU base body stylized ini — satu rig, satu proporsi, satu
-// mesh builder (makeCharacter) — dipakai SEMUA karakter manusia. Tidak ada
-// body terpisah per karakter. Yang membedakan karakter hanya skin/parameter
-// preset: warna kulit, rambut/penutup kepala (kopyah/hijab/topi polisi/
-// sanggul/cap), pola+warna baju, celana/rok, sepatu/sandal, aksesori
-// (badge, dasi, apron), ekspresi, pose. Karakter baru = preset baru di
-// presets.js, bukan body baru. Studio Generate Character mengutak-atik
-// parameter body yang satu ini.
+// SATU base body blok plastik matte dipakai SEMUA karakter: kepala
+// pendek-lebar tepi membulat, torso blok lebar, lengan blok + tangan
+// kubus kulit, kaki blok tebal. Pembeda hanya preset: kulit, baju
+// (outfit), bawahan, penutup kepala/rambut, aksesori, ekspresi, pose.
 //
-// Identitas tiap karakter tetap dari preset (Sapi'i kopyah + loreng +
-// celana hitam + sandal, Bu Rum hijab + apron, Polisi topi + badge,
-// Wali Kota jas + dasi, Ibu sanggul, Warga varian). Ekspresi 14 (faces.js)
-// dan pose 18 (poses.js) tetap jalan di body ini. Tulisan Mat sendiri;
-// kode repo claude-animation-skills tidak dipakai lokal sama sekali.
+// ANTI-BUG (pelajaran film Presiden v1, dikunci):
+// - Aksesori kepala (mahkota/helm/beanie/sanggul/kacamata/rambut) adalah
+//   ANAK headGroup: mengikuti transform kepala di SEMUA pose. Tidak ada
+//   offset Y tetap per pose — mahkota tidak bisa jadi kalung lagi.
+// - Dasi/lapel/kantong anak torsoGroup; lengan jas anak bahu; manset
+//   anak siku. Baju tidak lepas dari badan saat bergerak.
+// - Pose duduk sungguhan: pinggul di permukaan kursi (seatY), paha
+//   horizontal, betis vertikal, telapak datar di lantai. Lihat POSES.sit
+//   + userData.seatY di bawah; tes lokal di pipeline/render-kit.mjs.
+// - Tanpa outline (kunci Iyan 2026-12-27). Rambut/penutup kepala tidak
+//   menutup wajah: garis bawah aksesori selalu di atas garis mata.
 //
-// Pakai: const c = makeCharacter(preset); scene.add(c.group);
-//        c.setExpression('shock'); c.applyPose(POSES.point, t);
+// Tulisan Mat sendiri dari pengamatan frame sampel lava yang disetujui
+// Iyan (roblox-lava.mp4); kode repo claude-animation-skills TIDAK
+// disalin/diinstall/dijalankan lokal.
+//
+// Pakai: const c = makeCharacter('budi-presiden'); scene.add(c.group);
+//        c.setExpression('ngantuk'); c.applyPose(POSES.sit, t);
 
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -34,703 +36,779 @@ import { resolvePreset } from './presets.js';
 
 const D = Math.PI / 180;
 
-// Proporsi base body tunggal (satuan dunia, tinggi total ±4,9, kepala ±1/3).
+// Proporsi kit lava hasil samakan ulang 2026-12-27 sesudah Iyan:
+// "kok ga mirip". Diukur dari frame roblox-lava.mp4: kepala hampir
+// selebar torso, pipi/jaw membulat berisi, torso tidak sebesar papan,
+// lengan satu blok tebal, kaki satu blok panjang tanpa garis lutut.
+// Tinggi total tetap ±5,0 supaya prop/kursi/seatY lama tidak berubah.
 export const BASE_BODY = {
-  // Proporsi referensi Character Studio: kepala bola besar tinggi, badan
-  // kecil ramping membulat, kaki terlihat, siluet bersih outline stiker.
-  headRadius: 1.02, headCenterY: 4.22, earX: 1.04,
-  torsoTopY: 3.05, torsoWidth: 1.48, shoulderX: 0.72, shoulderY: 2.73,
-  hipY: 1.55, legX: 0.30, shoeY: 0.17,
+  totalHeight: 5.0,
+  headW: 1.80, headH: 1.12, headD: 1.36, headCenterY: 4.38,
+  torsoW: 1.92, torsoH: 1.52, torsoD: 1.02, hipY: 1.74, shoulderX: 1.16, shoulderY: 3.06,
+  legX: 0.44, legW: 0.80, seatY: 0.84, // permukaan kursi untuk pose sit
 };
 
-function matte(color, opts = {}) {
-  // material vinyl/kain lembut: clearcoat tipis + sheen, tidak ada abu default
-  return new THREE.MeshPhysicalMaterial({ color, roughness: 0.46, metalness: 0.0,
-    clearcoat: 0.35, clearcoatRoughness: 0.55, sheen: 0.35,
-    sheenColor: new THREE.Color('#ffffff'), ...opts });
+function vivid(color) {
+  // Sampel lava warnanya cerah jenuh; preset lama terbaca pucat di
+  // bawah ACES. Naikkan saturasi secukupnya tanpa mengganti identitas
+  // warna preset (kulit tetap kulit, navy tetap navy).
+  const c = new THREE.Color(color);
+  const hsl = {}; c.getHSL(hsl);
+  if (hsl.s > 0.04) c.offsetHSL(0, Math.min(0.14, (1 - hsl.s) * 0.22), hsl.l < 0.55 ? 0.012 : 0.004);
+  return c;
 }
-function shadeOf(color, f = 0.82) { // warna lipatan: lebih gelap dari warna dasar
+function plastic(color, opts = {}) {
+  return new THREE.MeshStandardMaterial({ color: vivid(color), roughness: 0.5, metalness: 0.0, ...opts });
+}
+function shadeOf(color, f = 0.82) {
   const c = new THREE.Color(color); c.multiplyScalar(f); return c;
 }
-
 function mesh(geo, mat, x = 0, y = 0, z = 0) {
   const m = new THREE.Mesh(geo, mat);
   m.position.set(x, y, z);
-  m.castShadow = true;
-  m.receiveShadow = true;
+  m.castShadow = true; m.receiveShadow = true;
   return m;
 }
-
+// Blok tepi membulat khas kit lava. Radius lebih besar + segmen lebih
+// rapat daripada versi pertama: siluetnya empuk seperti sampel, bukan
+// kotak kaku bersudut tajam.
+function block(w, h, d, mat, r = 0.13) {
+  return mesh(new RoundedBoxGeometry(w, h, d, 5, Math.min(r, Math.min(w, h, d) / 2.05)), mat);
+}
 function ball(r, mat, sx = 1, sy = 1, sz = 1) {
-  const m = mesh(new THREE.SphereGeometry(r, 36, 28), mat);
+  const m = mesh(new THREE.SphereGeometry(r, 28, 20), mat);
   m.scale.set(sx, sy, sz);
   return m;
 }
-
-function capsule(r, len, mat) {
-  return mesh(new THREE.CapsuleGeometry(r, len, 8, 24), mat);
-}
-
-function tube(rTop, rBottom, h, mat, seg = 36) {
+function cyl(rTop, rBottom, h, mat, seg = 28) {
   return mesh(new THREE.CylinderGeometry(rTop, rBottom, h, seg), mat);
 }
-
-function rbox(w, h, d, mat, r = 0.12) {
-  return mesh(new RoundedBoxGeometry(w, h, d, 4, Math.min(r, Math.min(w, h, d) / 2.2)), mat);
+// Panel datar bentuk bebas (kemeja segitiga, dasi, lapel) di bidang XY.
+function flatShape(points, mat, depth = 0.05) {
+  const shape = new THREE.Shape();
+  points.forEach(([x, y], i) => i === 0 ? shape.moveTo(x, y) : shape.lineTo(x, y));
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
+  return mesh(geo, mat);
 }
-
-function shirtTexture(preset) {
+function labelTexture(draw, size = 512) {
   const c = document.createElement('canvas');
-  c.width = c.height = 512;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = preset.shirt;
-  ctx.fillRect(0, 0, 512, 512);
-  if (preset.shirtPattern === 'loreng') {
-    // kaos loreng merah-putih Sapi'i: garis horizontal bergelombang
-    ctx.fillStyle = '#f5f0e8';
-    for (let y = 36; y < 512; y += 104) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      for (let x = 0; x <= 512; x += 32) ctx.lineTo(x, y + Math.sin(x / 80) * 14);
-      ctx.lineTo(512, y + 52); ctx.lineTo(0, y + 52);
-      ctx.closePath(); ctx.fill();
-    }
-  } else if (preset.shirtPattern === 'garis') {
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    for (let y = 20; y < 512; y += 64) ctx.fillRect(0, y, 512, 26);
-  } else if (preset.shirtPattern === 'loreng-tni') {
-    const cols = ['#3d4f30', '#5a6e42', '#2e3d24', '#718355'];
-    for (let i = 0; i < 90; i++) {
-      ctx.fillStyle = cols[i % cols.length];
-      const x = (i * 173) % 512, y = (i * 211) % 512;
-      ctx.beginPath(); ctx.ellipse(x, y, 34 + (i % 4) * 12, 16 + (i % 3) * 8, i, 0, Math.PI * 2); ctx.fill();
-    }
-  } else if (preset.shirtPattern === 'bunga') {
-    ctx.fillStyle = 'rgba(255,220,240,0.85)';
-    for (let i = 0; i < 40; i++) {
-      const x = (i * 131) % 512, y = (i * 193) % 512;
-      for (let p = 0; p < 5; p++) {
-        const a = p / 5 * Math.PI * 2;
-        ctx.beginPath();
-        ctx.ellipse(x + Math.cos(a) * 16, y + Math.sin(a) * 16, 13, 13, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = '#ffd94d';
-      ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(255,220,240,0.85)';
-    }
-  } else if (preset.shirtPattern === 'jas') {
-    // kemeja putih + dasi di tengah depan (u=0.5 pada silinder torso), jas di sisi
-    ctx.fillStyle = '#f5f2ea';
-    ctx.fillRect(196, 0, 120, 512);
-    if (preset.tie) {
-      ctx.fillStyle = preset.tie;
-      ctx.beginPath();
-      ctx.moveTo(238, 0); ctx.lineTo(274, 0); ctx.lineTo(266, 240); ctx.lineTo(256, 300); ctx.lineTo(246, 240);
-      ctx.closePath(); ctx.fill();
-    }
-  }
-  weaveOverlay(ctx, 512);
+  c.width = c.height = size;
+  draw(c.getContext('2d'), size);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 4;
   return tex;
 }
 
-// Anyaman kain halus (texture_material: satu pola menggerakkan warna;
-// roughness kain tinggi 0,92). Deterministik, tanpa Math.random.
-function weaveOverlay(ctx, S) {
-  ctx.save();
-  for (let i = 0; i < S; i += 4) {
-    ctx.fillStyle = (i / 4) % 2 ? 'rgba(0,0,0,0.055)' : 'rgba(255,255,255,0.045)';
-    ctx.fillRect(i, 0, 2, S);
-    ctx.fillRect(0, i, S, 2);
-  }
-  ctx.restore();
-}
-function clothMat(color, opts = {}) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = typeof color === 'string' ? color : '#888888';
-  ctx.fillRect(0, 0, 256, 256);
-  weaveOverlay(ctx, 256);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 3);
-  return new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.92, metalness: 0,
-    sheen: 0.5, sheenColor: new THREE.Color('#ffffff'), ...opts });
+// ---------- BAJU (outfit) ----------
+// outfit menentukan torso + lengan + detail dada. Semua detail anak
+// torsoGroup/bahu supaya nempel di semua pose.
+const OUTFITS = {
+  'kaos':        { torso: 'shirt', sleeve: 'shirt', fore: 'skin' },
+  'hoodie':      { torso: 'shirt', sleeve: 'shirt', fore: 'shirt', hoodie: true },
+  'loreng':      { torso: 'shirt', sleeve: 'shirt', fore: 'shirt', stripes: '#f5f0e8' },
+  'garis':       { torso: 'shirt', sleeve: 'shirt', fore: 'shirt', stripes: 'rgba(255,255,255,0.92)' },
+  'piyama':      { torso: 'shirt', sleeve: 'shirt', fore: 'shirt', stripes: '#ffffff', piyama: true },
+  'jas':         { torso: 'shirt', sleeve: 'shirt', fore: 'shirt', jas: true },
+  'jas-kebesaran': { torso: 'shirt', sleeve: 'shirt', fore: 'shirt', jas: true, oversized: true },
+  'jas-ajudan':  { torso: 'shirt', sleeve: 'shirt', fore: 'shirt', jas: true, ajudan: true },
+  'seragam':     { torso: 'shirt', sleeve: 'shirt', fore: 'shirt', seragam: true },
+  'seragam-tni': { torso: 'shirt', sleeve: 'shirt', fore: 'shirt', seragam: true, camo: true },
+  'bunga':       { torso: 'shirt', sleeve: 'shirt', fore: 'shirt', bunga: true },
+  'kebaya':      { torso: 'shirt', sleeve: 'shirt', fore: 'shirt', kebaya: true },
+};
+export const OUTFIT_NAMES = Object.keys(OUTFITS);
+
+function outfitOf(preset) {
+  if (preset.outfit && OUTFITS[preset.outfit]) return preset.outfit;
+  const p = preset.shirtPattern;
+  if (p === 'loreng') return 'loreng';
+  if (p === 'garis') return 'garis';
+  if (p === 'jas') return 'jas';
+  if (p === 'bunga') return 'bunga';
+  if (p === 'loreng-tni') return 'seragam-tni';
+  return 'kaos';
 }
 
-// Lengan referensi: lengan pendek lebar (sleeve oversized) + lengan bawah
-// panjang cream/kulit + tangan bola membulat.
-function makeArm(side, shirtMat, foreMat, skinMat) {
+function torsoFrontTexture(preset, outfit) {
+  // Tekstur panel depan torso: garis/bunga/kantong hoodie. Jas digambar
+  // geometri (lapel+dasi) supaya terbaca 3D, bukan gambar datar.
+  return labelTexture((ctx, S) => {
+    ctx.fillStyle = preset.shirt; ctx.fillRect(0, 0, S, S);
+    const def = OUTFITS[outfit];
+    if (def.camo) {
+      const cols = ['#3d4f30', '#5a6e42', '#2e3d24', '#718355'];
+      for (let i = 0; i < 70; i++) {
+        ctx.fillStyle = cols[i % cols.length];
+        const x = (i * 173) % S, y = (i * 211) % S;
+        ctx.beginPath(); ctx.ellipse(x, y, 42 + (i % 4) * 14, 20 + (i % 3) * 9, i, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    if (def.stripes) {
+      ctx.fillStyle = def.stripes;
+      const step = outfit === 'piyama' ? 86 : 128, h = outfit === 'piyama' ? 34 : 60; // 4 garis putih kit asli
+      for (let y = 30; y < S; y += step) ctx.fillRect(0, y, S, h);
+    }
+    if (def.bunga) {
+      for (let i = 0; i < 34; i++) {
+        const x = (i * 131) % S, y = (i * 193) % S;
+        ctx.fillStyle = 'rgba(255,220,240,0.9)';
+        for (let p = 0; p < 5; p++) {
+          const a = p / 5 * Math.PI * 2;
+          ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * 17, y + Math.sin(a) * 17, 14, 14, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#ffd94d';
+        ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    if (def.hoodie) {
+      // tali hoodie putih + kantong kanguru + petir (siluet sampel lava)
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 17; ctx.lineCap = 'round';
+      for (const sx of [-58, 58]) {
+        ctx.beginPath(); ctx.moveTo(S / 2 + sx, 96); ctx.lineTo(S / 2 + sx * 1.15, 238); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(S / 2 + sx * 1.15, 252, 17, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#1c1c22';
+      ctx.beginPath();
+      ctx.moveTo(S / 2 + 34, 150); ctx.lineTo(S / 2 - 42, 292); ctx.lineTo(S / 2 + 2, 292);
+      ctx.lineTo(S / 2 - 30, 392); ctx.lineTo(S / 2 + 58, 238); ctx.lineTo(S / 2 + 12, 238);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.22)'; ctx.lineWidth = 10;
+      ctx.strokeRect(S / 2 - 150, 392, 300, 96);
+    }
+    if (def.piyama) {
+      // kancing tengah + kantong dada: terbaca piyama, bukan kaos garis
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(S / 2, 92 + i * 104, 15, 0, Math.PI * 2); ctx.fill(); }
+      ctx.strokeStyle = 'rgba(30,60,110,0.55)'; ctx.lineWidth = 8;
+      ctx.strokeRect(S / 2 + 78, 150, 104, 96);
+      ctx.beginPath(); ctx.moveTo(S / 2 - 70, 0); ctx.lineTo(S / 2, 84); ctx.lineTo(S / 2 + 70, 0); ctx.stroke();
+    }
+  });
+}
+
+// Lengan blok: bahu -> lengan atas (sleeve) -> siku -> lengan bawah ->
+// tangan kubus kulit. Stripe/manset anak segmennya masing-masing.
+function makeArm(side, preset, outfit, mats) {
+  const def = OUTFITS[outfit];
+  const over = def.oversized ? 1.22 : 1;
   const shoulder = new THREE.Group();
-  shoulder.position.set(side * 0.72, 1.18, 0); // relatif torsoGroup
-  const sleeve = tube(0.195, 0.22, 0.58, shirtMat);
-  sleeve.position.set(side * 0.05, -0.24, 0);
-  sleeve.rotation.z = side * 0.18;
-  shoulder.add(sleeve);
-  const sleeveHem = mesh(new THREE.TorusGeometry(0.24, 0.04, 12, 32), shirtMat, side * 0.09, -0.52, 0);
-  sleeveHem.rotation.x = Math.PI / 2;
-  sleeveHem.rotation.y = side * 0.18;
-  shoulder.add(sleeveHem);
+  shoulder.position.set(side * BASE_BODY.shoulderX, 1.30, 0); // relatif torsoGroup
+  const sleeveMat = mats.shirt;
+  // Lengan sampel lava terbaca SATU blok tebal bahu->pergelangan.
+  // Segmen atas/bawah tetap ada untuk pose, tapi saling menelan dan
+  // sama lebarnya, jadi tidak ada garis siku seperti versi pertama.
+  const upper = block(0.78 * over, 1.02, 0.82 * over, sleeveMat, 0.18);
+  upper.position.y = -0.42;
+  shoulder.add(upper);
+  if (def.seragam) { // epaulet bahu
+    const ep = block(0.70, 0.14, 0.74, plastic(shadeOf(preset.shirt, 0.72)), 0.05);
+    ep.position.y = 0.04; shoulder.add(ep);
+  }
   const elbow = new THREE.Group();
-  elbow.position.set(side * 0.10, -0.52, 0);
+  elbow.position.y = -0.78;
   shoulder.add(elbow);
-  const fore = capsule(0.175, 0.58, foreMat);
-  fore.position.y = -0.42;
+  const foreMat = def.fore === 'skin' && !preset.undersleeve ? mats.skin
+    : plastic(preset.undersleeve || preset.shirt);
+  const fore = block(0.74 * over, 0.86, 0.78 * over, foreMat, 0.18);
+  fore.position.y = -0.30;
   elbow.add(fore);
-  const wrist = new THREE.Group();          // sendi pergelangan (pivot anatomis)
-  wrist.position.y = -0.86;
+  if (def.stripes) {
+    // garis putih melingkar lengan seperti kaos kit asli (shirt+stripe):
+    // dua di lengan atas, dua di lengan bawah seirama garis torso
+    for (const by of [-0.22, -0.62]) {
+      const band = block(0.80 * over, 0.17, 0.84 * over, plastic('#ffffff'), 0.05);
+      band.position.y = by; shoulder.add(band);
+    }
+    for (const by of [-0.18, -0.56]) {
+      const band = block(0.76 * over, 0.16, 0.80 * over, plastic('#ffffff'), 0.05);
+      band.position.y = by; elbow.add(band);
+    }
+  } else if (outfit === 'hoodie') {
+    const band = block(0.78 * over, 0.14, 0.82 * over, plastic('#ffffff'), 0.05);
+    band.position.y = -0.58; elbow.add(band);
+  }
+  if (def.jas) { // manset kemeja putih di ujung lengan jas
+    const cuff = block(0.78 * over, 0.16, 0.82 * over, plastic('#f5f2ea'), 0.05);
+    cuff.position.y = -0.66; elbow.add(cuff);
+  }
+  const wrist = new THREE.Group();
+  wrist.position.y = -0.68;
   elbow.add(wrist);
-  const hand = ball(0.215, skinMat, 0.92, 1.08, 0.92);
-  hand.position.y = -0.10;
+  const hand = block(0.68, 0.66, 0.70, mats.skin, 0.17); // tangan kubus besar khas lava
+  hand.position.y = -0.25;
   wrist.add(hand);
   return { shoulder, elbow, wrist };
 }
 
-// Kaki referensi: celana baggy jatuh lurus menutup sebagian sepatu,
-// sneakers besar membulat (Sapi'i: sandal hitam + jari kaki).
-function makeLeg(side, preset, pantsMat, skinMat) {
-  // Rig sendi lengkap (teknik dipelajari dari ai-3d-animator-skill,
-  // ditulis ulang sendiri): pivot di sendi anatomis — pinggul, lutut,
-  // pergelangan — supaya tekukan lutut saat walk/run/crouch beneran.
+// Kaki blok tebal: pinggul -> paha -> lutut -> betis -> sepatu/sandal.
+// Pose sit: paha horizontal + betis vertikal + telapak datar (lihat poses).
+function makeLeg(side, preset, outfit, mats) {
   const hip = new THREE.Group();
-  hip.position.set(side * 0.30, 1.55, 0);
-  const thigh = tube(0.27, 0.29, 0.78, pantsMat);       // paha celana baggy
-  thigh.scale.z = 0.88; thigh.position.y = -0.38;
+  hip.position.set(side * BASE_BODY.legX, BASE_BODY.hipY, 0);
+  const pantsMat = mats.pants;
+  // Kaki sampel = satu blok celana panjang; paha/betis saling menelan
+  // sama lebar supaya garis lutut tidak terbaca saat berdiri/lompat.
+  // Sendi lutut tetap bekerja untuk duduk/lari.
+  const thigh = block(BASE_BODY.legW, 1.06, 0.86, pantsMat, 0.16);
+  thigh.position.y = -0.46;
   hip.add(thigh);
   const knee = new THREE.Group();
-  knee.position.y = -0.76;
+  knee.position.y = -0.84;
   hip.add(knee);
-  const kneeBall = ball(0.27, pantsMat, 1, 0.9, 0.88);  // lutut membulat, tanpa celah
-  knee.add(kneeBall);
-  const shin = tube(0.26, 0.31, 0.66, pantsMat);        // betis baggy jatuh lurus
-  shin.scale.z = 0.88; shin.position.y = -0.34;
+  const shin = block(BASE_BODY.legW, 0.92, 0.86, pantsMat, 0.16);
+  shin.position.y = -0.36;
   knee.add(shin);
-  // lipatan kain di atas cuff (dua ring gelap tipis)
-  for (const [fy, fr] of [[-0.52, 0.30], [-0.62, 0.315]]) {
-    const fold = mesh(new THREE.TorusGeometry(fr, 0.022, 8, 32),
-      matte(shadeOf(preset.pants, 0.78)), 0, fy, 0);
-    fold.rotation.x = Math.PI / 2; fold.scale.y = 0.88; fold.userData.noOutline = true;
-    knee.add(fold);
+  if (outfit === 'piyama') {
+    const band = block(BASE_BODY.legW + 0.03, 0.16, 0.89, plastic('#ffffff'), 0.05);
+    band.position.y = -0.68; knee.add(band);
   }
-  const cuff = mesh(new THREE.TorusGeometry(0.31, 0.05, 12, 32), pantsMat, 0, -0.68, 0);
-  cuff.rotation.x = Math.PI / 2; cuff.scale.y = 0.88;
-  knee.add(cuff);
-  const ankle = new THREE.Group();                      // sendi pergelangan kaki
+  const ankle = new THREE.Group();
   ankle.position.y = -0.72;
   knee.add(ankle);
   if (preset.footwear === 'sandal') {
-    const sole = rbox(0.50, 0.12, 0.86, matte('#1c1c20'), 0.06);
-    sole.position.set(0, -0.07, 0.14); ankle.add(sole);
-    const toes = ball(0.22, skinMat, 1.05, 0.55, 1.15);
-    toes.position.set(0, -0.02, 0.34); ankle.add(toes);
-    const strap = rbox(0.46, 0.11, 0.28, matte('#1c1c20'), 0.05);
-    strap.position.set(0, 0.08, 0.18); strap.rotation.x = -0.25; ankle.add(strap);
+    const sole = block(0.62, 0.16, 0.98, plastic('#1c1c20'), 0.06);
+    sole.position.set(0, -0.06, 0.12); ankle.add(sole);
+    const toes = block(0.56, 0.20, 0.42, mats.skin, 0.08);
+    toes.position.set(0, 0.02, 0.38); ankle.add(toes);
+    const strap = block(0.58, 0.14, 0.30, plastic('#1c1c20'), 0.05);
+    strap.position.set(0, 0.12, 0.16); strap.rotation.x = -0.2; ankle.add(strap);
   } else {
-    const shoeMat = matte(preset.shoes || '#f2762e');
-    const shoe = rbox(0.54, 0.32, 0.94, shoeMat, 0.15);
-    shoe.position.set(0, 0.04, 0.16); ankle.add(shoe);
-    const toe = ball(0.27, shoeMat, 1.0, 0.62, 1.0);
-    toe.position.set(0, 0.0, 0.58); ankle.add(toe);
-    const sole = rbox(0.58, 0.13, 1.0, matte('#f5f2ea'), 0.06);
-    sole.position.set(0, -0.10, 0.16); ankle.add(sole);
+    const shoeMat = plastic(preset.shoes || '#f2762e');
+    const shoe = block(0.72, 0.30, 1.04, shoeMat, 0.13);
+    shoe.position.set(0, 0.01, 0.14); ankle.add(shoe);
+    const sole = block(0.76, 0.15, 1.10, plastic('#ffffff'), 0.06);
+    sole.position.set(0, -0.11, 0.14); ankle.add(sole);
     for (let i = 0; i < 3; i++) {
-      const lace = rbox(0.32, 0.055, 0.10, matte('#ffffff'), 0.025);
-      lace.position.set(0, 0.20 - i * 0.02, 0.42 - i * 0.16);
-      lace.rotation.x = -0.35; ankle.add(lace);
+      const lace = block(0.40, 0.07, 0.12, plastic('#ffffff'), 0.03);
+      lace.position.set(0, 0.22 - i * 0.02, 0.44 - i * 0.17);
+      lace.rotation.x = -0.3; ankle.add(lace);
     }
   }
   return { hip, knee, ankle };
 }
 
-function hairCap(hairMat, r = 1.04) {
-  // Rambut pendek mengikuti kepala, WAJAH TIDAK BOLEH TERTUTUP (koreksi
-  // Iyan 2026-12-26: "perbaiki rambut, wajahnya ga keliatan"). Garis rambut
-  // depan berhenti di atas alis (alis di y≈+0,38 dari pusat kepala): cap
-  // hanya 0,40π dari puncak sehingga tepi depannya di y≈+0,47, poni swoop
-  // kecil di dahi atas (bawahnya y≈+0,57), sisi rambut di x≈±0,95 di luar
-  // pipi/blush. Shell outline 1,07 tetap di atas alis karena tepi rambut
-  // sudah cukup tinggi.
+// ---------- PENUTUP KEPALA / RAMBUT / AKSESORI KEPALA ----------
+// Semua anak headGroup (pusat kepala di y=+0,70 dari headGroup).
+// Garis bawah aksesori >= y +0,28 dari pusat kepala (di atas mata).
+function hairCap(hairMat) {
   const g = new THREE.Group();
-  const cap = mesh(new THREE.SphereGeometry(r, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.42), hairMat, 0, 0.16, -0.08);
-  cap.scale.set(1.03, 0.96, 0.99);
-  g.add(cap);
-  const fringe = ball(0.50, hairMat, 1.35, 0.34, 0.45); // poni swoop menyatu cap, di dahi atas
-  fringe.position.set(0.06, 0.67, 0.62);
-  fringe.rotation.z = -0.10;
-  g.add(fringe);
-  const back = ball(0.95, hairMat, 0.98, 1.0, 0.82); // rambut belakang, tidak maju ke pipi
-  back.position.set(0, 0.05, -0.34);
-  g.add(back);
-  for (const side of [-1, 1]) { // jambang pendek di sisi, di luar pipi
-    const lock = ball(0.32, hairMat, 0.35, 0.85, 0.60);
-    lock.position.set(side * 0.95, 0.34, 0.02);
-    g.add(lock);
+  // Rambut mengikuti kepala membulat: kubah pipih lebar, bukan papan
+  // poni lurus seperti versi pertama. Garis depan tetap di atas alis.
+  const cap = ball(0.98, hairMat, 1.02, 0.52, 0.86);
+  cap.position.set(0, 0.58, -0.10); g.add(cap);
+  const back = block(1.78, 0.82, 0.34, hairMat, 0.16);
+  back.position.set(0, 0.20, -0.60); g.add(back);
+  for (const s of [-1, 1]) {
+    const side = block(0.20, 0.62, 0.82, hairMat, 0.09);
+    side.position.set(s * 0.86, 0.26, -0.22); g.add(side);
+  }
+  return g;
+}
+function messyHair(hairMat) {
+  const g = hairCap(hairMat);
+  const spikes = [[-0.5, 0.78, 0.05, -0.45], [-0.18, 0.88, 0.15, -0.12], [0.16, 0.90, 0.0, 0.18],
+    [0.5, 0.80, -0.08, 0.5], [0.02, 0.84, -0.4, 0.05], [-0.55, 0.72, -0.38, -0.6]];
+  for (const [x, y, z, rz] of spikes) {
+    const s = mesh(new THREE.ConeGeometry(0.19, 0.42, 8), hairMat, x, y, z);
+    s.rotation.z = rz; g.add(s);
   }
   return g;
 }
 
-function addAccessory(headGroup, preset, mats) {
+function addHeadAccessory(headGroup, preset, mats) {
   const acc = preset.accessory;
-  if (acc === 'kopyah') {
-    const k = tube(0.74, 0.82, 0.58, matte(preset.accessoryColor || '#15151a'));
-    k.position.y = 0.92;
-    k.rotation.z = 0.03;
-    headGroup.add(k);
-    const top = ball(0.74, matte(preset.accessoryColor || '#15151a'), 1, 0.34, 1);
-    top.position.y = 1.20;
-    top.rotation.z = 0.03;
-    headGroup.add(top);
-    const rim = mesh(new THREE.TorusGeometry(0.81, 0.06, 12, 40), matte('#26262f'), 0, 0.64, 0);
-    rim.rotation.x = Math.PI / 2;
-    headGroup.add(rim);
-  } else if (acc === 'topi-polisi') {
-    const cap = tube(0.80, 0.90, 0.52, matte(preset.accessoryColor || '#22355e'));
-    cap.position.y = 0.90;
-    headGroup.add(cap);
-    const top = ball(0.80, matte(preset.accessoryColor || '#22355e'), 1, 0.36, 1);
-    top.position.y = 1.15;
-    headGroup.add(top);
-    const brim = ball(0.52, matte('#15151f'), 1.12, 0.14, 0.85);
-    brim.position.set(0, 0.66, 0.88);
-    headGroup.add(brim);
-    const badge = ball(0.20, matte('#f2b705', { metalness: 0.5, roughness: 0.35 }), 1, 1, 0.4);
-    badge.position.set(0, 0.96, 0.86);
-    headGroup.add(badge);
-  } else if (acc === 'hijab') {
-    const hijabMat = clothMat(preset.hair);
-    const cover = ball(1.10, hijabMat, 1.0, 1.14, 0.98);
-    cover.position.set(0, 0.04, -0.28); // wajah menonjol keluar di depan
-    headGroup.add(cover);
-    const ring = mesh(new THREE.TorusGeometry(0.80, 0.15, 14, 40), hijabMat, 0, 0.0, 0.60);
-    ring.scale.y = 1.12;
-    headGroup.add(ring);
-    const drape = tube(0.55, 0.80, 1.15, hijabMat); // menutup dada (syar'i)
-    drape.scale.z = 0.78;
-    drape.position.set(0, -1.38, 0.02);
-    headGroup.add(drape);
-  } else if (acc === 'sanggul') {
-    headGroup.add(hairCap(mats.hair));
-    const bun = ball(0.36, mats.hair);
-    bun.position.set(0, 1.02, -0.78);
-    headGroup.add(bun);
-  } else if (acc === 'cap') {
-    // topi duduk di atas garis rambut: kubah tidak turun menutup alis/mata
-    const cap = ball(1.02, matte(preset.accessoryColor || '#c0272d'), 1.0, 0.60, 0.98);
-    cap.position.y = 0.78;
-    headGroup.add(cap);
-    const brim = ball(0.50, matte(preset.accessoryColor || '#8f1d22'), 1.1, 0.14, 0.9);
-    brim.position.set(0, 0.62, 0.94);
-    headGroup.add(brim);
-  } else if (acc === 'baret-hijau' || acc === 'topi-merah' || acc === 'bandana') {
-    const col = preset.accessoryColor || (acc === 'baret-hijau' ? '#2f6e3e' : acc === 'topi-merah' ? '#c0272d' : '#1c1c20');
-    const cap = ball(1.0, matte(col), 1.06, 0.52, 1.02);
-    cap.position.set(0.06, 0.78, 0); cap.rotation.z = -0.08;
-    headGroup.add(cap);
-    const band = tube(0.92, 0.96, 0.20, matte(col));
-    band.position.y = 0.58; headGroup.add(band);
-    if (acc === 'baret-hijau') {
-      const emblem = ball(0.11, matte('#f2b705', { metalness: 0.5, roughness: 0.3 }), 1, 1.2, 0.4);
-      emblem.position.set(0.42, 0.78, 0.88); headGroup.add(emblem);
+  const col = preset.accessoryColor;
+  const g = new THREE.Group();
+  g.position.y = 0.70; // pusat kepala
+  headGroup.add(g);
+  if (acc === 'beanie') {
+    // Beanie hero sampel: kubah RENDAH melebar melewati sisi kepala,
+    // brim ribbed tebal, pompom putih besar di tengah atas. Versi
+    // pertama kubahnya terlalu tinggi/helm dan pompomnya nyempil.
+    const beanieMat = plastic(col || '#17171c', { roughness: 0.92 });
+    const dome = ball(1.0, beanieMat, 1.10, 0.38, 0.94);
+    dome.position.set(0, 0.60, -0.04); g.add(dome);
+    const brim = cyl(1.08, 1.12, 0.42, beanieMat, 40);
+    brim.scale.z = 0.90; brim.position.y = 0.45; g.add(brim);
+    for (let i = 0; i < 30; i++) { // rusuk rajutan rapat, terbaca di frame
+      const a = i / 30 * Math.PI * 2;
+      const rib = block(0.055, 0.38, 0.055,
+        plastic(shadeOf(col || '#17171c', i % 2 ? 1.55 : 0.72), { roughness: 0.95 }), 0.025);
+      rib.position.set(Math.sin(a) * 1.11, 0.45, Math.cos(a) * 1.0);
+      rib.rotation.y = a; g.add(rib);
     }
-    if (acc === 'topi-merah') {
-      const brim = ball(0.48, matte(col), 1.1, 0.13, 0.85);
-      brim.position.set(0, 0.54, 0.92); headGroup.add(brim);
-      const dot = ball(0.10, matte('#ffffff'), 1, 1, 0.4);
-      dot.position.set(0, 0.86, 0.90); headGroup.add(dot);
+    // gulungan samping brim khas beanie kit asli (tanpa pompom)
+    for (const sd of [-1, 1]) {
+      const roll = ball(0.24, beanieMat, 0.72, 0.95, 1.05);
+      roll.position.set(sd * 1.02, 0.46, -0.02); g.add(roll);
     }
-  } else if (acc === 'helm-kurir') {
-    const col = preset.accessoryColor || '#1c1c20';
-    // helm di atas + belakang kepala; bukaan wajah bebas (shell tidak maju
-    // melewati bidang wajah, visor di atas alis)
-    const shell = ball(1.08, matte(col, { roughness: 0.25 }), 1.02, 0.92, 0.95);
-    shell.position.set(0, 0.62, -0.18); headGroup.add(shell);
-    const visor = ball(0.62, matte('#2a2f3a', { roughness: 0.15 }), 1.15, 0.42, 0.7);
-    visor.position.set(0, 0.74, 0.72); headGroup.add(visor);
-  } else if (acc === 'caping') {
-    const cone = mesh(new THREE.ConeGeometry(1.45, 0.55, 40), matte(preset.accessoryColor || '#d9b36b'));
-    cone.position.y = 0.92; headGroup.add(cone);
+    // jambang rambut cokelat tipis di sisi (sampel: rambut terlihat di tepi)
+    for (const s of [-1, 1]) {
+      const lock = block(0.16, 0.48, 0.72, mats.hair, 0.07);
+      lock.position.set(s * 0.88, 0.02, -0.18); g.add(lock);
+    }
   } else if (acc === 'mahkota') {
-    const col = preset.accessoryColor || '#f2b705';
-    const band = tube(0.78, 0.84, 0.42, matte(col, { metalness: 0.55, roughness: 0.3 }));
-    band.position.y = 0.92; headGroup.add(band);
+    // Mahkota miring khas Budi presiden: band + 6 ruji + permata.
+    // Anak headGroup => nempel di kepala di pose duduk/tidur/panik.
+    const gold = plastic(col || '#f2b705', { metalness: 0.55, roughness: 0.32 });
+    const crown = new THREE.Group();
+    crown.position.set(0.10, 0.58, 0);
+    crown.rotation.z = preset.crownTilt ?? -0.14;
+    crown.rotation.x = -0.06;
+    g.add(crown);
+    const band = cyl(0.84, 0.90, 0.36, gold, 24);
+    band.scale.z = 0.86; crown.add(band);
+    const rim = mesh(new THREE.TorusGeometry(0.91, 0.06, 10, 32), gold, 0, -0.20, 0);
+    rim.rotation.x = Math.PI / 2; rim.scale.y = 0.86; crown.add(rim);
+    const gemCols = ['#c0272d', '#2b6e8f', '#2f9e6e'];
     for (let i = 0; i < 6; i++) {
       const a = i / 6 * Math.PI * 2;
-      const spike = mesh(new THREE.ConeGeometry(0.16, 0.42, 10), matte(col, { metalness: 0.55, roughness: 0.3 }));
-      spike.position.set(Math.sin(a) * 0.78, 1.30, Math.cos(a) * 0.78);
-      headGroup.add(spike);
+      const spike = mesh(new THREE.ConeGeometry(0.17, 0.42, 4), gold,
+        Math.sin(a) * 0.82, 0.38, Math.cos(a) * 0.70);
+      spike.rotation.y = Math.PI / 4; crown.add(spike);
+      const orb = ball(0.085, gold);
+      orb.position.set(Math.sin(a) * 0.82, 0.63, Math.cos(a) * 0.70); crown.add(orb);
+      if (i % 2 === 0) {
+        const gem = ball(0.11, plastic(gemCols[(i / 2) % 3], { roughness: 0.2 }), 1, 1.25, 0.55);
+        gem.position.set(Math.sin(a) * 0.92, 0, Math.cos(a) * 0.78); crown.add(gem);
+      }
     }
+    g.add(messyHair(mats.hair)); // rambut acak di bawah mahkota
+  } else if (acc === 'helm-pasukan' || acc === 'helm') {
+    const helmMat = plastic(col || '#3d5a34', { roughness: 0.45 });
+    const dome = ball(0.96, helmMat, 1.02, 0.68, 0.94);
+    dome.position.y = 0.42; g.add(dome);
+    const brim = cyl(1.0, 1.04, 0.16, helmMat, 32);
+    brim.scale.z = 0.92; brim.position.y = 0.30; g.add(brim);
+    const ridge = block(0.22, 0.18, 1.15, plastic(shadeOf(col || '#3d5a34', 0.8)), 0.06);
+    ridge.position.y = 0.92; g.add(ridge);
+    const strap = block(1.30, 0.10, 0.08, plastic('#2a2a2a'), 0.03);
+    strap.position.set(0, -0.28, 0.60); g.add(strap); // tali dagu di bawah mulut
+  } else if (acc === 'helm-kurir') {
+    const helmMat = plastic(col || '#1c1c20', { roughness: 0.3 });
+    const shell = ball(0.92, helmMat, 1.0, 0.88, 0.96);
+    shell.position.set(0, 0.38, -0.14); g.add(shell);
+    const visor = ball(0.62, plastic('#2a2f3a', { roughness: 0.15 }), 1.15, 0.40, 0.7);
+    visor.position.set(0, 0.52, 0.66); g.add(visor);
+  } else if (acc === 'kopyah' || acc === 'peci') {
+    const k = cyl(0.78, 0.86, 0.62, plastic(col || '#15151a', { roughness: 0.8 }), 28);
+    k.scale.z = 0.88; k.position.y = 0.66; k.rotation.z = 0.03; g.add(k);
+    const top = ball(0.78, plastic(col || '#15151a', { roughness: 0.8 }), 1, 0.30, 0.88);
+    top.position.y = 0.96; g.add(top);
+  } else if (acc === 'topi-polisi') {
+    const capMat = plastic(col || '#22355e');
+    const cap = cyl(0.82, 0.92, 0.55, capMat, 28);
+    cap.scale.z = 0.9; cap.position.y = 0.64; g.add(cap);
+    const brim = block(1.05, 0.12, 0.62, plastic('#15151f'), 0.05);
+    brim.position.set(0, 0.40, 0.82); g.add(brim);
+    const badge = ball(0.19, plastic('#f2b705', { metalness: 0.5, roughness: 0.35 }), 1, 1.15, 0.4);
+    badge.position.set(0, 0.70, 0.80); g.add(badge);
+  } else if (acc === 'hijab') {
+    const hijabMat = plastic(preset.hair, { roughness: 0.85 });
+    const cover = block(1.92, 1.62, 1.58, hijabMat, 0.42);
+    cover.position.set(0, 0.10, -0.22); g.add(cover); // wajah menonjol di depan
+    const drape = block(1.55, 1.15, 0.42, hijabMat, 0.16); // menutup dada (syar'i)
+    drape.position.set(0, -0.95, 0.42); drape.rotation.x = 0.10; g.add(drape);
+    const backDrape = block(1.55, 1.30, 0.36, hijabMat, 0.16);
+    backDrape.position.set(0, -0.85, -0.62); g.add(backDrape);
+  } else if (acc === 'sanggul') {
+    g.add(hairCap(mats.hair));
+    const bun = ball(0.40, mats.hair, 1, 0.92, 1);
+    bun.position.set(0, 0.86, -0.72); g.add(bun);
+    const pin = ball(0.09, plastic('#f2b705', { metalness: 0.5, roughness: 0.3 }));
+    pin.position.set(0.30, 0.92, -0.55); g.add(pin);
+  } else if (acc === 'cap' || acc === 'topi-merah') {
+    const capMat = plastic(col || (acc === 'topi-merah' ? '#c0272d' : '#2b6e8f'));
+    const dome = ball(0.88, capMat, 1.0, 0.66, 0.96);
+    dome.position.y = 0.60; g.add(dome);
+    const brim = block(1.0, 0.12, 0.66, capMat, 0.05);
+    brim.position.set(0, 0.36, 0.86); g.add(brim);
+  } else if (acc === 'baret-hijau' || acc === 'bandana') {
+    const capMat = plastic(col || (acc === 'baret-hijau' ? '#2f6e3e' : '#1c1c20'));
+    const dome = ball(0.86, capMat, 1.06, 0.48, 0.98);
+    dome.position.set(0.08, 0.56, 0); dome.rotation.z = -0.08; g.add(dome);
+    const band = cyl(0.84, 0.88, 0.22, capMat, 28);
+    band.scale.z = 0.9; band.position.y = 0.38; g.add(band);
+    if (acc === 'baret-hijau') {
+      const emblem = ball(0.12, plastic('#f2b705', { metalness: 0.5, roughness: 0.3 }), 1, 1.2, 0.4);
+      emblem.position.set(0.46, 0.56, 0.72); g.add(emblem);
+    }
+  } else if (acc === 'caping') {
+    const cone = mesh(new THREE.ConeGeometry(1.45, 0.58, 32), plastic(col || '#d9b36b', { roughness: 0.9 }));
+    cone.position.y = 0.72; g.add(cone);
   } else if (acc === 'topi-koki') {
-    const band = tube(0.80, 0.86, 0.34, matte('#ffffff'));
-    band.position.y = 0.82; headGroup.add(band);
-    const puff = ball(0.86, matte('#ffffff'), 1.05, 0.72, 1.0);
-    puff.position.y = 1.22; headGroup.add(puff);
+    const band = cyl(0.80, 0.86, 0.36, plastic('#ffffff'), 28);
+    band.scale.z = 0.9; band.position.y = 0.56; g.add(band);
+    const puff = ball(0.86, plastic('#ffffff', { roughness: 0.9 }), 1.05, 0.74, 0.98);
+    puff.position.y = 1.0; g.add(puff);
   } else if (acc === 'helm-astronot') {
-    const bubble = ball(1.22, new THREE.MeshPhysicalMaterial({ color: '#cfe8f7',
-      transparent: true, opacity: 0.28, roughness: 0.08, metalness: 0 }), 1, 1.08, 1);
-    bubble.position.y = 0.10; headGroup.add(bubble);
-    const ring = mesh(new THREE.TorusGeometry(0.92, 0.10, 12, 40), matte('#d4dae4'), 0, -0.82, 0);
-    ring.rotation.x = Math.PI / 2; headGroup.add(ring);
+    const bubble = ball(1.05, new THREE.MeshPhysicalMaterial({ color: '#cfe8f7',
+      transparent: true, opacity: 0.26, roughness: 0.08, metalness: 0 }), 1, 1.05, 0.98);
+    bubble.position.y = 0.08; g.add(bubble);
+    const ring = mesh(new THREE.TorusGeometry(0.82, 0.10, 10, 32), plastic('#d4dae4'), 0, -0.78, 0);
+    ring.rotation.x = Math.PI / 2; g.add(ring);
+  } else if (acc === 'rambut-acak') {
+    g.add(messyHair(mats.hair));
+  } else if (acc === 'none' || !acc) {
+    g.add(hairCap(mats.hair));
   } else {
-    headGroup.add(hairCap(mats.hair));
+    g.add(hairCap(mats.hair));
+  }
+  return g;
+}
+export const HEAD_ACCESSORIES = ['beanie', 'mahkota', 'helm-pasukan', 'helm-kurir',
+  'kopyah', 'topi-polisi', 'hijab', 'sanggul', 'cap', 'topi-merah', 'baret-hijau',
+  'bandana', 'caping', 'topi-koki', 'helm-astronot', 'rambut-acak', 'none'];
+
+// Detail dada jas: kemeja putih segitiga + lapel + dasi geometri.
+// Anak torsoGroup: nempel di semua pose, tidak jadi lempeng datar.
+function addJasDetail(torsoGroup, preset, outfit) {
+  const def = OUTFITS[outfit];
+  const z = BASE_BODY.torsoD / 2;
+  const shirtPanel = flatShape([[-0.42, 0.72], [0.42, 0.72], [0.20, -0.55], [-0.20, -0.55]],
+    plastic('#f5f2ea', { roughness: 0.8 }), 0.04);
+  shirtPanel.position.set(0, 0.72, z - 0.01);
+  torsoGroup.add(shirtPanel);
+  for (const s of [-1, 1]) { // lapel miring
+    const lapel = flatShape([[0, 0.72], [s * 0.46, 0.60], [s * 0.30, -0.30], [s * 0.10, -0.62]],
+      plastic(shadeOf(preset.shirt, 0.78)), 0.06);
+    lapel.position.set(0, 0.72, z + 0.02);
+    torsoGroup.add(lapel);
+    const pocket = block(0.34, 0.10, 0.06, plastic(shadeOf(preset.shirt, 0.8)), 0.03);
+    pocket.position.set(s * 0.55, 0.28, z + 0.02); torsoGroup.add(pocket);
+  }
+  // dasi: simpul + bilah meruncing, miring sedikit bila kebesaran
+  const tieMat = plastic(preset.tie || '#c0272d', { roughness: 0.5 });
+  const tie = new THREE.Group();
+  tie.position.set(0, 1.38, z + 0.07);
+  tie.rotation.z = def.oversized ? (preset.tieTilt ?? -0.10) : (preset.tieTilt ?? 0);
+  const knot = block(0.24, 0.26, 0.12, tieMat, 0.05);
+  knot.position.y = -0.06; tie.add(knot);
+  const blade = flatShape([[-0.13, -0.16], [0.13, -0.16], [0.17, -0.78], [0, -0.98], [-0.17, -0.78]],
+    tieMat, 0.07);
+  tie.add(blade);
+  torsoGroup.add(tie);
+  // kancing jas + ekor jas belakang/samping (kebesaran: lebih panjang)
+  for (let i = 0; i < 2; i++) {
+    const btn = ball(0.07, plastic('#1c1c22'), 1, 1, 0.5);
+    btn.position.set(0.30, 0.18 - i * 0.34, z + 0.04); torsoGroup.add(btn);
+  }
+  const tailLen = def.oversized ? 0.95 : 0.62;
+  const tail = block(BASE_BODY.torsoW * (def.oversized ? 1.04 : 0.98), tailLen, 0.14,
+    plastic(preset.shirt), 0.06);
+  tail.position.set(0, -tailLen / 2 + 0.18, -z - 0.04);
+  tail.rotation.x = 0.08;
+  torsoGroup.add(tail);
+  if (def.ajudan) { // name tag + pin bendera kecil: terbaca ajudan rapi
+    const tag = block(0.34, 0.13, 0.05, plastic('#f2b705', { metalness: 0.4, roughness: 0.4 }), 0.02);
+    tag.position.set(-0.52, 1.05, z + 0.03); torsoGroup.add(tag);
   }
 }
 
 export function makeCharacter(presetInput) {
   const preset = resolvePreset(presetInput);
-  const skinMat = new THREE.MeshPhysicalMaterial({ color: preset.skin, roughness: 0.48, clearcoat: 0.28, clearcoatRoughness: 0.6 });
-  const hairMat = matte(preset.hair);
-  const pantsMat = clothMat(preset.pants);
-  const shirtMat = new THREE.MeshPhysicalMaterial({
-    map: shirtTexture(preset), roughness: 0.88, metalness: 0, sheen: 0.5, sheenColor: new THREE.Color('#ffffff'),
-  });
-  // lengan bawah: cream (referensi) untuk laki-laki, warna baju untuk
-  // karakter berhijab/ibu (lengan panjang tertutup), bisa ditimpa preset.
-  const foreMat = preset.undersleeve
-    ? matte(preset.undersleeve)
-    : (preset.accessory === 'hijab' || preset.accessory === 'sanggul')
-      ? matte(preset.shirt)
-      : matte('#f2e6d8');
+  const outfit = outfitOf(preset);
+  const def = OUTFITS[outfit];
+  const mats = {
+    skin: plastic(preset.skin, { roughness: 0.52 }),
+    hair: plastic(preset.hair, { roughness: 0.82 }),
+    shirt: plastic(preset.shirt),
+    pants: plastic(preset.pants),
+  };
 
   const group = new THREE.Group();
-  const body = new THREE.Group(); // rootY pose diterapkan di sini
+  const body = new THREE.Group(); // rootY/squash pose diterapkan di sini
   group.add(body);
 
-  // kaki / rok
-  const legL = makeLeg(-1, preset, pantsMat, skinMat);
-  const legR = makeLeg(1, preset, pantsMat, skinMat);
+  // kaki + pinggul blok
+  const legL = makeLeg(-1, preset, outfit, mats);
+  const legR = makeLeg(1, preset, outfit, mats);
   body.add(legL.hip, legR.hip);
-  if (preset.skirt) {
-    const skirt = tube(0.66, 1.02, 1.55, pantsMat, 40);
-    skirt.scale.z = 0.82;
-    skirt.position.y = 1.02;
-    body.add(skirt);
-    const skirtHem = mesh(new THREE.TorusGeometry(0.98, 0.07, 12, 44), pantsMat, 0, 0.28, 0);
-    skirtHem.rotation.x = Math.PI / 2;
-    skirtHem.scale.y = 0.82;
-    body.add(skirtHem);
-  }
-  // pinggul celana baggy
-  const hips = ball(0.62, pantsMat, 1.05, 0.72, 0.80);
-  hips.position.y = 1.58;
+  const hips = block(1.72, 0.52, 0.98, mats.pants, 0.12);
+  hips.position.y = BASE_BODY.hipY + 0.10;
   body.add(hips);
+  if (preset.skirt) {
+    const skirt = cyl(0.78, 1.12, 1.55, mats.pants, 28);
+    skirt.scale.z = 0.82; skirt.position.y = 0.95; body.add(skirt);
+  }
 
-  // torso kaos oversized membulat
+  // torso blok lebar; panel depan bertekstur untuk garis/bunga/hoodie/piyama
   const torsoGroup = new THREE.Group();
-  torsoGroup.position.y = 1.55;
+  torsoGroup.position.y = BASE_BODY.hipY + 0.22;
   body.add(torsoGroup);
-  const torso = tube(0.62, 0.74, 1.50, shirtMat, 44);
-  torso.rotation.y = Math.PI; // tengah tekstur (jas/dasi) menghadap depan
-  torso.scale.z = 0.74;
+  const torsoScale = def.oversized ? 1.14 : 1;
+  const torso = block(BASE_BODY.torsoW * torsoScale, BASE_BODY.torsoH, BASE_BODY.torsoD, mats.shirt, 0.22);
   torso.position.y = 0.75;
   torsoGroup.add(torso);
-  const shoulders = ball(0.62, shirtMat, 1.12, 0.34, 0.72);
-  shoulders.position.y = 1.44;
-  torsoGroup.add(shoulders);
-  const hem = mesh(new THREE.TorusGeometry(0.73, 0.06, 14, 48), shirtMat, 0, 0.04, 0);
-  hem.rotation.x = Math.PI / 2;
-  hem.scale.y = 0.74;
-  torsoGroup.add(hem);
-  for (const fy of [0.16, 0.26]) { // lipatan kain di atas hem kaos
-    const fold = mesh(new THREE.TorusGeometry(0.735, 0.02, 8, 48),
-      matte(shadeOf(preset.shirt, 0.8)), 0, fy, 0);
-    fold.rotation.x = Math.PI / 2; fold.scale.y = 0.74; fold.userData.noOutline = true;
-    torsoGroup.add(fold);
+  // perut/bidang depan sedikit menonjol membulat seperti hoodie sampel,
+  // bukan papan datar (detail jas/seragam tetap geometri di atasnya)
+  if (!def.jas && !def.seragam) {
+    const belly = ball(0.86, mats.shirt, 1.02 * torsoScale, 0.82, 0.34);
+    belly.position.set(0, 0.69, BASE_BODY.torsoD / 2 - 0.28);
+    torsoGroup.add(belly);
   }
-  const collar = mesh(new THREE.TorusGeometry(0.26, 0.04, 12, 32), shirtMat, 0, 1.54, 0.03); collar.scale.y = 0.8;
-  collar.rotation.x = Math.PI / 2 - 0.25;
-  torsoGroup.add(collar);
-  if (preset.apron) {
-    const apron = rbox(0.98, 1.08, 0.12, clothMat(preset.outerColor || '#f2e6d8'), 0.06);
-    apron.position.set(0, 0.48, 0.53);
-    apron.rotation.x = 0.06;
-    torsoGroup.add(apron);
-    const pocket = rbox(0.48, 0.38, 0.07, clothMat('#d9b98c'), 0.04);
-    pocket.position.set(0, 0.24, 0.61);
-    torsoGroup.add(pocket);
-    for (const sx of [-0.30, 0.30]) { // tali celemek ke bahu
-      const strap = rbox(0.11, 0.62, 0.05, clothMat('#d9b98c'), 0.02);
-      strap.position.set(sx, 1.22, 0.50); strap.rotation.x = -0.18;
-      torsoGroup.add(strap);
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(BASE_BODY.torsoW * torsoScale - 0.06, BASE_BODY.torsoH - 0.06),
+    new THREE.MeshStandardMaterial({ map: torsoFrontTexture(preset, outfit), roughness: 0.62 }));
+  front.position.set(0, 0.75, BASE_BODY.torsoD / 2 + 0.012);
+  front.receiveShadow = true;
+  torsoGroup.add(front);
+  if (def.stripes) { // garis melingkar badan (samping + belakang ikut)
+    for (const fy of [0.10, 0.50, 0.90, 1.30]) {
+      const band = block(BASE_BODY.torsoW * torsoScale + 0.03, 0.19, BASE_BODY.torsoD + 0.03,
+        plastic('#ffffff'), 0.06);
+      band.position.y = fy; torsoGroup.add(band);
     }
+    // panel depan digambar ulang di atas band supaya kancing/kantong utuh
+    front.position.z = BASE_BODY.torsoD / 2 + 0.045;
+  }
+  const collar = block(0.86, 0.24, 0.80, plastic(shadeOf(preset.shirt, 0.85)), 0.09);
+  collar.position.y = 1.54;
+  torsoGroup.add(collar);
+  if (def.hoodie) {
+    // kerah hoodie tinggi melingkar + kantong kanguru timbul, dua
+    // siluet yang paling terbaca dari hero sampel selain beanie
+    const hoodCollar = mesh(new THREE.TorusGeometry(0.54, 0.15, 14, 32),
+      plastic(shadeOf(preset.shirt, 0.94)), 0, 1.54, 0.02);
+    hoodCollar.rotation.x = Math.PI / 2 - 0.18;
+    hoodCollar.scale.set(1.12, 0.92, 1);
+    torsoGroup.add(hoodCollar);
+    const pocket = flatShape([[-0.52, 0.22], [0.52, 0.22], [0.42, -0.26], [-0.42, -0.26]],
+      plastic(shadeOf(preset.shirt, 0.92)), 0.10);
+    pocket.position.set(0, 0.30, BASE_BODY.torsoD / 2 + 0.015);
+    torsoGroup.add(pocket);
+  }
+  if (def.jas) addJasDetail(torsoGroup, preset, outfit);
+  if (def.seragam) {
+    const belt = block(BASE_BODY.torsoW + 0.04, 0.24, BASE_BODY.torsoD + 0.04, plastic('#2a2a2a'), 0.05);
+    belt.position.y = 0.10; torsoGroup.add(belt);
+    const buckle = block(0.30, 0.18, 0.06, plastic('#f2b705', { metalness: 0.5, roughness: 0.35 }), 0.02);
+    buckle.position.set(0, 0.10, BASE_BODY.torsoD / 2 + 0.05); torsoGroup.add(buckle);
+    for (const s of [-1, 1]) {
+      const pocket = block(0.42, 0.36, 0.08, plastic(shadeOf(preset.shirt, 0.82)), 0.04);
+      pocket.position.set(s * 0.48, 0.62, BASE_BODY.torsoD / 2 + 0.03); torsoGroup.add(pocket);
+      const chest = block(0.40, 0.30, 0.08, plastic(shadeOf(preset.shirt, 0.82)), 0.04);
+      chest.position.set(s * 0.48, 1.14, BASE_BODY.torsoD / 2 + 0.03); torsoGroup.add(chest);
+    }
+    const strap = block(0.20, 1.55, 0.06, plastic('#5b4632'), 0.03);
+    strap.position.set(0.05, 0.78, BASE_BODY.torsoD / 2 + 0.06);
+    strap.rotation.z = 0.62; torsoGroup.add(strap); // selempang pasukan
+  }
+  if (preset.apron) {
+    const apron = block(1.45, 1.45, 0.12, plastic(preset.outerColor || '#f2e6d8'), 0.06);
+    apron.position.set(0, 0.48, BASE_BODY.torsoD / 2 + 0.07);
+    torsoGroup.add(apron);
+    const pocket = block(0.62, 0.46, 0.07, plastic('#d9b98c'), 0.04);
+    pocket.position.set(0, 0.30, BASE_BODY.torsoD / 2 + 0.15);
+    torsoGroup.add(pocket);
   }
   if (preset.badge) {
-    const badge = ball(0.20, matte('#f2b705', { metalness: 0.5, roughness: 0.35 }), 1, 1.15, 0.4);
-    badge.position.set(-0.36, 1.12, 0.48);
+    const badge = ball(0.20, plastic('#f2b705', { metalness: 0.5, roughness: 0.35 }), 1, 1.15, 0.4);
+    badge.position.set(-0.48, 1.08, BASE_BODY.torsoD / 2 + 0.05);
     torsoGroup.add(badge);
-    const belt = tube(0.75, 0.77, 0.22, matte('#15151f'), 44);
-    belt.scale.z = 0.75;
-    belt.position.y = 0.10;
-    torsoGroup.add(belt);
+  }
+  if (preset.outerItem && preset.outerItem !== 'apron') {
+    const outer = block(BASE_BODY.torsoW + 0.14, 1.28, BASE_BODY.torsoD + 0.14,
+      plastic(preset.outerColor || '#3d4f30'), 0.12);
+    outer.position.y = 0.78; torsoGroup.add(outer);
+    // panel depan baju tetap terlihat di atas luaran terbuka
+    front.position.z = BASE_BODY.torsoD / 2 + 0.10;
   }
 
   // lengan
-  const armL = makeArm(-1, shirtMat, foreMat, skinMat);
-  const armR = makeArm(1, shirtMat, foreMat, skinMat);
+  const armL = makeArm(-1, preset, outfit, mats);
+  const armR = makeArm(1, preset, outfit, mats);
   torsoGroup.add(armL.shoulder, armR.shoulder);
 
-  // leher pendek + kepala bola besar
+  // kepala blok pendek-lebar; wajah plane di bidang depan
   const headGroup = new THREE.Group();
   headGroup.position.y = 1.62;
   torsoGroup.add(headGroup);
-  const neck = tube(0.24, 0.28, 0.40, skinMat);
-  neck.position.y = 0.02;
-  headGroup.add(neck);
-  const head = ball(1.02, skinMat, 1.0, 1.12, 0.95);
-  head.position.y = 1.05;
-  headGroup.add(head);
-  if (preset.accessory !== 'hijab') {
-    for (const side of [-1, 1]) { // telinga kecil menonjol khas referensi
-      const ear = ball(0.19, skinMat, 0.55, 1.0, 0.85);
-      ear.position.set(side * 1.03, 0.98, 0);
-      headGroup.add(ear);
-    }
-  }
-
-  if (preset.accessory !== 'hijab') for (const side of [-1, 1]) { // blush pipi
-    const cheek = ball(0.17, new THREE.MeshStandardMaterial({ color: '#ff9eb5',
-      roughness: 0.6, transparent: true, opacity: 0.5 }), 1.3, 0.7, 0.4);
-    cheek.position.set(side * 0.58, 0.78, 0.82); cheek.userData.noOutline = true;
-    headGroup.add(cheek);
+  const neck = block(0.52, 0.34, 0.52, mats.skin, 0.10);
+  neck.position.y = 0.02; headGroup.add(neck);
+  // Kepala membulat berisi: blok radius besar + pipi/rahang ellipsoid
+  // menyatu di bawah. Ini beda utama dari kepala kotak versi pertama.
+  const head = block(BASE_BODY.headW, BASE_BODY.headH, BASE_BODY.headD, mats.skin, 0.34);
+  head.position.y = 0.72; headGroup.add(head);
+  // rahang menyatu di dalam siluet kepala (tidak menonjol ke depan
+  // bidang wajah, tidak jadi kantong pipi)
+  const jaw = ball(0.82, mats.skin, 1.04, 0.54, 0.78);
+  jaw.position.set(0, 0.36, -0.02); headGroup.add(jaw);
+  for (const s of [-1, 1]) {
+    if (preset.accessory === 'hijab') continue;
+    const ear = block(0.16, 0.34, 0.34, mats.skin, 0.08);
+    ear.position.set(s * (BASE_BODY.headW / 2 + 0.02), 0.64, 0);
+    headGroup.add(ear);
   }
   const faceCanvas = document.createElement('canvas');
-  faceCanvas.width = faceCanvas.height = 256;
+  faceCanvas.width = faceCanvas.height = 384;
   const faceTex = new THREE.CanvasTexture(faceCanvas);
   faceTex.colorSpace = THREE.SRGBColorSpace;
-  const face = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.46, 1.46),
+  faceTex.anisotropy = 4;
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.66, 1.16),
     new THREE.MeshBasicMaterial({ map: faceTex, transparent: true }));
-  // bidang wajah cukup di depan permukaan kepala (z≈0,97) dan di depan
-  // tepi rambut/penutup kepala, supaya mata/alis/mulut tidak tertutup
-  // rambut, shell outline, atau bayangan (koreksi Iyan 2026-12-26)
-  face.position.set(0, 1.02, 1.04);
+  face.position.set(0, 0.68, BASE_BODY.headD / 2 + 0.045);
   headGroup.add(face);
 
-  // aksesori digeser supaya duduk di kepala bola (pusat kepala y=0.90)
-  const accGroup = new THREE.Group();
-  accGroup.position.y = 1.05;
-  headGroup.add(accGroup);
-  addAccessory(accGroup, preset, { hair: hairMat });
+  addHeadAccessory(headGroup, preset, mats);
 
-
-  // --- detail pakaian: kancing + kantong dada (terbaca seperti referensi)
-  if (preset.shirtItem !== 'kosong') {
-    for (let i = 0; i < 3; i++) {
-      const btn = ball(0.045, matte('#f5f2ea'), 1, 1, 0.5);
-      btn.position.set(0, 1.28 - i * 0.34, 0.545 - i * 0.012); btn.userData.noOutline = true;
-      torsoGroup.add(btn);
-    }
-    const chestPocket = rbox(0.30, 0.26, 0.05, shirtMat, 0.03);
-    chestPocket.position.set(0.34, 1.08, 0.50);
-    chestPocket.rotation.y = 0.35; chestPocket.userData.noOutline = true;
-    torsoGroup.add(chestPocket);
-  }
-  // --- luaran studio: rompi/jaket/mantel/apron
-  if (preset.outerItem && preset.outerItem !== 'apron') {
-    const outerMat = matte(preset.outerColor || '#3d4f30');
-    const vest = tube(0.68, 0.80, 1.18, outerMat, 44);
-    vest.scale.z = 0.76; vest.position.y = 0.82;
-    torsoGroup.add(vest);
-    for (const sx of [-0.34, 0.34]) { // kantong rompi
-      const pk = rbox(0.34, 0.30, 0.08, outerMat, 0.04);
-      pk.position.set(sx, 0.52, 0.56); pk.rotation.y = sx > 0 ? 0.3 : -0.3;
-      torsoGroup.add(pk);
-    }
-    if (preset.outerItem === 'rompi-reflektif') {
-      for (const y of [0.62, 1.02]) {
-        const stripe = tube(0.81, 0.81, 0.10, matte('#e8f2f7', { roughness: 0.25 }), 44);
-        stripe.scale.z = 0.77; stripe.position.y = y;
-        torsoGroup.add(stripe);
-      }
-    }
-  }
-  if (preset.outerItem === 'apron' && !preset.apron) {
-    const apron2 = rbox(0.98, 1.08, 0.12, matte(preset.outerColor || '#f2e6d8'), 0.06);
-    apron2.position.set(0, 0.48, 0.53);
-    torsoGroup.add(apron2);
-  }
-  // --- kacamata / masker (di kepala)
+  // kacamata: anak headGroup, lensa sejajar mata, gagang ke telinga
   if (preset.glasses) {
-    const gMat = matte(preset.glassesColor || '#1c1c20', { roughness: 0.25 });
-    for (const sx of [-0.34, 0.34]) {
-      const lens = mesh(new THREE.TorusGeometry(0.26, 0.045, 10, 32), gMat, sx, 1.10, 0.94);
+    const gMat = plastic(preset.glassesColor || '#1c1c20', { roughness: 0.3 });
+    for (const s of [-1, 1]) {
+      const lens = mesh(new THREE.TorusGeometry(0.27, 0.05, 10, 28), gMat, s * 0.38, 0.82, 0.76);
       headGroup.add(lens);
       if (preset.glasses === 'kacamata-hitam') {
-        const glass = ball(0.24, matte('#15151f', { roughness: 0.12 }), 1, 1, 0.25);
-        glass.position.set(sx, 1.10, 0.93); headGroup.add(glass);
+        const glass = ball(0.25, plastic('#15151f', { roughness: 0.12 }), 1, 1, 0.25);
+        glass.position.set(s * 0.38, 0.82, 0.75); headGroup.add(glass);
       }
-      const temple = rbox(0.05, 0.05, 0.85, gMat, 0.02);
-      temple.position.set(sx * 2.55, 1.22, 0.55); headGroup.add(temple);
+      const temple = block(0.06, 0.06, 0.95, gMat, 0.02);
+      temple.position.set(s * 0.86, 0.94, 0.24); headGroup.add(temple);
     }
-    const bridge = rbox(0.24, 0.05, 0.05, gMat, 0.02);
-    bridge.position.set(0, 1.16, 0.96); headGroup.add(bridge);
+    const bridge = block(0.26, 0.06, 0.06, gMat, 0.02);
+    bridge.position.set(0, 0.90, 0.76); headGroup.add(bridge);
   }
   if (preset.mask === 'masker-medis' || preset.mask === 'masker-kain') {
-    const m = rbox(0.78, 0.52, 0.16, matte(preset.maskColor || '#a8dcf5'), 0.09);
-    m.position.set(0, 0.62, 0.88); m.rotation.x = 0.12;
-    headGroup.add(m);
+    const m = block(0.95, 0.55, 0.16, plastic(preset.maskColor || '#a8dcf5'), 0.09);
+    m.position.set(0, 0.38, 0.72); headGroup.add(m);
   }
   if (preset.mask === 'penutup-mata') {
-    const patch = ball(0.27, matte(preset.maskColor || '#1c1c20'), 1, 1, 0.35);
-    patch.position.set(0.34, 1.10, 0.94); headGroup.add(patch);
-    const strapM = mesh(new THREE.TorusGeometry(1.04, 0.035, 8, 40), matte('#1c1c20'), 0, 1.12, 0);
-    strapM.rotation.x = Math.PI / 2 - 0.35; strapM.scale.y = 0.95;
-    headGroup.add(strapM);
+    const patch = ball(0.28, plastic(preset.maskColor || '#1c1c20'), 1, 1, 0.35);
+    patch.position.set(0.38, 0.82, 0.74); headGroup.add(patch);
   }
-  // --- tas
-  if (preset.bag) {
-    const bagMat = matte(preset.bagColor || '#8a5a2b');
-    if (preset.bag === 'ransel' || preset.bag === 'tas-kurir') {
-      const pack = rbox(0.95, 1.25, 0.55, bagMat, 0.18);
-      pack.position.set(0, 0.95, -0.72); torsoGroup.add(pack);
-      const flap = rbox(0.80, 0.45, 0.10, bagMat, 0.06);
-      flap.position.set(0, 1.28, -1.02); torsoGroup.add(flap);
-      for (const sx of [-0.42, 0.42]) {
-        const strapB = rbox(0.13, 1.05, 0.06, bagMat, 0.03);
-        strapB.position.set(sx, 0.95, 0.52); strapB.rotation.y = sx > 0 ? 0.25 : -0.25;
-        torsoGroup.add(strapB);
-      }
-    } else if (preset.bag === 'tas-selempang') {
-      const pouch = rbox(0.72, 0.58, 0.30, bagMat, 0.10);
-      pouch.position.set(0.62, 0.35, 0.42); pouch.rotation.z = 0.1;
-      torsoGroup.add(pouch);
-      const strapS = rbox(0.11, 1.7, 0.05, bagMat, 0.02);
-      strapS.position.set(0.1, 0.95, 0.56); strapS.rotation.z = 0.62;
-      torsoGroup.add(strapS);
-    } else if (preset.bag === 'koper') {
-      const caseM = rbox(0.78, 1.0, 0.34, bagMat, 0.09);
-      caseM.position.set(1.15, -1.05, 0.25); torsoGroup.add(caseM);
-      const handle = mesh(new THREE.TorusGeometry(0.20, 0.04, 8, 24, Math.PI), matte('#3a3a42'), 1.15, -0.52, 0.25);
-      torsoGroup.add(handle);
+  // tas punggung / selempang (anak torso)
+  if (preset.bag === 'ransel' || preset.bag === 'tas-kurir') {
+    const pack = block(1.15, 1.45, 0.60, plastic(preset.bagColor || '#8a5a2b'), 0.16);
+    pack.position.set(0, 0.85, -0.82); torsoGroup.add(pack);
+    for (const s of [-1, 1]) {
+      const strapB = block(0.16, 1.25, 0.07, plastic(preset.bagColor || '#8a5a2b'), 0.03);
+      strapB.position.set(s * 0.52, 0.85, BASE_BODY.torsoD / 2 + 0.05); torsoGroup.add(strapB);
     }
+  } else if (preset.bag === 'tas-selempang') {
+    const pouch = block(0.80, 0.62, 0.34, plastic(preset.bagColor || '#8a5a2b'), 0.10);
+    pouch.position.set(0.72, 0.30, 0.42); torsoGroup.add(pouch);
+    const strapS = block(0.13, 1.9, 0.06, plastic(preset.bagColor || '#8a5a2b'), 0.02);
+    strapS.position.set(0.08, 0.85, BASE_BODY.torsoD / 2 + 0.06);
+    strapS.rotation.z = 0.60; torsoGroup.add(strapS);
   }
-  // --- leher: dasi/syal/medali/id-card
-  if (preset.neckItem === 'dasi') {
-    const tie = rbox(0.20, 0.85, 0.06, matte(preset.neckColor || '#c0272d'), 0.03);
-    tie.position.set(0, 1.05, 0.58); torsoGroup.add(tie);
+  // leher: dasi lepas/syal/medali (jas sudah punya dasi sendiri)
+  if (preset.neckItem === 'dasi' && !def.jas) {
+    const tieMat = plastic(preset.neckColor || '#c0272d');
+    const knot = block(0.24, 0.26, 0.12, tieMat, 0.05);
+    knot.position.set(0, 1.32, BASE_BODY.torsoD / 2 + 0.06); torsoGroup.add(knot);
+    const blade = flatShape([[-0.13, 0], [0.13, 0], [0.17, -0.62], [0, -0.82], [-0.17, -0.62]], tieMat, 0.07);
+    blade.position.set(0, 1.20, BASE_BODY.torsoD / 2 + 0.05); torsoGroup.add(blade);
   } else if (preset.neckItem === 'syal') {
-    const scarf = mesh(new THREE.TorusGeometry(0.42, 0.14, 12, 36), matte(preset.neckColor || '#c0272d'), 0, 1.52, 0.05);
+    const scarf = mesh(new THREE.TorusGeometry(0.46, 0.16, 12, 28),
+      plastic(preset.neckColor || '#c0272d'), 0, 1.48, 0.04);
     scarf.rotation.x = Math.PI / 2 - 0.2; torsoGroup.add(scarf);
-    const tail = rbox(0.30, 0.75, 0.07, matte(preset.neckColor || '#c0272d'), 0.04);
-    tail.position.set(0.30, 1.05, 0.55); tail.rotation.z = 0.12; torsoGroup.add(tail);
+    const tail = block(0.34, 0.85, 0.08, plastic(preset.neckColor || '#c0272d'), 0.04);
+    tail.position.set(0.34, 0.95, BASE_BODY.torsoD / 2 + 0.06); tail.rotation.z = 0.12;
+    torsoGroup.add(tail);
   } else if (preset.neckItem === 'medali' || preset.neckItem === 'id-card') {
-    const ribbon = mesh(new THREE.TorusGeometry(0.40, 0.035, 8, 36),
-      matte(preset.neckItem === 'medali' ? '#c0272d' : '#2b4a8f'), 0, 1.30, 0.18);
+    const ribbon = mesh(new THREE.TorusGeometry(0.44, 0.04, 8, 28),
+      plastic(preset.neckItem === 'medali' ? '#c0272d' : '#2b4a8f'), 0, 1.22, 0.20);
     ribbon.rotation.x = Math.PI / 2 - 0.55; torsoGroup.add(ribbon);
     const pendant = preset.neckItem === 'medali'
-      ? ball(0.17, matte(preset.neckColor || '#f2b705', { metalness: 0.55, roughness: 0.3 }), 1, 1, 0.4)
-      : rbox(0.34, 0.46, 0.05, matte('#f5f2ea'), 0.03);
-    pendant.position.set(0, 0.88, 0.60); torsoGroup.add(pendant);
+      ? ball(0.19, plastic(preset.neckColor || '#f2b705', { metalness: 0.55, roughness: 0.3 }), 1, 1, 0.4)
+      : block(0.38, 0.50, 0.06, plastic('#f5f2ea'), 0.03);
+    pendant.position.set(0, 0.80, BASE_BODY.torsoD / 2 + 0.08); torsoGroup.add(pendant);
   }
-  // --- benda di tangan kanan (mengikuti lengan kanan)
+  // benda di tangan kanan: anak pergelangan, mengikuti lengan
   if (preset.prop) {
-    const propMat = matte(preset.propColor || '#c9a06b');
     const holder = new THREE.Group();
-    holder.position.set(0, -0.10, 0.10);
+    holder.position.set(0, -0.28, 0.22);
+    if (preset.prop === 'mikrofon') holder.rotation.x = -1.15;
+    if (preset.prop === 'payung') holder.rotation.z = 0.18;
     armR.wrist.add(holder);
+    const propMat = plastic(preset.propColor || '#c9a06b');
     const id = preset.prop;
     if (id === 'buku') {
-      const book = rbox(0.52, 0.68, 0.13, propMat, 0.04); book.position.y = -0.1; holder.add(book);
-      const pages = rbox(0.46, 0.60, 0.05, matte('#ffffff'), 0.02); pages.position.set(0, -0.1, 0.08); holder.add(pages);
+      const book = block(0.58, 0.74, 0.16, propMat, 0.04); book.position.y = -0.1; holder.add(book);
+      const pages = block(0.50, 0.66, 0.06, plastic('#ffffff'), 0.02); pages.position.set(0, -0.1, 0.09); holder.add(pages);
     } else if (id === 'hp') {
-      const phone = rbox(0.34, 0.62, 0.07, matte('#1c1c20', { roughness: 0.2 }), 0.05);
-      phone.position.y = -0.05; phone.rotation.x = -0.3; holder.add(phone);
-      const screen = rbox(0.28, 0.52, 0.02, matte('#a8dcf5', { roughness: 0.1 }), 0.02);
-      screen.position.set(0, -0.03, 0.05); screen.rotation.x = -0.3; holder.add(screen);
+      const phone = block(0.38, 0.68, 0.09, plastic('#1c1c20', { roughness: 0.2 }), 0.05);
+      phone.rotation.x = -0.3; holder.add(phone);
+      const screen = block(0.31, 0.57, 0.03, plastic('#a8dcf5', { roughness: 0.1 }), 0.02);
+      screen.position.set(0, 0.02, 0.06); screen.rotation.x = -0.3; holder.add(screen);
     } else if (id === 'payung') {
-      const shaft = tube(0.035, 0.035, 1.9, matte('#3a3a42')); shaft.position.y = 0.55; holder.add(shaft);
-      const canopy = mesh(new THREE.ConeGeometry(1.05, 0.55, 28), propMat);
-      canopy.position.y = 1.55; holder.add(canopy);
+      const shaft = cyl(0.04, 0.04, 4.0, plastic('#3a3a42')); shaft.position.y = 1.55; holder.add(shaft);
+      const canopy = mesh(new THREE.CylinderGeometry(0.08, 1.45, 0.66, 24), propMat);
+      canopy.position.y = 3.75; holder.add(canopy);
+      const tip = ball(0.09, plastic('#3a3a42')); tip.position.y = 4.16; holder.add(tip);
     } else if (id === 'bola') {
-      const b = ball(0.42, matte(preset.propColor || '#ffffff')); b.position.y = -0.25; holder.add(b);
-      for (let i = 0; i < 5; i++) {
-        const spot = ball(0.13, matte('#1c1c20'), 1, 1, 0.4);
-        const a = i / 5 * Math.PI * 2;
-        spot.position.set(Math.sin(a) * 0.36, -0.25 + Math.cos(a) * 0.3, 0.30);
-        holder.add(spot);
-      }
+      const b = ball(0.46, plastic(preset.propColor || '#ffffff')); b.position.y = -0.28; holder.add(b);
     } else if (id === 'paket') {
-      const box = rbox(0.72, 0.58, 0.58, propMat, 0.05); box.position.y = -0.2; holder.add(box);
-      const tape = rbox(0.74, 0.12, 0.60, matte('#a87f4f'), 0.02); tape.position.y = -0.2; holder.add(tape);
+      const box = block(0.80, 0.64, 0.64, propMat, 0.05); box.position.y = -0.22; holder.add(box);
+      const tape = block(0.82, 0.14, 0.66, plastic('#a87f4f'), 0.02); tape.position.y = -0.22; holder.add(tape);
     } else if (id === 'wajan') {
-      const pan = tube(0.48, 0.40, 0.14, matte('#2e2e36', { roughness: 0.35 })); pan.position.set(0, -0.15, 0.35); holder.add(pan);
-      const handleW = rbox(0.10, 0.07, 0.62, matte('#1c1c20'), 0.03); handleW.position.set(0, -0.12, -0.1); holder.add(handleW);
-    } else if (id === 'sapu' || id === 'tongkat' || id === 'pedang-mainan' || id === 'senapan-mainan' || id === 'obor') {
-      const shaft = tube(0.045, 0.045, 1.9, id === 'pedang-mainan' ? matte('#c0c8d4', { metalness: 0.4, roughness: 0.3 }) : propMat);
-      shaft.position.y = 0.45; holder.add(shaft);
+      const pan = cyl(0.52, 0.44, 0.16, plastic('#2e2e36', { roughness: 0.35 }));
+      pan.position.set(0, -0.12, 0.42); holder.add(pan);
+      const handleW = block(0.11, 0.08, 0.68, plastic('#1c1c20'), 0.03);
+      handleW.position.set(0, -0.08, -0.05); holder.add(handleW);
+    } else if (id === 'mikrofon') {
+      const handleM = cyl(0.07, 0.09, 0.85, plastic('#2a2a32', { roughness: 0.35 }));
+      handleM.position.y = 0.18; holder.add(handleM);
+      const headM = ball(0.24, plastic('#3a3a44', { roughness: 0.6 }), 1, 1.1, 1);
+      headM.position.y = 0.72; holder.add(headM);
+      const ringM = cyl(0.16, 0.16, 0.12, plastic('#f2b705', { metalness: 0.4, roughness: 0.4 }));
+      ringM.position.y = 0.48; holder.add(ringM);
+    } else if (['sapu', 'tongkat', 'pedang-mainan', 'senapan-mainan', 'obor'].includes(id)) {
+      const shaft = cyl(0.05, 0.05, 2.0, id === 'pedang-mainan'
+        ? plastic('#c0c8d4', { metalness: 0.4, roughness: 0.3 }) : propMat);
+      shaft.position.y = 0.5; holder.add(shaft);
       if (id === 'sapu') {
-        const brush = mesh(new THREE.ConeGeometry(0.34, 0.75, 18), matte('#d9b36b'));
-        brush.position.y = -0.75; brush.rotation.x = Math.PI; holder.add(brush);
+        const brush = mesh(new THREE.ConeGeometry(0.38, 0.82, 16), plastic('#d9b36b'));
+        brush.position.y = -0.82; brush.rotation.x = Math.PI; holder.add(brush);
       }
       if (id === 'obor') {
-        const flame = ball(0.26, new THREE.MeshBasicMaterial({ color: '#f2762e' }), 0.8, 1.35, 0.8);
-        flame.position.y = 1.62; holder.add(flame);
-        const core = ball(0.14, new THREE.MeshBasicMaterial({ color: '#ffd94d' }), 0.8, 1.3, 0.8);
-        core.position.y = 1.58; holder.add(core);
+        const flame = ball(0.28, new THREE.MeshBasicMaterial({ color: '#f2762e' }), 0.8, 1.35, 0.8);
+        flame.position.y = 1.78; holder.add(flame);
       }
       if (id === 'senapan-mainan') {
-        const bodyS = rbox(0.14, 0.22, 1.15, matte('#3d4f30'), 0.05);
-        bodyS.position.set(0, 0.1, 0.45); holder.add(bodyS);
+        const bodyS = block(0.16, 0.26, 1.30, plastic('#3d4f30'), 0.05);
+        bodyS.position.set(0, 0.12, 0.5); holder.add(bodyS);
       }
     } else if (id === 'stetoskop') {
-      const tubeS = mesh(new THREE.TorusGeometry(0.34, 0.045, 8, 32, Math.PI * 1.3), matte('#2a2a3a'), 0, 1.28, 0.45);
+      const tubeS = mesh(new THREE.TorusGeometry(0.38, 0.05, 8, 28, Math.PI * 1.3),
+        plastic('#2a2a3a'), 0, 1.18, 0.52);
       tubeS.rotation.z = Math.PI * 0.85; torsoGroup.add(tubeS);
-      const chest = ball(0.13, matte('#c0c8d4', { metalness: 0.5, roughness: 0.3 }), 1, 1, 0.5);
-      chest.position.set(0.30, 0.92, 0.60); torsoGroup.add(chest);
-    }
-  }
-  // --- TANPA outline (aturan terkunci Iyan 2026-12-27: "model karakter
-  // tanpa outline ya"). Tidak ada garis tepi hitam/toon/stiker secara
-  // default; shell hanya dibuat bila preset eksplisit meminta
-  // outline:'stiker'|'per-bagian' (opsi studio lama).
-  if (preset.outline === 'stiker' || preset.outline === 'per-bagian') {
-    const outlineMat = new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.BackSide });
-    const shells = [];
-    group.traverse((o) => { if (o.isMesh && o !== face && !o.userData.noOutline && o.material && !o.material.transparent) shells.push(o); });
-    for (const m of shells) {
-      const shell = new THREE.Mesh(m.geometry, outlineMat);
-      shell.scale.setScalar(1.07);
-      shell.raycast = () => {};
-      m.add(shell);
+      const chest = ball(0.15, plastic('#c0c8d4', { metalness: 0.5, roughness: 0.3 }), 1, 1, 0.5);
+      chest.position.set(0.34, 0.82, BASE_BODY.torsoD / 2 + 0.08); torsoGroup.add(chest);
     }
   }
 
   group.scale.setScalar(preset.scale || 1);
+  group.userData = { seatY: BASE_BODY.seatY * (preset.scale || 1),
+    height: BASE_BODY.totalHeight * (preset.scale || 1), outfit };
 
-  // --- ekspresi berantai (facial acting): blend alis->mata->mulut, bukan
-  // teleport. setExpression tetap instan untuk studio/sheet/preset lama.
+  // ekspresi berantai (facial acting) — API sama seperti sebelumnya
   let exprChain = null, exprChainOpts = {}, lastFaceKey = '';
   const drawParams = (params, key) => {
-    if (key === lastFaceKey) return; // diam = tidak gambar ulang canvas
+    if (key === lastFaceKey) return;
     lastFaceKey = key;
     drawFaceParams(faceCanvas, params);
     faceTex.needsUpdate = true;
   };
   const api = {
-    group, preset,
+    group, preset, outfit,
+    joints: { body, torsoGroup, headGroup, armL, armR, legL, legR },
     setExpression(name) {
       exprChain = null; lastFaceKey = '';
-      drawFace(faceCanvas, name, preset.face);
+      drawFace(faceCanvas, name, { ...preset.face, bandage: preset.bandage ? 1 : 0 });
       faceTex.needsUpdate = true;
       api.expression = name;
       api.expressionState = { face: name, fromFace: name, k: 1, settled: true };
     },
-    // Rantai emosi satu shot/beat: [{face:'smile',t:0},
-    // {face:'shock',t:1.2,trigger:'hilang',phase:'apex'}, ...]
-    // t = detik kata pemicu VO; panggil updateExpression(t) tiap frame.
-    // Mengembalikan peringatan QA rantai (hold kurang, tanpa pemicu, dst).
     setExpressionChain(chain, opts = {}) {
-      exprChain = chain; exprChainOpts = { parts: preset.face, ...opts };
+      exprChain = chain;
+      exprChainOpts = { parts: { ...preset.face, bandage: preset.bandage ? 1 : 0 }, ...opts };
       lastFaceKey = '';
       api.updateExpression(opts.t ?? 0);
       return validateExpressionChain(chain, opts);
     },
-    // Transisi tunggal dari wajah sekarang ke wajah baru mulai di t0
-    // (detik kata pemicu), durasi/kind opsional.
     transitionToExpression(name, { t0 = 0, trigger, dur, kind, intensity } = {}) {
       return api.setExpressionChain([
         { face: api.expression || 'smile', t: Math.min(0, t0 - 1), phase: 'baseline' },
@@ -749,8 +827,6 @@ export function makeCharacter(presetInput) {
     applyPose(poseInput, t = 0) {
       const p = resolvePose(poseInput, t);
       body.position.y = p.rootY;
-      // squash & stretch volume-preserving dari titik kontak (kaki):
-      // scaleY = s, scaleX/Z = 1/sqrt(s)
       const sq = p.squash ?? 1, rest = 1 / Math.sqrt(sq);
       body.scale.set(rest, sq, rest);
       body.rotation.y = (p.hipYaw ?? 0) * D;
@@ -759,17 +835,15 @@ export function makeCharacter(presetInput) {
       torsoGroup.rotation.y = (p.torsoYaw ?? 0) * D;
       headGroup.rotation.x = p.head[0] * D;
       headGroup.rotation.z = p.head[1] * D;
-      headGroup.rotation.y = -(p.torsoYaw ?? 0) * 0.45 * D; // kepala menstabilkan arah
+      headGroup.rotation.y = -(p.torsoYaw ?? 0) * 0.45 * D;
       armL.shoulder.rotation.x = -p.armL[0] * D;
       armL.shoulder.rotation.z = -p.armL[1] * D;
       armR.shoulder.rotation.x = -p.armR[0] * D;
       armR.shoulder.rotation.z = p.armR[1] * D;
       armL.elbow.rotation.x = p.elbowL * D;
       armR.elbow.rotation.x = p.elbowR * D;
-      armL.wrist.rotation.x = p.elbowL * 0.25 * D;  // follow-through pergelangan
+      armL.wrist.rotation.x = p.elbowL * 0.25 * D;
       armR.wrist.rotation.x = p.elbowR * 0.25 * D;
-      // sendi kaki beneran: pinggul swing, lutut tekuk ke belakang,
-      // pergelangan kompensasi supaya kaki nyaris datar
       legL.hip.rotation.x = -p.legL * D;
       legR.hip.rotation.x = -p.legR * D;
       legL.knee.rotation.x = (p.kneeL ?? 0) * D;

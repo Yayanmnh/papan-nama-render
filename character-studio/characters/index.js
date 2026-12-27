@@ -3,8 +3,10 @@
 // di studio, sheet model, preview QA, dan render film. Jangan gambar ulang
 // karakter di scene film; impor dari sini.
 
-export { makeCharacter } from './character.js';
+export { makeCharacter, BASE_BODY, OUTFIT_NAMES, HEAD_ACCESSORIES } from './character.js';
+export { makeProp, PROP_CATALOG, PROP_NAMES } from '../props/props.js';
 export { makeCreature } from './creature.js';
+export { makeCat, CAT_POSES, CAT_EXPRESSIONS } from './cat.js';
 export { BASE_CHARACTERS, resolvePreset } from './presets.js';
 export { POSES, POSE_NAMES, blendPose, resolvePose, EASE } from './poses.js';
 export { EXPRESSIONS, FACE_PARAMS, EXPRESSION_CHAINS, TRANSITION_DUR, CHANNEL_LAG,
@@ -13,9 +15,11 @@ export { EXPRESSIONS, FACE_PARAMS, EXPRESSION_CHAINS, TRANSITION_DUR, CHANNEL_LA
 
 import { makeCharacter } from './character.js';
 import { makeCreature } from './creature.js';
+import { makeCat } from './cat.js';
 import { resolvePreset } from './presets.js';
 
 export function makeActor(presetInput) {
   const preset = resolvePreset(presetInput);
+  if (preset.cat) return makeCat(preset);
   return preset.creature ? makeCreature(preset) : makeCharacter(preset);
 }

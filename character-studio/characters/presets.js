@@ -62,6 +62,92 @@ export const BASE_CHARACTERS = {
     pants: '#8a5a7a', hair: '#d96b8a', accessory: 'hijab',
     expression: 'smile', pose: 'stand', scale: 0.94, skirt: true, shoes: '#f5f2ea',
   },
+
+  // ---- KIT ROBLOX LAVA siap pakai (2026-12-27): tinggal pilih preset ----
+  'mbut': {
+    name: 'Mbut', base: 'mbut',
+    skin: '#c98a5a', shirt: '#d92b2b', shirtPattern: 'loreng', outfit: 'loreng',
+    pants: '#232b3d', hair: '#141414', accessory: 'beanie',
+    expression: 'senang', pose: 'stand', scale: 1.0, skirt: false, shoes: '#d92b2b',
+  },
+  'mbut-hoodie': {
+    name: 'Mbut Hoodie', base: 'mbut',
+    skin: '#c98a5a', shirt: '#d92b2b', shirtPattern: 'solid', outfit: 'hoodie',
+    pants: '#252b3d', hair: '#4a2f1d', accessory: 'beanie',
+    expression: 'focus', pose: 'stand', scale: 1.0, skirt: false, shoes: '#d92b2b',
+  },
+  'budi-piyama': {
+    name: 'Budi Piyama', base: 'budi-piyama',
+    skin: '#f0c096', shirt: '#7ec8f7', shirtPattern: 'garis', outfit: 'piyama',
+    pants: '#5aa8e0', hair: '#2a2a2a', accessory: 'rambut-acak',
+    expression: 'ngantuk', pose: 'stand', scale: 1.0, skirt: false,
+    footwear: 'sandal', shoes: '#f2762e',
+  },
+  'budi-presiden': {
+    name: 'Budi Presiden', base: 'budi-presiden',
+    skin: '#f0c096', shirt: '#22355e', shirtPattern: 'jas', outfit: 'jas-kebesaran',
+    pants: '#1a2440', hair: '#2a2a2a', accessory: 'mahkota', tie: '#c0272d',
+    expression: 'ngantuk', pose: 'stand', scale: 1.0, skirt: false, shoes: '#1c1c20',
+  },
+  'ajudan': {
+    name: 'Ajudan', base: 'ajudan',
+    skin: '#eebd8f', shirt: '#23232a', shirtPattern: 'jas', outfit: 'jas-ajudan',
+    pants: '#1a1a20', hair: '#141414', accessory: 'none', tie: '#1c1c20',
+    expression: 'deadpan', pose: 'stand', scale: 1.03, skirt: false, shoes: '#1c1c20',
+  },
+  'dewan-1': {
+    name: 'Dewan 1', base: 'dewan-1',
+    skin: '#d69a68', shirt: '#3a3a44', shirtPattern: 'jas', outfit: 'jas',
+    pants: '#2a2a32', hair: '#6e6e6e', accessory: 'none', tie: '#2b4a8f',
+    expression: 'ngantuk', pose: 'stand', scale: 1.0, skirt: false,
+    glasses: 'kacamata-bulat', shoes: '#1c1c20',
+  },
+  'dewan-2': {
+    name: 'Dewan 2', base: 'dewan-2',
+    skin: '#f0c096', shirt: '#5b3a2a', shirtPattern: 'jas', outfit: 'jas',
+    pants: '#3a2a1e', hair: '#2a2a2a', accessory: 'sanggul', tie: '#7a1e2e',
+    expression: 'ngantuk', pose: 'stand', scale: 0.97, skirt: false, shoes: '#3a2a1e',
+  },
+  'dewan-3': {
+    name: 'Dewan 3', base: 'dewan-3',
+    skin: '#c98a5a', shirt: '#2e4a3a', shirtPattern: 'jas', outfit: 'jas',
+    pants: '#223a2c', hair: '#141414', accessory: 'kopyah', tie: '#c9a06b',
+    expression: 'tidur', pose: 'stand', scale: 1.02, skirt: false, shoes: '#1c1c20',
+  },
+  'pasukan-1': {
+    name: 'Pasukan 1', base: 'pasukan-1',
+    skin: '#d69a68', shirt: '#4a5d3a', shirtPattern: 'loreng-tni', outfit: 'seragam-tni',
+    pants: '#3d4f30', hair: '#141414', accessory: 'helm-pasukan', accessoryColor: '#3d5a34',
+    expression: 'focus', pose: 'stand', scale: 1.02, skirt: false, shoes: '#2a2a2a',
+  },
+  'pasukan-2': {
+    name: 'Pasukan 2', base: 'pasukan-2',
+    skin: '#8a5a3a', shirt: '#55663f', shirtPattern: 'loreng-tni', outfit: 'seragam-tni',
+    pants: '#46543a', hair: '#141414', accessory: 'helm-pasukan', accessoryColor: '#46603c',
+    expression: 'yell', pose: 'stand', scale: 0.99, skirt: false, shoes: '#2a2a2a',
+  },
+  'warga-3': {
+    name: 'Warga 3', base: 'warga',
+    skin: '#efa06f', shirt: '#ff5fa2', shirtPattern: 'garis', outfit: 'garis',
+    pants: '#33526e', hair: '#f2b705', accessory: 'none',
+    expression: 'senang', pose: 'stand', scale: 0.96, skirt: false,
+    glasses: 'kacamata-bulat', shoes: '#ffffff',
+  },
+  'warga-4': {
+    name: 'Warga 4', base: 'warga',
+    skin: '#9a6238', shirt: '#12b5a5', shirtPattern: 'solid', outfit: 'kaos',
+    pants: '#5b4632', hair: '#141414', accessory: 'cap', accessoryColor: '#f2762e',
+    expression: 'happy', pose: 'stand', scale: 1.01, skirt: false, shoes: '#ffffff',
+  },
+  'kucing-bu-rum': {
+    // Preset studio tinggal pakai (cat.js): blok plastik oranye segaya
+    // kit, telinga segitiga, ekor goyang, mulut besar gerak satu kata.
+    // Pose: duduk-tegak / menunjuk / meringkuk-tidur / diangkat.
+    name: 'Kucing Bu Rum', base: 'kucing-bu-rum', cat: true,
+    skin: '#f2762e', shirt: '#f2762e', shirtPattern: 'solid',
+    pants: '#f2762e', hair: '#d95f1e', accessory: 'none',
+    expression: 'diam', pose: 'duduk-tegak', scale: 0.88, skirt: false,
+  },
   'gurita': {
     name: 'Gurita Segmen', base: 'gurita',
     skin: '#8e5bb5', shirt: '#6e3f96', shirtPattern: 'solid',
@@ -71,12 +157,13 @@ export const BASE_CHARACTERS = {
 };
 
 const ITEM_SHIRT_PATTERN = { 'kaos-garis':'garis', 'kaos-loreng':'loreng',
-  'seragam-tni':'loreng-tni', 'baju-bunga':'bunga', 'jas':'jas' };
+  'seragam-tni':'loreng-tni', 'baju-bunga':'bunga', 'jas':'jas', 'piyama':'garis',
+  'jas-kebesaran':'jas', 'jas-ajudan':'jas', 'seragam-pasukan':'loreng-tni', 'hoodie':'solid' };
 const ITEM_ACCESSORY = { kopyah:'kopyah', peci:'kopyah', 'baret-hijau':'baret-hijau',
   'topi-polisi':'topi-polisi', 'topi-merah':'topi-merah', hijab:'hijab',
   sanggul:'sanggul', 'helm-kurir':'helm-kurir', cap:'cap', caping:'caping',
   mahkota:'mahkota', 'topi-koki':'topi-koki', 'helm-astronot':'helm-astronot',
-  bandana:'bandana' };
+  bandana:'bandana', beanie:'beanie', 'helm-pasukan':'helm-pasukan', 'rambut-acak':'rambut-acak' };
 
 export function resolvePreset(preset) {
   // preset boleh string nama dasar, atau objek parsial hasil Studio (menimpa dasar).
@@ -92,6 +179,11 @@ export function resolvePreset(preset) {
     if (it.baju.color) out.shirt = it.baju.color;
     out.shirtPattern = ITEM_SHIRT_PATTERN[it.baju.id] || 'solid';
     out.shirtItem = it.baju.id;
+    const OUTFIT_ITEM = { piyama:'piyama', 'jas-kebesaran':'jas-kebesaran',
+      'jas-ajudan':'jas-ajudan', 'seragam-pasukan':'seragam-tni', hoodie:'hoodie',
+      jas:'jas', 'kaos-loreng':'loreng', 'kaos-garis':'garis', 'baju-bunga':'bunga',
+      'seragam-tni':'seragam-tni' };
+    if (OUTFIT_ITEM[it.baju.id]) out.outfit = OUTFIT_ITEM[it.baju.id];
   }
   if (has('bawahan')) {
     if (it.bawahan.color) out.pants = it.bawahan.color;
