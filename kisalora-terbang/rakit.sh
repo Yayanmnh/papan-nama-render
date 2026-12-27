@@ -67,7 +67,17 @@ else
   echo "PERINGATAN: script build*.py tidak ditemukan; probe harness yang menentukan."
 fi
 
-echo "== render.html probe =="
+echo "== build toon.js =="
+mkdir -p tools
+cp "$SKILL_DIR/scripts/build.mjs" tools/build.mjs
+rm -rf library && cp -r "$SKILL_DIR/assets/library" library
+cp proyek-terbang/cast.js cast.js
+cp proyek-terbang/story.js story.js
+cp proyek-terbang/world.js world.js
+head -n 12 tools/build.mjs
+node tools/build.mjs 2>&1 | tail -n 30 || true
+ls -la web/toon.js 2>/dev/null || echo "TOON_BELUM_ADA"
+echo "== render.html probe ==" 
 ls web/*.html web/*.js 2>/dev/null | head -n 40 || true
 grep -oE '(renderFrame|TOTAL|__ready|ready|shot|check)[A-Za-z]*' web/render.html 2>/dev/null | sort | uniq -c | head -n 40 || true
 echo "RAKIT_DETIK=$(( $(date +%s) - T0 ))"
