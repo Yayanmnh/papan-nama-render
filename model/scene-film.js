@@ -55,7 +55,7 @@ const pfShrug = t => ({ ...POSES.stand(t), head: [4, 0, -7], armL: [54, 42, 32],
 // ---------- overlay kostum sebagai grup yang mengikuti badan ----------
 function pfJasGrup(col, big) {
   const g = group(scene, 0, -60, 0);
-  const w = big ? 1.14 : .94, len = big ? 2.75 : 1.95, top = 3.34;
+  const w = big ? 1.02 : .88, len = big ? 2.65 : 1.9, top = 3.34;
   for (const s of [-1, 1]) {
     add(g, block(1.0, len, .15, { r: .05 }), col, s * (w - .1), top - len / 2, .72);
     add(g, block(.16, len, 1.42, { r: .05 }), col, s * (w + .4), top - len / 2, 0);
@@ -91,7 +91,7 @@ function pfMahkotaGrup() {
 }
 function pfRambutGrup() {
   const g = group(scene, 0, -60, 0);
-  for (const [dx, dy, dz, r, rz] of [[-.52, 4.42, .12, .34, .7], [.02, 4.62, -.18, .4, -.3], [.58, 4.4, .24, .31, -.8], [-.18, 4.52, .52, .3, .4], [.3, 4.56, -.5, .28, .9]]) {
+  for (const [dx, dy, dz, r, rz] of [[-.52, 4.78, -.1, .3, .7], [.02, 4.95, -.3, .36, -.3], [.58, 4.76, -.05, .27, -.8], [.3, 4.88, -.55, .25, .9]]) {
     const b = add(g, ball(r), '#141414', dx, dy, dz); b.scale.set(1.25, .72, 1); b.rotation.z = rz;
   }
   return g;
@@ -139,8 +139,8 @@ function pfJamGrup(pfAlarm) {
 }
 function pfBantalGrup(col) {
   const g = group(scene, 0, -60, 0);
-  const body = add(g, ball(1), col, 0, 0, 0); body.scale.set(1.05, .42, .72); // empuk membulat
-  const seam = add(g, ball(1), '#ffffff', 0, 0, 0); seam.scale.set(1.09, .14, .76);
+  const body = add(g, ball(1), col, 0, 0, 0); body.scale.set(1.02, .58, .7); // empuk membulat
+  const seam = add(g, ball(1), '#ffffff', 0, 0, 0); seam.scale.set(1.06, .08, .74);
   for (const s of [-1, 1]) for (const q of [-1, 1]) add(g, ball(.14), col, s * .98, .1, q * .58);
   return g;
 }
@@ -260,7 +260,7 @@ function pfBunting(parent, x0, x1, y, z) {
 // partikel debu/uap deterministik
 const pfDust = [];
 for (let i = 0; i < 42; i++) {
-  const d = add(scene, ball(.09 + (i % 3) * .04), i % 3 ? '#fff3d6' : '#e8dcc0', 0, -60, 0);
+  const d = add(scene, ball(.045 + (i % 3) * .02), '#e8dcc0', 0, -60, 0);
   pfDust.push({ m: d, seed: i * 37.7 });
 }
 function pfDustAt(t, cx, cy, cz, spread, rise) {
@@ -273,7 +273,7 @@ function pfDustAt(t, cx, cy, cz, spread, rise) {
 // kertas beterbangan
 const pfPapers = [];
 for (let i = 0; i < 10; i++) {
-  const p = add(scene, block(.85, .06, 1.15), '#ffffff', 0, -60, 0);
+  const p = add(scene, block(.55, .04, .75), '#ffffff', 0, -60, 0);
   pfPapers.push({ m: p, seed: i * 51.3 });
 }
 function pfPapersAt(t, cx, cy, cz, amt) {
@@ -520,17 +520,17 @@ pfShadowDisc(pfPerang, 7.5, 1.2, 4.4);
 
 // ---------- kamera: hard cut per baris + sub-cut ----------
 const pfSHOTS = [
-  [0,     1.6,3.4,6.4,   0,3.1,.4,      .7,3.3,5.4],     // L1a ECU Budi tidur kursi pfKota
+  [0,     2.6,3.9,9.2,   0,3.0,.4,      1.8,3.7,8.2],     // L1a ECU Budi tidur kursi pfKota
   [2.48,  9.5,6.8,22,    0,3.2,-2,     8.2,6.2,20.5],   // L1b wide pfKota hidup
   [6.57,  64.5,4.2,7.5,  57.5,2.6,-3,  63.6,4.0,6.8],   // L2a pfKamar Budi bangun
   [9.10,  62.6,4.6,3.4,  61.2,3.6,-3.4,62.2,4.5,2.9],   // L2b ECU jam 15.00 + pfAlarm
-  [13.31, 128,6.4,21,    119,3.0,-1,   126.5,6.0,19.5],  // L3 wide konvoi depan pfRumah
+  [13.31, 112,6.2,20,    121,2.8,0,    113.5,5.8,18.8],  // L3 wide konvoi depan pfRumah
   [17.40, 120.5,4.3,6.2, 117.5,3.2,-.5,119.8,4.2,5.5],   // L4 close serah jas/dasi/pfMahkota
   [21.63, 115.2,4.1,3.6, 117.2,3.8,-.8,115.0,4.0,3.2],   // L5a ECU Budi bingung
   [24.46, 121.8,4.2,3.8, 119.6,3.9,-.6,121.6,4.1,3.4],   // L5b ECU pfAjudan dialog
   [27.58, 115.2,4.0,3.2, 117.2,3.8,-.8,115.1,3.9,2.9],   // L5c ECU Budi melongo 17 jam
-  [29.64, 188,7.2,23,    180,4.2,-3,   186.5,6.7,21.5],  // L6 wide pfIstana + papan aturan
-  [33.11, 176.5,4.6,13,  181,3.4,-2,   184,4.4,12],      // L7 Budi dibawa ke pfIstana tracking
+  [29.64, 180,7.6,26,    180,4.0,-3,   180,7.1,24.5],  // L6 wide pfIstana + papan aturan
+  [33.11, 171.5,4.8,11,  179,3.2,0,    173,4.6,10.2],      // L7 Budi dibawa ke pfIstana tracking
   [35.86, 248,6.6,19,    240,3.2,-2,   246.5,6.2,17.5],  // L8a wide pfRapat kabinet
   [38.15, 237.2,4.4,3.4, 240,3.9,-2.4, 237.0,4.3,3.0],   // L8b ECU Budi berpikir tiga detik
   [41.87, 243.4,4.3,4.6, 240,3.9,-2.2, 243.1,4.2,4.1],   // L9a close Budi pidato flap
@@ -538,7 +538,7 @@ const pfSHOTS = [
   [48.15, 231,6.4,18,    240,3.0,-2,   232.5,6.0,16.8],  // L10 wide pfDewan setuju lalu tidur
   [53.63, 234.5,4.8,9.5, 232,3.2,-4,   235.5,4.6,8.8],   // L11 pfAjudan panik masuk pintu
   [56.44, 237.4,4.3,3.6, 235.2,3.9,-2.6,237.2,4.2,3.2],   // L12a ECU pfAjudan panik dialog
-  [57.88, 308,6.2,20,    300,3.0,0,    306.5,5.8,18.5],  // L12b pfPasukan tetangga + pfTank
+  [57.88, 300,6.4,22,    300,2.8,0,    300,6.0,20.5],  // L12b pfPasukan tetangga + pfTank
   [58.88, 244.5,4.6,8.5, 240,3.4,-2,   243.8,4.5,7.8],   // L13 Budi berdiri ambil mikrofon
   [61.89, 237.3,4.2,3.3, 240,3.9,-2.2, 237.1,4.1,3.0],   // L14a ECU Budi ngantuk dialog
   [64.01, 293,4.8,13,    299,3.0,.5,   294.5,4.6,12.2],  // L14b pfPasukan berhenti menguap
@@ -577,7 +577,7 @@ function pfRenderAt(tc) {
     pfPlace(pfBudiR, base, face, x, z, yaw, y);
     pfFollow(pfJasBudi, x, y, z, yaw); pfFollow(pfDasiBudi, x, y, z, yaw); pfFollow(pfRambutBudi, x, y, z, yaw);
     const mx = x + Math.sin(yaw * D) * .12, mz = z + Math.cos(yaw * D) * .12;
-    pfMahkota.position.set(mx, y + (base === dudukTidur ? 3.55 : 4.72), mz);
+    pfMahkota.position.set(mx, y + 4.95, mz);
     pfMahkota.rotation.y = yaw * D; pfMahkota.visible = true;
   }
   function budiDudukKursi(x, z, yaw, face) {
@@ -585,7 +585,7 @@ function pfRenderAt(tc) {
     const base = dudukTidur(0);
     pfPlace(pfBudiR, base, face, x, z + .55, yaw, 1.05);
     pfFollow(pfJasBudi, x, .55, z + .55, yaw); pfFollow(pfDasiBudi, x, .55, z + .55, yaw); pfFollow(pfRambutBudi, x, .55, z + .55, yaw);
-    pfMahkota.position.set(x + .14, 4.28, z + .62); pfMahkota.rotation.y = yaw * D; pfMahkota.visible = true;
+    pfMahkota.position.set(x + .14, 4.62, z + .62); pfMahkota.rotation.y = yaw * D; pfMahkota.visible = true;
   }
   function ajudanAt(k, jas, dasi, x, z, yaw, face, base) {
     pfPlace(k, base, face, x, z, yaw, bob(x));
@@ -599,7 +599,7 @@ function pfRenderAt(tc) {
   }
   function wargaTidur(i, x, z, yaw) {
     pfPlace(pfWarga[i], { ...POSES.sit(t + i), head: [22, 0, i % 2 ? 14 : -14], armL: [18, 26, 24], armR: [18, 26, 24] },
-      'happy', x, z, yaw, .12);
+      'happy', x, z, yaw, -.18);
   }
 
   if (t < 6.57) {
@@ -658,7 +658,7 @@ function pfRenderAt(tc) {
     const flap = pfFlapFace(t, 'AJUDAN', 'yell', 'smile');
     budiPresiden(117.2, -.8, 18, t < 24.46 ? 'awkward' : (t < 27.58 ? 'shock' : 'shock'),
       t < 24.46 ? pfShrug(t) : { ...POSES.panic(t), head: [-6, 0, 0] }, bob(1));
-    ajudanAt(pfAjudan, pfJasAjudan, pfDasiAjudan, 119.6, -.6, -34, flap || 'smile',
+    ajudanAt(pfAjudan, pfJasAjudan, pfDasiAjudan, 119.6, -.6, -8, flap || 'smile',
       { ...POSES.stand(t), armR: [82, 12, 8], armL: [34, 18, 24], head: [2, -10, 0] });
     pfMobil[0].position.set(124.5, .1, 4.6); pfMobil[0].rotation.y = Math.PI; pfMobil[0].visible = true;
     pfDustAt(t, 118, 1, 0, 4.5, 2.4);
@@ -692,7 +692,7 @@ function pfRenderAt(tc) {
     else if (t < 48.15) { budiFace = flapBudi || 'focus'; budiBase = { ...POSES.stand(t), armR: [92, 10, 6], armL: [38, 18, 26], head: [-4, 0, 0] }; }
     else { budiFace = 'happy'; budiBase = { ...POSES.stand(t), head: [14, 0, 8], armL: [20, 24, 22], armR: [20, 24, 22] }; }
     budiPresiden(240, -2.7, 4, budiFace, budiBase, bob(1));
-    const dewanX = [235.6, 237.8, 242.6], dewanYaw = [16, 6, -14];
+    const dewanX = [234.9, 237.0, 243.4], dewanYaw = [18, 8, -16];
     pfDewan.forEach((k, i) => {
       let face, base;
       if (t < 48.15) { // mengantuk angguk-angguk
@@ -719,8 +719,8 @@ function pfRenderAt(tc) {
     ajudanAt(pfAjudan, pfJasAjudan, pfDasiAjudan, lerp(228.5, 235.2, u), lerp(-6.4, -2.6, u), 62, 'scared', POSES.flail(t * 1.6));
     budiPresiden(240, -2.7, -14, t < 55.47 ? 'happy' : 'shock',
       t < 55.47 ? { ...POSES.sit(t), head: [20, 0, 10], armL: [20, 26, 24], armR: [20, 26, 24] } : POSES.panic(t), t < 55.47 ? .95 : bob(1));
-    if (t < 55.47) { pfFollow(pfJasBudi, 240, .35, -2.7, -14); pfFollow(pfDasiBudi, 240, .35, -2.7, -14); pfFollow(pfRambutBudi, 240, .35, -2.7, -14); pfMahkota.position.y = 4.2; }
-    const dewanX = [237.8, 242.6, 244.6];
+    if (t < 55.47) { pfFollow(pfJasBudi, 240, .35, -2.7, -14); pfFollow(pfDasiBudi, 240, .35, -2.7, -14); pfFollow(pfRambutBudi, 240, .35, -2.7, -14); pfMahkota.position.y = 4.55; }
+    const dewanX = [237.0, 243.4, 245.2];
     pfDewan.forEach((k, i) => {
       pfPlace(k, t < 55.47 ? { ...POSES.sit(t + i), head: [30, 0, 14], armL: [36, 30, 40], armR: [36, 30, 40] } : POSES.panic(t + i),
         t < 55.47 ? 'happy' : 'shock', dewanX[i], -2.55, i * 8 - 8, t < 55.47 ? .95 : bob(i + 2));
@@ -744,7 +744,7 @@ function pfRenderAt(tc) {
         pfPlace(k, POSES.run(t * 8 + i * 2), i === 1 ? 'yell' : 'focus', x, .6 - i * .5, 84, Math.abs(Math.sin(t * 8 + i)) * .1);
         pfFollow(pfHelm[i], x, Math.abs(Math.sin(t * 8 + i)) * .1, .6 - i * .5, 84);
       });
-      pfTank.position.x = lerp(312, 307.5, u); pfTank.position.z = 3.6; pfTank.rotation.y = -.25;
+      pfTank.position.x = lerp(310, 305.5, u); pfTank.position.z = 2.2; pfTank.rotation.y = -.25;
       pfDustAt(t, 298, .7, 2, 7, 2.6);
     }
   } else if (t < 65.98) {
@@ -758,10 +758,10 @@ function pfRenderAt(tc) {
                        : { ...POSES.stand(t), armR: [88, 10, 8], armL: [34, 18, 24], head: [-6, 0, 0] })
         : { ...POSES.stand(t), head: [13 + Math.sin(t * 2.4) * 5, 0, 6], armR: [64, 20, 30], armL: [22, 24, 24] };
       budiPresiden(240, -2.4, 2, t < 61.89 ? 'focus' : (flap || 'wince'), base, lerp(.95, 0, berdiri) + bob(1));
-      if (berdiri < 1) { pfFollow(pfJasBudi, 240, .35, -2.4, 2); pfFollow(pfDasiBudi, 240, .35, -2.4, 2); pfFollow(pfRambutBudi, 240, .35, -2.4, 2); pfMahkota.position.y = 4.2; }
+      if (berdiri < 1) { pfFollow(pfJasBudi, 240, .35, -2.4, 2); pfFollow(pfDasiBudi, 240, .35, -2.4, 2); pfFollow(pfRambutBudi, 240, .35, -2.4, 2); pfMahkota.position.y = 4.55; }
       pfMic.position.set(240.9, 0, -1.15); pfMic.visible = true;
       ajudanAt(pfAjudan, pfJasAjudan, pfDasiAjudan, 235.4, -2.4, 34, 'shock', POSES.panic(t));
-      const dewanX = [237.6, 242.8, 244.8];
+      const dewanX = [237.0, 243.4, 245.2];
       pfDewan.forEach((k, i) => {
         pfPlace(k, { ...POSES.sit(t + i), head: [4, -12 + i * 10, 0], armL: [24, 24, 28], armR: [24, 24, 28] },
           'worry', dewanX[i], -2.55, i * 8 - 8, .95);
@@ -778,7 +778,7 @@ function pfRenderAt(tc) {
         pfPlace(k, base, i === 1 ? 'wince' : 'awkward', x, .6 - i * .5, 62, bob(i + 3));
         pfFollow(pfHelm[i], x, bob(i + 3), .6 - i * .5, 62);
       });
-      pfTank.position.x = 307.5; pfTank.position.z = 3.6; pfTank.rotation.y = -.25;
+      pfTank.position.x = 305.5; pfTank.position.z = 2.2; pfTank.rotation.y = -.25;
       pfDustAt(t, 298, .7, 2, 6, 2.2);
     }
   } else if (t < 71.42) {
@@ -802,8 +802,7 @@ function pfRenderAt(tc) {
     wargaTidur(0, -7.5, -2.6, 10); wargaTidur(1, 8.8, -2.6, -12);
     wargaTidur(2, -5.4, 4.6, 34); wargaTidur(3, 5.8, 5.2, -30);
     wargaTidur(4, -10.5, 1.8, 52); wargaTidur(5, 11, 2.2, -50);
-    const mu = pfCyc(t * .05, 1);
-    pfMotor.position.set(lerp(-19, 19, mu), .12, 8.6); pfMotor.rotation.y = Math.PI / 2; pfMotor.visible = true;
+    pfMotor.position.y = -60;
     pfDustAt(t, 0, .6, 2.5, 7, 2.4);
   }
 
