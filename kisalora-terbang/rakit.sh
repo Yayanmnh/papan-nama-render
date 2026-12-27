@@ -26,6 +26,11 @@ if [ -d "$SKILL_DIR/assets/library" ]; then
   mkdir -p web/library
   cp -r "$SKILL_DIR/assets/library"/. web/library/
 fi
+echo "== cari toon.js di clone =="
+find kisalora -name 'toon.js' -not -path '*/.git/*' || true
+TOON=$(find kisalora -name 'toon.js' -not -path '*/.git/*' | head -n 1)
+if [ -n "$TOON" ]; then cp "$TOON" web/toon.js; echo "TOON_DARI=$TOON"; fi
+ls "$SKILL_DIR/assets/template" 2>/dev/null || true
 cp proyek-terbang/story.js proyek-terbang/world.js proyek-terbang/cast.js web/
 cp proyek-terbang/board.json proyek-terbang/script.txt proyek-terbang/thumb.json web/ 2>/dev/null || true
 
