@@ -1,0 +1,473 @@
+{
+ "pemeran": [
+  [
+   "MBUT",
+   "Mbut",
+   "Peci hitam, kaos loreng merah-putih, celana panjang hitam, sandal hitam. Satu-satunya yang tidak bisa terbang."
+  ],
+  [
+   "BURUM",
+   "Bu Rum",
+   "Hijab toska, celemek. Terbang membawa nampan gorengan, penjepit di tangan."
+  ],
+  [
+   "PAKRT",
+   "Pak RT",
+   "Topi biru, kumis. Terbang memeriksa atap dan jemuran."
+  ],
+  [
+   "ANAK",
+   "Anak-anak",
+   "Tiga anak sekolah terbang lewat awan, tas melayang."
+  ],
+  [
+   "KUCING",
+   "Kucing Bu Rum",
+   "Kucing oranye, tidur di menara lalu pulang terbang."
+  ],
+  [
+   "WARGA",
+   "Warga terbang",
+   "Warga montase terbang di atas jalan, kembali urutan sama di akhir."
+  ],
+  [
+   "MBUT_NAIK",
+   "Mbut naik",
+   "Mbut terangkat sendirian di penutup, hook terbalik."
+  ]
+ ],
+ "panel": [
+  [
+   "1A",
+   "\"Di kota ini, semua orang bisa terbang. Kecuali Mbut.\"",
+   "SEMUA ORANG BISA *TERBANG*",
+   "Wide kota pagi: Bu Rum, Pak RT, anak-anak terbang di atas jalan; Mbut kecil di tanah menatap ke atas.",
+   "Crane turun dari langit ke jalan.",
+   "Musik pagi cerah, kepak sayap jauh.",
+   0.8
+  ],
+  [
+   "1B",
+   "\"Di kota ini, semua orang bisa terbang. Kecuali Mbut.\"",
+   "KECUALI *MBUT*",
+   "Close Mbut di tanah, warga terbang blur di atas belakang; ekspresi melongo besar di kata Mbut.",
+   "Push-in ke muka Mbut.",
+   "Musik berhenti satu beat.",
+   0.8
+  ],
+  [
+   "2A",
+   "\"Bu Rum terbang ke pasar membawa nampan gorengan yang masih mengepul.\"",
+   "BU RUM *TERBANG* KE PASAR",
+   "Bu Rum terbang ke pasar membawa nampan gorengan mengepul, papan WARUNG BU RUM terbaca di bawah.",
+   "Tracking sejajar Bu Rum.",
+   "Sizzle gorengan, angin.",
+   0.8
+  ],
+  [
+   "3A",
+   "\"Pak RT terbang memeriksa atap, genteng, dan jemuran tetangga dari atas.\"",
+   "PAK RT MEMERIKSA *ATAP*",
+   "Pak RT terbang memeriksa atap dan jemuran tetangga dari atas, menunjuk genteng.",
+   "Geser mengikuti Pak RT di atas atap.",
+   "Angin, kain jemuran berkibar.",
+   0.8
+  ],
+  [
+   "4A",
+   "\"Anak-anak berangkat sekolah lewat awan, tas mereka melayang seperti layang-layang.\"",
+   "LEWAT *AWAN*",
+   "Anak-anak berangkat sekolah lewat awan, tas melayang seperti layang-layang di belakang mereka.",
+   "Naik mengikuti anak-anak ke awan.",
+   "Tawa anak jauh, angin lembut.",
+   0.8
+  ],
+  [
+   "5A",
+   "\"Bahkan kucing Bu Rum tidur di menara, lalu pulang terbang.\"",
+   "KUCING TIDUR DI *MENARA*",
+   "Kucing Bu Rum tidur di puncak menara, lalu bangun.",
+   "Push-in ke puncak menara.",
+   "Dengkur kucing, lonceng jauh.",
+   0.8
+  ],
+  [
+   "5B",
+   "\"Bahkan kucing Bu Rum tidur di menara, lalu pulang terbang.\"",
+   "PULANG *TERBANG*",
+   "Kucing terbang pulang dari menara, kaki mengepak pelan.",
+   "Tracking kucing turun.",
+   "Kepak kecil, meong pendek.",
+   0.8
+  ],
+  [
+   "6A",
+   "\"Dan Mbut? Tujuh belas tahun di kota ini, nol kali terbang.\"",
+   "*NOL* KALI TERBANG",
+   "Close Mbut: tujuh belas tahun, nol kali terbang. Warga melintas di atas, Mbut tetap di tanah.",
+   "Push-in pelan, warga lewat di foreground atas.",
+   "Musik menipis.",
+   0.8
+  ],
+  [
+   "7A",
+   "\"Setiap pagi ia melompat dari tangga rumah. Setiap pagi ia mendarat.\"",
+   "SETIAP PAGI IA *MELOMPAT*",
+   "Mbut melompat dari tangga rumah, tangan mengepak, peci miring.",
+   "Ikuti lompatan dari samping.",
+   "Ancang-ancang, kepak kain.",
+   0.8
+  ],
+  [
+   "7B",
+   "\"Setiap pagi ia melompat dari tangga rumah. Setiap pagi ia mendarat.\"",
+   "SETIAP PAGI IA *MENDARAT*",
+   "Mbut mendarat jongkok di tanah, debu kecil, ekspresi kalah besar.",
+   "Turun mengikuti pendaratan, tahan.",
+   "Duk tanah, hening beat.",
+   0.8
+  ],
+  [
+   "8A",
+   "\"Warga bilang Mbut terlalu berat karena kebanyakan makan gorengan Bu Rum.\"",
+   "TERLALU *BERAT*",
+   "Dua warga terbang menunjuk perut Mbut sambil tertawa; Mbut memegang perutnya.",
+   "Geser dari warga ke Mbut.",
+   "Tawa warga, musik komedi tipis.",
+   0.8
+  ],
+  [
+   "9A",
+   "\"Bu Rum tidak terima. Ia memberi Mbut satu gorengan lagi, gratis.\"",
+   "BU RUM TIDAK *TERIMA*",
+   "Bu Rum terbang turun marah membela Mbut, penjepit terangkat.",
+   "Push-in ke Bu Rum.",
+   "Jreng marah kecil.",
+   0.8
+  ],
+  [
+   "9B",
+   "\"Bu Rum tidak terima. Ia memberi Mbut satu gorengan lagi, gratis.\"",
+   "SATU GORENGAN LAGI, *GRATIS*",
+   "Bu Rum memberi Mbut satu gorengan lagi gratis; Mbut menerima dengan dua tangan, wajah senang besar.",
+   "Maju ke tangan dan wajah Mbut.",
+   "Sizzle, nada hangat.",
+   0.8
+  ],
+  [
+   "10A",
+   "\"Tetapi pagi itu, pengumuman dari menara membuat kota berhenti di udara.\"",
+   "PENGUMUMAN DARI *MENARA*",
+   "Pengumuman dari menara: papan pengumuman besar, warga berhenti di udara menoleh.",
+   "Naik ke menara, lalu tahan.",
+   "Pengumuman toa, musik berhenti.",
+   0.8
+  ],
+  [
+   "11A",
+   "\"Besok, kota ini pindah ke langit. Yang tidak bisa terbang, ditinggal.\"",
+   "BESOK PINDAH KE *LANGIT*",
+   "Papan BESOK KOTA PINDAH KE LANGIT terbaca; warga membaca dari udara.",
+   "Push-in ke papan.",
+   "Toa bergema, hening.",
+   0.8
+  ],
+  [
+   "11B",
+   "\"Besok, kota ini pindah ke langit. Yang tidak bisa terbang, ditinggal.\"",
+   "YANG TIDAK BISA TERBANG, *DITINGGAL*",
+   "Mbut kecil sendirian di jalan menatap papan; yang tidak bisa terbang ditinggal.",
+   "Mundur menjauh, Mbut mengecil di frame.",
+   "Satu nada rendah.",
+   0.8
+  ],
+  [
+   "12A",
+   "\"Mbut menatap rumahnya, warung Bu Rum, musholla, dan pohon mangga.\"",
+   "RUMAHNYA, *WARUNG* BU RUM",
+   "Mbut menatap rumahnya dan warung Bu Rum, papan WARUNG BU RUM terbaca.",
+   "Geser pelan mengikuti tatapan.",
+   "Musik hangat tipis.",
+   0.8
+  ],
+  [
+   "12B",
+   "\"Mbut menatap rumahnya, warung Bu Rum, musholla, dan pohon mangga.\"",
+   "MUSHOLLA DAN POHON *MANGGA*",
+   "Musholla berkubah dan pohon mangga besar; Mbut menatap dari bawah.",
+   "Naik dari Mbut ke kubah dan mangga.",
+   "Azan jauh sangat pelan, daun.",
+   0.8
+  ],
+  [
+   "13A",
+   "\"Kalau besok semua pergi, tersisa dia dan jalan yang kosong.\"",
+   "JALAN YANG *KOSONG*",
+   "Jalan kosong panjang, Mbut sendirian di tengah, semua rumah dan warung sepi.",
+   "Wide mundur tinggi.",
+   "Angin, hening.",
+   0.8
+  ],
+  [
+   "14A",
+   "\"Maka Mbut mencoba. Percobaan pertama: sayap kardus sebesar pintu warung.\"",
+   "PERCOBAAN PERTAMA: SAYAP *KARDUS*",
+   "Percobaan pertama: sayap kardus sebesar pintu warung terpasang di punggung Mbut.",
+   "Orbit kecil memperlihatkan sayap.",
+   "Kardus berderit, musik tekad.",
+   0.8
+  ],
+  [
+   "15A",
+   "\"Ia berlari, melompat, mengepak sekuat tenaga... lalu masuk gerobak gorengan.\"",
+   "MENGEPAK SEKUAT *TENAGA*",
+   "Mbut berlari mengepak sayap kardus sekuat tenaga menuju gerobak.",
+   "Tracking samping mengikuti lari.",
+   "Langkah cepat, kepak kardus.",
+   0.8
+  ],
+  [
+   "15B",
+   "\"Ia berlari, melompat, mengepak sekuat tenaga... lalu masuk gerobak gorengan.\"",
+   "MASUK *GEROBAK* GORENGAN",
+   "Mbut masuk gerobak gorengan, kaki menjuntai keluar, sayap kardus miring.",
+   "Sentak berhenti di gerobak, tahan.",
+   "Gedebuk, gorengan berhamburan, hening beat.",
+   0.8
+  ],
+  [
+   "16A",
+   "\"Bu Rum terbang turun menariknya keluar, penjepit gorengan tetap di tangan.\"",
+   "BU RUM TERBANG *TURUN*",
+   "Bu Rum terbang turun menarik Mbut keluar gerobak, penjepit tetap di tangan.",
+   "Turun mengikuti Bu Rum.",
+   "Kepak, gerobak berderit.",
+   0.8
+  ],
+  [
+   "17A",
+   "\"Percobaan kedua: tiga puluh balon pesta diikat ke pinggang dan pecinya.\"",
+   "PERCOBAAN KEDUA: TIGA PULUH *BALON*",
+   "Percobaan kedua: tiga puluh balon pesta warna-warni diikat ke pinggang dan peci Mbut.",
+   "Naik dari pinggang ke balon.",
+   "Balon bergesek, musik naik.",
+   0.8
+  ],
+  [
+   "18A",
+   "\"Balonnya naik. Pecinya naik. Mbut tetap di tanah, melambai seperti bendera.\"",
+   "PECINYA *NAIK*",
+   "Balonnya naik, pecinya naik, Mbut tetap di tanah.",
+   "Naik mengikuti balon, Mbut tertinggal di bawah frame.",
+   "Balon melesat, nada meluncur turun.",
+   0.8
+  ],
+  [
+   "18B",
+   "\"Balonnya naik. Pecinya naik. Mbut tetap di tanah, melambai seperti bendera.\"",
+   "MELAMBAI SEPERTI *BENDERA*",
+   "Mbut tetap di tanah melambai seperti bendera, balon kecil jauh di langit.",
+   "Push-in ke Mbut melambai.",
+   "Angin, musik kempis.",
+   0.8
+  ],
+  [
+   "19A",
+   "\"Pak RT terbang melintas, menyuruh Mbut mengurangi gorengan mulai besok.\"",
+   "PAK RT TERBANG *MELINTAS*",
+   "Pak RT terbang melintas di atas Mbut, menunjuk ke bawah menyuruh mengurangi gorengan.",
+   "Geser mengikuti Pak RT melintas.",
+   "Kepak lewat, peluit kecil.",
+   0.8
+  ],
+  [
+   "20A",
+   "\"Percobaan ketiga: ketapel raksasa dari pohon mangga, diarahkan ke awan.\"",
+   "PERCOBAAN KETIGA: *KETAPEL* RAKSASA",
+   "Percobaan ketiga: ketapel raksasa dari pohon mangga diarahkan ke awan, Mbut di kantong ketapel.",
+   "Mundur memperlihatkan ketapel dan mangga.",
+   "Karet ketapel menegang.",
+   0.8
+  ],
+  [
+   "21A",
+   "\"Mbut meluncur sangat cepat, sangat tinggi... lalu jatuh ke tumpukan kasur.\"",
+   "MELUNCUR SANGAT *TINGGI*",
+   "Mbut meluncur sangat cepat sangat tinggi ke awan, peci hampir lepas.",
+   "Naik cepat mengikuti Mbut.",
+   "Whoosh naik.",
+   0.8
+  ],
+  [
+   "21B",
+   "\"Mbut meluncur sangat cepat, sangat tinggi... lalu jatuh ke tumpukan kasur.\"",
+   "JATUH KE TUMPUKAN *KASUR*",
+   "Mbut jatuh ke tumpukan kasur, kasur memantul, wajah melongo besar.",
+   "Turun cepat lalu tahan di kasur.",
+   "Whoosh turun, duk kasur, hening beat.",
+   0.8
+  ],
+  [
+   "22A",
+   "\"Anak-anak terbang mengelilinginya, tertawa, lalu mengulurkan tangan kecil mereka.\"",
+   "ANAK-ANAK *MENGELILINGINYA*",
+   "Anak-anak terbang mengelilingi Mbut di kasur, tertawa.",
+   "Orbit pelan mengelilingi.",
+   "Tawa anak-anak.",
+   0.8
+  ],
+  [
+   "22B",
+   "\"Anak-anak terbang mengelilinginya, tertawa, lalu mengulurkan tangan kecil mereka.\"",
+   "MENGULURKAN *TANGAN* KECIL MEREKA",
+   "Anak-anak mengulurkan tangan kecil mereka ke Mbut.",
+   "Push-in ke tangan-tangan kecil.",
+   "Musik hangat masuk.",
+   0.8
+  ],
+  [
+   "23A",
+   "\"Tetapi tangan mereka tidak kuat. Mbut tidak terangkat satu senti pun.\"",
+   "TIDAK TERANGKAT SATU *SENTI* PUN",
+   "Tangan anak-anak menarik, Mbut tidak terangkat satu senti pun; wajah Mbut besar berusaha.",
+   "Tahan, getar kecil saat menarik.",
+   "Tarikan, napas tertahan.",
+   0.8
+  ],
+  [
+   "24A",
+   "\"Malam terakhir, kota sepi. Semua rumah melayang, lampunya menyala di langit.\"",
+   "SEMUA RUMAH *MELAYANG*",
+   "Malam terakhir: semua rumah melayang, lampunya menyala di langit, jalan di bawah kosong.",
+   "Wide naik ke rumah-rumah melayang.",
+   "Musik malam misteri, jangkrik.",
+   0.8
+  ],
+  [
+   "25A",
+   "\"Mbut duduk sendirian di jalan. Pertama kali, ia berhenti mencoba terbang.\"",
+   "DUDUK *SENDIRIAN* DI JALAN",
+   "Mbut duduk sendirian di jalan malam, rumah melayang jauh di atas.",
+   "Push-in pelan ke Mbut duduk.",
+   "Hening, satu nada piano.",
+   0.8
+  ],
+  [
+   "25B",
+   "\"Mbut duduk sendirian di jalan. Pertama kali, ia berhenti mencoba terbang.\"",
+   "BERHENTI *MENCOBA* TERBANG",
+   "Close Mbut berhenti mencoba: bahu turun, mata menutup sebentar, tenang.",
+   "Push-in ke muka, tahan.",
+   "Hening penuh satu beat.",
+   0.8
+  ],
+  [
+   "26A",
+   "\"Ia memberi makan kucing, menyiram pohon mangga, menutup warung yang kosong.\"",
+   "MEMBERI MAKAN *KUCING*",
+   "Mbut memberi makan kucing di depan warung kosong malam.",
+   "Geser pelan ke kucing.",
+   "Kucing makan, musik hangat.",
+   0.8
+  ],
+  [
+   "26B",
+   "\"Ia memberi makan kucing, menyiram pohon mangga, menutup warung yang kosong.\"",
+   "MENUTUP *WARUNG* YANG KOSONG",
+   "Mbut menyiram pohon mangga, lalu menutup warung yang kosong.",
+   "Geser dari mangga ke warung.",
+   "Air menyiram, pintu warung ditutup.",
+   0.8
+  ],
+  [
+   "27A",
+   "\"Tiba-tiba tanah di bawah kakinya bergetar. Bukan gempa. Tanahnya naik.\"",
+   "TANAHNYA *BERGETAR*",
+   "ECU kaki Mbut: tanah di bawah kakinya bergetar, kerikil melompat.",
+   "Turun ke kaki, getar kecil.",
+   "Getaran tanah rendah.",
+   0.8
+  ],
+  [
+   "27B",
+   "\"Tiba-tiba tanah di bawah kakinya bergetar. Bukan gempa. Tanahnya naik.\"",
+   "TANAHNYA *NAIK*",
+   "Tanah naik: jalan dan warung terangkat perlahan, Mbut berdiri di tengahnya.",
+   "Mundur naik memperlihatkan tanah terangkat.",
+   "Gemuruh lembut naik, musik membesar.",
+   0.8
+  ],
+  [
+   "28A",
+   "\"Ternyata Mbut bukan tidak bisa terbang. Dialah yang menahan kota ini.\"",
+   "TERNYATA MBUT BUKAN TIDAK BISA *TERBANG*",
+   "Close Mbut sadar: ternyata dia bukan tidak bisa terbang.",
+   "Push-in ke muka, ekspresi berubah di kata ternyata.",
+   "Musik berhenti, satu nada.",
+   0.8
+  ],
+  [
+   "28B",
+   "\"Ternyata Mbut bukan tidak bisa terbang. Dialah yang menahan kota ini.\"",
+   "DIALAH YANG *MENAHAN* KOTA INI",
+   "Wide: Mbut berdiri menahan seluruh kampung yang terangkat di atas tanah.",
+   "Mundur tinggi.",
+   "Musik penuh hangat.",
+   0.8
+  ],
+  [
+   "29A",
+   "\"Setiap lompatannya menekan bumi, dan bumi mengangkat seluruh kampung perlahan.\"",
+   "SETIAP *LOMPATANNYA* MENEKAN BUMI",
+   "Montase lompatan pagi Mbut menekan bumi, gelombang tanah menyebar.",
+   "Ikuti lompatan, gelombang ke luar.",
+   "Duk berirama.",
+   0.8
+  ],
+  [
+   "29B",
+   "\"Setiap lompatannya menekan bumi, dan bumi mengangkat seluruh kampung perlahan.\"",
+   "MENGANGKAT SELURUH *KAMPUNG*",
+   "Bumi mengangkat seluruh kampung perlahan: warung, musholla, mangga naik bersama.",
+   "Crane naik mengikuti kampung.",
+   "Gemuruh hangat, burung beterbangan.",
+   0.8
+  ],
+  [
+   "30A",
+   "\"Pagi itu semua warga turun, tidak bisa terbang lagi. Kecuali Mbut.\"",
+   "SEMUA WARGA *TURUN*",
+   "Pagi: semua warga turun ke tanah satu per satu, urutan montase sama: Bu Rum, Pak RT, anak-anak.",
+   "Geser mengikuti warga turun.",
+   "Kepak melemah, kaki menapak.",
+   0.8
+  ],
+  [
+   "30B",
+   "\"Pagi itu semua warga turun, tidak bisa terbang lagi. Kecuali Mbut.\"",
+   "KECUALI *MBUT*",
+   "Warga di tanah tidak bisa terbang lagi melompat kecil gagal; Mbut mulai terangkat sedikit.",
+   "Push-in ke Mbut terangkat.",
+   "Lompatan kecil warga, nada naik.",
+   0.8
+  ],
+  [
+   "31A",
+   "\"Dan Mbut mulai naik... sendirian. Part 2: siapa yang menahan kota sekarang?\"",
+   "MBUT MULAI *NAIK* SENDIRIAN",
+   "Mbut naik sendirian ke langit pagi, warga kecil menatap dari tanah.",
+   "Naik mengikuti Mbut, warga mengecil.",
+   "Musik membesar, angin.",
+   0.8
+  ],
+  [
+   "31B",
+   "\"Dan Mbut mulai naik... sendirian. Part 2: siapa yang menahan kota sekarang?\"",
+   "PART 2: SIAPA YANG *MENAHAN* KOTA SEKARANG?",
+   "Mbut kecil naik ke awan, kartu PART 2 bersih di langit: siapa yang menahan kota sekarang?",
+   "Tahan, kartu muncul.",
+   "Hening, jreng akhir, cut to black.",
+   0.8
+  ]
+ ]
+}

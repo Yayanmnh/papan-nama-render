@@ -1,0 +1,91 @@
+# Render film terbang Kisalora — probe 6 frame, lalu 20 job paralel 3664 frame.
+# File ini yang Iyan paste manual ke .github/workflows/kisalora-terbang.yml
+# di repo Yayanmnh/papan-nama-render (Mat tidak punya izin workflows).
+name: kisalora-terbang
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rakit mesin Kisalora (clone di runner)
+        working-directory: kisalora-terbang
+        run: bash rakit.sh
+      - name: Pasang puppeteer-core
+        working-directory: kisalora-terbang
+        run: npm init -y >/dev/null && npm i puppeteer-core --no-fund --no-audit
+      - name: Render probe frame 0-6
+        working-directory: kisalora-terbang
+        env:
+          MESIN: github-cpu
+        run: node render-chunk.mjs web 0 6 keluar-0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe-terbang
+          path: kisalora-terbang/keluar-0
+          retention-days: 3
+
+  render:
+    needs: probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk:
+          - { mulai: 0, selesai: 184 }
+          - { mulai: 184, selesai: 368 }
+          - { mulai: 368, selesai: 552 }
+          - { mulai: 552, selesai: 736 }
+          - { mulai: 736, selesai: 919 }
+          - { mulai: 919, selesai: 1102 }
+          - { mulai: 1102, selesai: 1285 }
+          - { mulai: 1285, selesai: 1468 }
+          - { mulai: 1468, selesai: 1651 }
+          - { mulai: 1651, selesai: 1834 }
+          - { mulai: 1834, selesai: 2017 }
+          - { mulai: 2017, selesai: 2200 }
+          - { mulai: 2200, selesai: 2383 }
+          - { mulai: 2383, selesai: 2566 }
+          - { mulai: 2566, selesai: 2749 }
+          - { mulai: 2749, selesai: 2932 }
+          - { mulai: 2932, selesai: 3115 }
+          - { mulai: 3115, selesai: 3298 }
+          - { mulai: 3298, selesai: 3481 }
+          - { mulai: 3481, selesai: 3664 }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rakit mesin Kisalora (clone di runner)
+        working-directory: kisalora-terbang
+        run: bash rakit.sh
+      - name: Pasang puppeteer-core
+        working-directory: kisalora-terbang
+        run: npm init -y >/dev/null && npm i puppeteer-core --no-fund --no-audit
+      - name: Render chunk ${{ matrix.chunk.mulai }}-${{ matrix.chunk.selesai }}
+        working-directory: kisalora-terbang
+        env:
+          MESIN: github-cpu
+        run: >-
+          node render-chunk.mjs web
+          ${{ matrix.chunk.mulai }} ${{ matrix.chunk.selesai }}
+          keluar-${{ matrix.chunk.mulai }}
+      - name: Encode chunk MP4
+        working-directory: kisalora-terbang
+        run: |
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          ffmpeg -y -framerate 30 -start_number ${{ matrix.chunk.mulai }} \
+            -i keluar-${{ matrix.chunk.mulai }}/frame-%05d.jpg \
+            -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -r 30 \
+            chunk-${{ matrix.chunk.mulai }}.mp4
+          ls -la chunk-${{ matrix.chunk.mulai }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk.mulai }}-${{ matrix.chunk.selesai }}
+          path: |
+            kisalora-terbang/chunk-${{ matrix.chunk.mulai }}.mp4
+            kisalora-terbang/keluar-${{ matrix.chunk.mulai }}/timing.json
+          retention-days: 7

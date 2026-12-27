@@ -1,0 +1,2 @@
+MBUT = { cloth:'#f7f4ea', bx:'lorengMP', pant:'#23202e', mid:'celanaHitam', skin:'#d99a6c', hat:'none', h1:'peci', hb:'peci', shoe:'#17131f', seed:3 }
+Gambar khusus di cast.js: HOOK.lorengMP (loreng merah-putih), HOOK.celanaHitam (celana panjang hitam + sandal hitam), kucingS (kucing Bu Rum), wajah melongo/bangga/kalah/ngeri/kosong/kedip/takut/jumawa.
