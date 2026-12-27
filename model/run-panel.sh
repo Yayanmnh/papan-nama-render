@@ -1,5 +1,5 @@
 #!/bin/bash
-# Render satu panel sheet model Bohong Mengecil di runner GitHub Actions.
+# Render satu panel sheet model Presiden Terlambat Bangun di runner GitHub Actions.
 # Kit skill Roblox lava di-clone dan dijalankan hanya di runner ini.
 set -euo pipefail
 IDX="$1"; OUT="$2"
@@ -27,8 +27,8 @@ lines = head.rstrip().splitlines()
 while lines and (lines[-1].startswith('// #') or set(lines[-1]) <= set('/# ')):
     lines.pop()
 (work / 'scene-model.html').write_text('\n'.join(lines) + '\n' + scene + '\n</script>\n</div>\n</body></html>\n')
-spec = {"lines": ["bohong", "mengecil"], "oof": "oof",
-        "board": ["WARUNG", "BU RUM"], "hoodie": "#d92b2b", "beanie": "#141414",
+spec = {"lines": ["presiden", "kesiangan"], "oof": "oof",
+        "board": ["ISTANA", "PRESIDEN"], "hoodie": "#d92b2b", "beanie": "#141414",
         "template": "scene-model.html", "hold": 2.0, "t0": idx,
         "words": [], "out": "/tmp/panel.mp4"}
 (work / 'model.roblox.json').write_text(json.dumps(spec))
