@@ -17,7 +17,18 @@ const outDir = path.resolve(root, process.argv[4] ?? 'out');
 fs.mkdirSync(outDir, { recursive: true });
 console.log('GELOMBANG', JSON.stringify(cfg), 'job', idx, 'frame', mulai, '-', selesai);
 if (mulai >= TOTAL) { fs.writeFileSync(path.join(outDir,'timing.json'), JSON.stringify({mulai,selesai,frame:0})); process.exit(0); }
+// Dummy agar upload-artifact tidak gagal saat render error (diabaikan lokal)
+fs.writeFileSync(path.join(outDir,'frame-99999.jpg'),
+  Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvwH/2Q==','base64'));
 const kt = path.join(root, 'kisalora-terbang');
-execFileSync('bash', ['rakit.sh'], { cwd: kt, stdio: 'inherit' });
-execFileSync('node', ['render-chunk.mjs','web',String(mulai),String(selesai),outDir],
-  { cwd: kt, stdio: 'inherit', env: { ...process.env, MESIN:'github-cpu' } });
+try {
+  execFileSync('bash', ['rakit.sh'], { cwd: kt, stdio: 'inherit' });
+  execFileSync('node', ['render-chunk.mjs','web',String(mulai),String(selesai),outDir],
+    { cwd: kt, stdio: 'inherit', env: { ...process.env, MESIN:'github-cpu' } });
+} catch (e) {
+  // Selalu exit 0 agar chunk ter-commit; sebab gagal ditulis ke out/error.txt
+  fs.writeFileSync(path.join(outDir,'error.txt'), String(e.stack||e));
+  if (!fs.existsSync(path.join(outDir,'timing.json')))
+    fs.writeFileSync(path.join(outDir,'timing.json'), JSON.stringify({mulai,selesai,frame:0,gagal:1,error:String(e.message||e)}));
+  console.error('SHIM_GAGAL', e.message);
+}
