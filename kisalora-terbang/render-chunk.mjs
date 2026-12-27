@@ -67,7 +67,7 @@ const browser = await puppeteer.launch({
   headless: 'new',
   args: ['--no-sandbox', '--disable-dev-shm-usage', '--mute-audio',
     '--force-device-scale-factor=1', '--ignore-gpu-blocklist',
-    '--enable-gpu-rasterization',
+    '--enable-gpu-rasterization','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader',
     // Di Colab T4 tambahkan: --use-angle=gl-egl (vendor EGL NVIDIA).
     ...(process.env.CHROME_GL ? [`--use-angle=${process.env.CHROME_GL}`] : []),
     '--disable-background-timer-throttling',
