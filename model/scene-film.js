@@ -297,7 +297,7 @@ add(kota, block(46, .34, 2.8, { r: .04 }), '#b3a37f', 0, .14, -2.6);            
 function ruko(parent, x, z, w, h, col, signCol, txt) {
   const g = group(parent, x, 0, z);
   add(g, block(w, h, 3.6, { r: .08 }), col, 0, h / 2, 0);
-  for (let r = 0; r < Math.floor(h / 2.4); r++) add(g, block(w + .12, .14, 3.72), '#00000022', 0, 1.2 + r * 2.4, 0);
+  for (let r = 0; r < Math.floor(h / 2.4); r++) add(g, block(w + .12, .14, 3.72), '#d8b96a', 0, 1.2 + r * 2.4, 0);
   add(g, block(w + .6, .55, 4.1, { r: .08 }), '#7a3434', 0, h + .25, 0);
   for (let i = 0; i < 6; i++) add(g, block(w / 6 - .12, .3, 4.15), i % 2 ? '#8c3b3b' : '#a04040', -w / 2 + w / 12 + i * w / 6, h + .62, 0);
   add(g, block(w * .8, 1.25, .18, { r: .05 }), '#fff3d6', 0, h - 1.15, 1.86);
