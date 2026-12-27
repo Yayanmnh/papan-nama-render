@@ -76,8 +76,8 @@ function prRambutAcak(x, z, yaw) {
 }
 function prHelm(x, z, yaw) {
   const g = group(scene, x, 0, z); g.rotation.y = yaw * D;
-  add(g, ball(.92), '#4a5c2e', 0, 4.5, 0).scale.set(1, .62, 1);
-  add(g, tube(1.0, .12, { seg: 24 }), '#3d4c26', 0, 4.34, 0);
+  add(g, ball(.92), '#4a5c2e', 0, 4.92, 0).scale.set(1, .62, 1);
+  add(g, tube(1.0, .12, { seg: 24 }), '#3d4c26', 0, 4.74, 0);
   add(g, block(1.5, 1.7, .5, { r: .12 }), '#5a7038', 0, 2.6, -.95); // ransel
   return g;
 }
@@ -85,7 +85,7 @@ function prBudiPresidenAt(x, z, yaw, face, base) {
   prKid(prBudiPresiden, x, z, yaw, face, base);
   prJas(x, z, yaw, '#232c4a', true);
   prDasi(x, z, yaw, '#d92b2b', true);
-  prMahkota(x + Math.sin(yaw * D) * .1, 4.34, z + Math.cos(yaw * D) * .1, yaw, true);
+  prMahkota(x + Math.sin(yaw * D) * .1, 4.78, z + Math.cos(yaw * D) * .1, yaw, true);
   prRambutAcak(x, z, yaw);
 }
 function prAjudanAt(x, z, yaw, face, base) {
@@ -229,10 +229,10 @@ switch (prPanel) {
     }
     prCam(0, 3.9, 15.5, .4, 2.7, 0); break;
   case 5: // warga kota varian
-    prKid(prWarga[0], -4.5, 0, 10, 'smile', POSES.run(0));
-    prKid(prWarga[1], -1.5, .5, -6, 'happy', { ...POSES.stand(0), armR: [70, 16, 12] });
-    prKid(prWarga[2], 1.5, 0, 14, 'grin', POSES.run(2));
-    prKid(prWarga[3], 4.5, .4, -12, 'shock', POSES.panic(0));
+    prKid(prWarga[0], -3.7, 0, 10, 'smile', POSES.run(0));
+    prKid(prWarga[1], -1.25, .5, -6, 'happy', { ...POSES.stand(0), armR: [70, 16, 12] });
+    prKid(prWarga[2], 1.25, 0, 14, 'grin', POSES.run(2));
+    prKid(prWarga[3], 3.7, .4, -12, 'shock', POSES.panic(0));
     prCam(0, 3.7, 17.5, 0, 2.4, 0); break;
   case 6: // ekspresi Budi: ngantuk, bingung, melongo
     prKid(prBudiPiyama, -3.2, 0, 6, 'wince', prSlump); prRambutAcak(-3.2, 0, 6);
@@ -257,7 +257,7 @@ switch (prPanel) {
     add(scene, block(2.6, .22, 2.6, { r: .06 }), '#6b4226', -3.6, .12, -.6);
     prJas(-3.6, -.6, 8, '#232c4a', true);
     prDasi(-3.6, -.6, 8, '#d92b2b', true);
-    prMahkota(-3.6, 4.35, -.6, 8, true);
+    prMahkota(-3.6, 4.9, -.6, 8, true);
     prMikrofon(-.2, 0, .8);
     prBantal(2.9, .55, .6, -12, '#7fb2e5');
     prBantal(2.9, 1.35, .6, 8, '#f7f7f7');
@@ -270,8 +270,8 @@ switch (prPanel) {
     prAjudanAt(3.6, .6, -18, 'awkward', prShrug);
     prCam(0, 3.9, 15, 0, 2.8, 0); break;
   case 11: // mobil mewah konvoi + ajudan turun + Budi piyama
-    prMobil(-1.4, -3.2, 18, '#14141c').scale.setScalar(1.3);
-    prMobil(4.6, -6.4, 18, '#232c4a').scale.setScalar(1.3);
+    prMobil(-2.6, -3.6, 0, '#14141c').scale.setScalar(1.25);
+    prMobil(5.2, -7.2, 0, '#232c4a').scale.setScalar(1.25);
     prAjudanAt(2.6, 1.2, -20, 'smile', { ...POSES.stand(0), armR: [72, 14, 10] });
     prKid(prBudiPiyama, -3.4, 1.6, 12, 'shock', prShrug); prRambutAcak(-3.4, 1.6, 12);
     prCam(0, 4.6, 19.5, 0, 2.6, -1); break;
