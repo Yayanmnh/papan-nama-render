@@ -11,8 +11,8 @@ const idx = starts.indexOf(parseInt(process.argv[2] ?? '117', 10));
 if (idx < 0) { console.error('start tidak dikenal'); process.exit(2); }
 const cfg = JSON.parse(fs.readFileSync(path.join(root,'gelombang.json'),'utf8'));
 const TOTAL = 3664;
-const mulai = cfg.offset + idx * cfg.perJob;
-const selesai = Math.min(TOTAL, mulai + cfg.perJob);
+const mulai = cfg.ranges ? cfg.ranges[idx][0] : cfg.offset + idx * cfg.perJob;
+const selesai = cfg.ranges ? cfg.ranges[idx][1] : Math.min(TOTAL, mulai + cfg.perJob);
 const outDir = path.resolve(root, process.argv[4] ?? 'out');
 fs.mkdirSync(outDir, { recursive: true });
 console.log('GELOMBANG', JSON.stringify(cfg), 'job', idx, 'frame', mulai, '-', selesai);
