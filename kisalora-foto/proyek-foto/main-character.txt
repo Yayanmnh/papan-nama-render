@@ -1,0 +1,2 @@
+SARI = { cloth:'#7a4a9e', pant:'#23202e', skin:'#e8b488', hat:'bun', hair:'#241a2e', seed:17 }
+Gambar khusus cast.js: fotoS (foto keluarga memudar/kelupas), genggamS, kakiBasahS, cerminS.
