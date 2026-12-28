@@ -17,10 +17,10 @@ const S = (s, t0, t1, camA, camB, tgt, fov, light, world, act, extra = {}) => ({
   foc: tgt, ap: 0.0013, sh: [tgt[0], 0, tgt[2]], light, world: { p: world }, act, ...extra });
 
 // zona x: 60 ruang tamu/foto, 80 dapur pagi, 100 kamar Bima, 120 foto kuning, 140 kamar Ibu, 160 lorong pintu
-const malamBiru = (x, z) => ({ ...DALAM, sunI: 0.0, sky: '#10173e', hemi: 0.09, kx: 0.66, sat: 0.82,
-  titik: [{ c: '#ffd98a', i: 2.0, p: [x + 2.2, 1.6, z + 1.2], d: 8 }, lampuMuka(x, z)] });
+const malamBiru = (x, z) => ({ ...DALAM, sunI: 0.0, sky: '#10173e', hemi: 0.24, kx: 0.88, sat: 0.82,
+  titik: [{ c: '#ffd98a', i: 3.0, p: [x + 2.2, 1.6, z + 1.2], d: 8 }, lampuMuka(x, z)] });
 const pagiPucat = { ...PAGI, sat: 0.8, kx: 0.92 };
-const kuningFoto = (x, z) => ({ ...DALAM, sunI: 0.0, sky: '#1c1608', hemi: 0.12, kx: 0.8, sat: 1.05,
+const kuningFoto = (x, z) => ({ ...DALAM, sunI: 0.0, sky: '#1c1608', hemi: 0.22, kx: 0.95, sat: 1.05,
   titik: [{ c: '#ffca6a', i: 3.2, p: [x, 2.2, z + 2.2], d: 9 }, lampuMuka(x, z)] });
 const gelapTotal = { ...MALAM, sunI: 0.0, sky: '#05050c', hemi: 0.02, kx: 0.3, sat: 0.5, titik: [] };
 

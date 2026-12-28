@@ -95,9 +95,8 @@ async function probeHalaman() {
 }
 let siap = true;
 try {
-  await page.waitForFunction(() =>
-    window.__ready || window.ready || (window.TOTAL > 0) ||
-    document.querySelector('canvas'), { timeout: 120000 });
+  await page.waitForFunction(() => typeof window.renderFrame === 'function', { timeout: 120000 });
+  await new Promise(r => setTimeout(r, 2500)); // subs.json/font selesai dimuat
 } catch { siap = false; }
 
 // PROBE + GALAT_HALAMAN selalu dicetak, termasuk saat timeout —
