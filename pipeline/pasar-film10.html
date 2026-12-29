@@ -888,22 +888,22 @@ window.__setTime=(t)=>{
     setPos({group:kucing.group},4.9,6.2,-.4);
   }else if(t<5.01){ // S2 LAPAK TOMAT (kiri, terpal oranye): joget di depan genangan kecil
     const lt=t-2.42,k=lt/2.59;
-    camera.position.set(2.2-k*1.4,4.7,12.5-k*1.6);
-    camera.lookAt(-5.2,3.0,-.4);focus=14-k*2;
-    setPos(dimas,-5.6,3.4,.3);dimas.applyPose(blendPose(POSES.dance,POSES.cheer,Math.abs(Math.sin(lt*4.2))),t);
+    camera.position.set(3.8-k*1.2,5.0,17.5-k*2.0);
+    camera.lookAt(-4.8,3.0,-.4);focus=16-k*2;
+    setPos(dimas,-6.2,1.9,.3);dimas.applyPose(blendPose(POSES.dance,POSES.cheer,Math.abs(Math.sin(lt*4.2))),t);
     dimas.group.position.y=Math.abs(Math.sin(lt*4.2))*.34;
-    setPos(nara,-3.2,3.9,-.15);nara.applyPose(blendPose(POSES.point,POSES.dance,Math.abs(Math.sin(lt*3.6+1))),t);
+    setPos(nara,-4.1,2.3,-.15);nara.applyPose(blendPose(POSES.point,POSES.dance,Math.abs(Math.sin(lt*3.6+1))),t);
     nara.group.position.y=Math.abs(Math.sin(lt*3.6+1))*.26;
-    setPos(sinta,-1.2,3.3,-.35);poseLerp(sinta,'wave','dance',Math.abs(Math.sin(lt*3.9+2)),t);
+    setPos(sinta,-2.0,1.9,-.35);poseLerp(sinta,'wave','dance',Math.abs(Math.sin(lt*3.9+2)),t);
     expr(dimas,lt>1.0?'tertawa':'kaget');expr(nara,lt>1.0?'senang':'melongo');expr(sinta,'senang');
     setPos({group:kucing.group},-7.6,5.6,.5);
   }else if(t<7.26){ // S3 LAPAK SAYUR (kanan, terpal biru): tunjuk harga, angkat keranjang pose carry
     const lt=t-5.01,k=lt/2.25;
-    camera.position.set(-2.2+k*1.4,4.7,12.5-k*1.6);
-    camera.lookAt(5.2,3.0,-.4);focus=14-k*2;
-    setPos(nara,3.4,3.6,.2);nara.applyPose(blendPose(POSES.point,POSES.cheer,clamp01(lt*1.4)),t);
-    setPos(sinta,5.8,3.3,-.25);sinta.applyPose(blendPose(POSES.carry,POSES.wave,Math.abs(Math.sin(lt*2.8))),t);
-    setPos(dimas,1.4,3.1,.45);poseLerp(dimas,'count','cheer',clamp01((lt-.7)*1.6),t);
+    camera.position.set(-3.8+k*1.2,5.0,17.5-k*2.0);
+    camera.lookAt(4.8,3.0,-.4);focus=16-k*2;
+    setPos(nara,4.1,2.3,.2);nara.applyPose(blendPose(POSES.point,POSES.cheer,clamp01(lt*1.4)),t);
+    setPos(sinta,6.2,1.9,-.25);sinta.applyPose(blendPose(POSES.carry,POSES.wave,Math.abs(Math.sin(lt*2.8))),t);
+    setPos(dimas,2.0,1.9,.45);poseLerp(dimas,'count','cheer',clamp01((lt-.7)*1.6),t);
     dimas.group.position.y=lt>1.25?Math.abs(Math.sin((lt-1.25)*5))*.4:0;
     expr(nara,'senang');expr(sinta,lt>1.2?'tertawa':'senang');expr(dimas,lt>.8?'kaget':'bingung');
     setPos({group:kucing.group},7.8,5.8,-.6);
