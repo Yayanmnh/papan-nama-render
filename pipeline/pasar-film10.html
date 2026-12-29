@@ -888,8 +888,8 @@ window.__setTime=(t)=>{
     setPos({group:kucing.group},4.9,6.2,-.4);
   }else if(t<5.01){ // S2 LAPAK TOMAT (kiri, terpal oranye): joget di depan genangan kecil
     const lt=t-2.42,k=lt/2.59;
-    camera.position.set(-6.2+Math.sin(k*Math.PI)*1.1,4.8,17.5-k*2.6);
-    camera.lookAt(-4.6,3.1,-.6);focus=15-k*2;
+    camera.position.set(2.2-k*1.4,4.7,12.5-k*1.6);
+    camera.lookAt(-5.2,3.0,-.4);focus=14-k*2;
     setPos(dimas,-5.6,3.4,.3);dimas.applyPose(blendPose(POSES.dance,POSES.cheer,Math.abs(Math.sin(lt*4.2))),t);
     dimas.group.position.y=Math.abs(Math.sin(lt*4.2))*.34;
     setPos(nara,-3.2,3.9,-.15);nara.applyPose(blendPose(POSES.point,POSES.dance,Math.abs(Math.sin(lt*3.6+1))),t);
@@ -899,8 +899,8 @@ window.__setTime=(t)=>{
     setPos({group:kucing.group},-7.6,5.6,.5);
   }else if(t<7.26){ // S3 LAPAK SAYUR (kanan, terpal biru): tunjuk harga, angkat keranjang pose carry
     const lt=t-5.01,k=lt/2.25;
-    camera.position.set(6.4-Math.sin(k*Math.PI)*1.0,4.6,17.2-k*2.4);
-    camera.lookAt(4.7,3.0,-.6);focus=15-k*2;
+    camera.position.set(-2.2+k*1.4,4.7,12.5-k*1.6);
+    camera.lookAt(5.2,3.0,-.4);focus=14-k*2;
     setPos(nara,3.4,3.6,.2);nara.applyPose(blendPose(POSES.point,POSES.cheer,clamp01(lt*1.4)),t);
     setPos(sinta,5.8,3.3,-.25);sinta.applyPose(blendPose(POSES.carry,POSES.wave,Math.abs(Math.sin(lt*2.8))),t);
     setPos(dimas,1.4,3.1,.45);poseLerp(dimas,'count','cheer',clamp01((lt-.7)*1.6),t);
@@ -909,7 +909,7 @@ window.__setTime=(t)=>{
     setPos({group:kucing.group},7.8,5.8,-.6);
   }else{ // S4 GANG TENGAH: low angle genangan besar, kucing santai di depan, trio cheer
     const lt=t-7.26,k=clamp01(lt/2.74);
-    camera.position.set(Math.sin(k*Math.PI)*.8,3.4+k*.9,21.5-k*3.2);
+    camera.position.set(Math.sin(k*Math.PI)*.8,3.6+k*.9,24.5-k*3.0);
     camera.lookAt(0,3.4,-1.5);focus=17-k*2.5;
     setPos(dimas,-2.9,2.2,.16);poseLerp(dimas,'wave','cheer',Math.abs(Math.sin(lt*3.2)),t);
     setPos(nara,0,2.5,0);nara.applyPose(blendPose(waveL,POSES.cheer,Math.abs(Math.sin(lt*3.2+1.2))),t);
