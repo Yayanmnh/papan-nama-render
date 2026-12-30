@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Bayangan Mbut Lepas — Part 1</title>
+<style>html,body{margin:0;overflow:hidden;background:#8fc6e8}</style>
+<script type="importmap">{"imports":{"three":"../three/build/three.module.js","three/addons/":"../three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { makeActor, POSES, blendPose, EASE } from '../character-studio/characters/index.js';
+import { surfMat } from '../world/textures.js';
+import { shotPose } from '../camera/camera-rig.js';
+
+// =====================================================================
+// BAYANGAN MBUT LEPAS Part 1 — vertikal 1080x1920, 57,4 dtk, 24fps.
+// 20 shot hard-cut per baris VO (bayangan-mbut-lines.json, VO 57,007s,
+// hold akhir 0,4s). Deterministik: setSceneTime(t) fungsi murni t.
+// Model = sheet disetujui Iyan: Mbut loreng merah-putih beanie celana
+// hitam, bayangan hitam mata+grin putih, Bu Rum ungu, warga hijau,
+// warga hijab pink. Gerak BESAR koreografi tiap beat (gerak-v2 GRATIS
+// disetujui "sudah"): lompat muat-stretch-squash, kejar langkah jelas
+// lengan ayun berlawanan, joget, recoil/stagger, tepuk bergelombang,
+// strut, reach. Tangan kosong; prop tangan hanya keranjang Bu Rum
+// beat 6 (gerobak/payung = set piece naskah, bukan pegangan).
+// Subtitle tidak di scene (ASS satu kata dibakar terpisah).
+// =====================================================================
+const DUR = 57.4;
+const STARTS = [0.2,2.728,5.444,8.878,12.221,14.93,17.782,20.75,23.528,26.137,
+  28.718,31.354,34.162,37.142,39.426,42.255,45.065,48.387,51.164,54.328];
+const T0 = [0, ...STARTS.slice(1)];           // awal shot (shot 1 dari t=0)
+const TRIG = [1.428,4.384,8.235,10.563,13.813,15.967,19.574,22.868,25.508,
+  27.44,29.809,33.285,36.034,37.986,41.075,42.553,46.619,50.01,53.384,55.269];
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#8fc6e8');
+scene.fog = new THREE.Fog('#d3e4ec', 34, 95);
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, .1, 240);
+
+let seed = 20261230; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const rr = (a, b) => a + rnd() * (b - a);
+const pick = a => a[Math.floor(rnd() * a.length)];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const clamp01 = v => clamp(v, 0, 1);
+const lerp = (a, b, k) => a + (b - a) * k;
+
+const hemi = new THREE.HemisphereLight(0xcfe6f7, 0x6a7a52, .75); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1da, 3.6);
+sun.position.set(14, 18, 10); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 2;
+Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 85 });
+sun.shadow.bias = -.00012; sun.shadow.normalBias = .03;
+scene.add(sun); scene.add(sun.target);
+const faceFill = new THREE.DirectionalLight(0xffffff, .6); faceFill.position.set(-4, 9, 22); scene.add(faceFill);
+const rim = new THREE.DirectionalLight(0xd8ecff, 1.1); rim.position.set(6, 14, -16); scene.add(rim);
+
+let CUR = scene;
+const M = (c, r = .85, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...extra });
+const matCache = new Map();
+function S(name, base, alt, surface = [6, 6], sd = 3) {
+  const key = [name, base, alt, surface.join('x'), sd].join('|');
+  if (!matCache.has(key)) matCache.set(key, surfMat(name, { base, alt, surface, seed: sd }));
+  return matCache.get(key);
+}
+function add(parent, m, x, y, z) { m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; }
+const box = (w, h, d, mat, x, y, z, parent = CUR) =>
+  add(parent, new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof mat === 'string' ? M(mat) : mat), x, y, z);
+const cyl = (rt, rb, h, mat, x, y, z, parent = CUR, seg = 18) =>
+  add(parent, new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), typeof mat === 'string' ? M(mat) : mat), x, y, z);
+const ball = (r, mat, x, y, z, parent = CUR, sx = 1, sy = 1, sz = 1) => {
+  const m = add(parent, new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), typeof mat === 'string' ? M(mat, .72) : mat), x, y, z);
+  m.scale.set(sx, sy, sz); return m;
+};
+function canvasPlane(w, h, draw, cw = 1024) {
+  const c = document.createElement('canvas'); c.width = cw; c.height = Math.max(64, Math.round(cw * h / w));
+  draw(c.getContext('2d'), c.width, c.height);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+    new THREE.MeshStandardMaterial({ map: t, roughness: .62 }));
+  m.castShadow = false; m.receiveShadow = true; return m;
+}
+function signBoard(w, h, text, bg, fg, x, y, z, parent = CUR, sub = null) {
+  const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+  box(w, h, .22, M(bg, .7), 0, 0, 0, g);
+  const face = canvasPlane(w - .08, h - .08, (gg, cw, ch) => {
+    gg.fillStyle = bg; gg.fillRect(0, 0, cw, ch);
+    gg.strokeStyle = fg; gg.lineWidth = Math.max(6, ch * .045);
+    gg.strokeRect(ch * .09, ch * .09, cw - ch * .18, ch - ch * .18);
+    gg.fillStyle = fg; gg.textAlign = 'center'; gg.textBaseline = 'middle';
+    let fs = ch * (sub ? .46 : .58); gg.font = `bold ${fs}px sans-serif`;
+    while (gg.measureText(text).width > cw * .88 && fs > 20) { fs *= .92; gg.font = `bold ${fs}px sans-serif`; }
+    gg.fillText(text, cw / 2, sub ? ch * .36 : ch * .53);
+    if (sub) { let sf = ch * .24; gg.font = `bold ${sf}px sans-serif`;
+      while (gg.measureText(sub).width > cw * .86 && sf > 16) { sf *= .92; gg.font = `bold ${sf}px sans-serif`; }
+      gg.fillText(sub, cw / 2, ch * .76); }
+  });
+  face.position.z = .125; g.add(face);
+  return g;
+}
+const aoTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(128, 128, 8, 128, 128, 126);
+  gr.addColorStop(0, 'rgba(16,20,8,.72)'); gr.addColorStop(.55, 'rgba(16,20,8,.4)');
+  gr.addColorStop(1, 'rgba(20,26,10,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+})();
+function ao(x, z, rx, rz, op = .8, y = .06) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(rx * 2, rz * 2),
+    new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, opacity: op, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.renderOrder = 2; CUR.add(m); return m;
+}
+function groundPlane(w, d, mat, x, z, y = 0) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z);
+  m.receiveShadow = true; CUR.add(m); return m;
+}
+function clouds(list) {
+  for (const [x, y, z, s] of list) {
+    const g = new THREE.Group(); g.position.set(x, y, z); CUR.add(g);
+    for (let i = 0; i < 5; i++)
+      ball(rr(.9, 1.5) * s, M('#ffffff', 1), (i - 2) * 1.05 * s, rr(-.15, .3) * s, rr(-.3, .3), g, 1.35, .55, .8).castShadow = false;
+  }
+}
+function tree(x, z, s = 1, cols = ['#3e7d32', '#4c9440', '#35702b', '#57a047']) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); CUR.add(g);
+  cyl(.3, .5, 3.6, S('kayu', '#6b4a2a', '#4c3319', [2, 3], 8), 0, 1.8, 0, g, 10);
+  [[0, 4.9, 0, 2.0], [-1.3, 4.1, .3, 1.4], [1.35, 4.3, -.2, 1.5], [.2, 6.0, -.3, 1.35], [-.7, 5.5, .5, 1.1]]
+    .forEach(([px, py, pz, r], i) =>
+      ball(r, M(cols[i % cols.length], .95, { flatShading: true }), px, py, pz, g, 1, .88, 1));
+  ao(x, z, 1.7 * s, 1.1 * s, .5);
+  return g;
+}
+function bush(x, z, s = 1) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); CUR.add(g);
+  [[0, 1.0, 0, 1.35], [-1.1, .8, .3, 1.0], [1.1, .85, -.2, 1.05], [.2, 1.7, -.3, .95]]
+    .forEach(([px, py, pz, r], i) =>
+      ball(r, M(['#3e7d32', '#4c9440', '#35702b', '#57a047'][i % 4], .95, { flatShading: true }), px, py, pz, g, 1, .82, 1));
+  for (let i = 0; i < 7; i++)
+    ball(.13, M(pick(['#f7d154', '#ff5fa2', '#ffffff']), .6), rr(-1.5, 1.5), rr(1.2, 2.1), rr(.5, 1.0), g);
+  ao(x, z, 1.9 * s, 1.2 * s, .5);
+  return g;
+}
+function lampPost(x, z, h = 7.6) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); CUR.add(g);
+  cyl(.11, .16, h, M('#37424e', .6), 0, h / 2, 0, g, 10);
+  cyl(.34, .42, .5, M('#37424e', .6), 0, .25, 0, g, 12);
+  box(1.5, .13, .13, M('#37424e', .6), (x < 0 ? .65 : -.65), h - .1, 0, g);
+  ball(.3, new THREE.MeshStandardMaterial({ color: '#fff3cf', emissive: '#ffca55', emissiveIntensity: .55, roughness: .4 }),
+    (x < 0 ? 1.3 : -1.3), h - .42, 0, g, 1.25, .8, 1);
+  return g;
+}
+function building(x, z, w, h, col, roofCol, sign, signBg) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); CUR.add(g);
+  box(w, h, 4.6, S('plester', col, '#c9b18a', [w, h], Math.abs(x | 0) + 3), 0, h / 2, 0, g);
+  box(w + .5, .55, 5.1, S('genteng', roofCol, '#7c3524', [w, 2], 5), 0, h + .28, 0, g);
+  box(1.5, 3.1, .18, M('#5c3a1e', .85), -w / 4, 1.55, 2.36, g);
+  for (const wx of [w / 4, -w / 4]) {
+    box(1.7, 1.7, .1, M('#f5f2ea', .7), wx, h * .62, 2.33, g);
+    box(1.45, 1.45, .14, M('#9fc6d8', .22, { metalness: .15 }), wx, h * .62, 2.38, g);
+    box(.08, 1.45, .16, M('#f5f2ea', .7), wx, h * .62, 2.4, g);
+  }
+  if (h > 9) for (const wx of [-w / 4, w / 4]) {
+    box(1.45, 1.45, .14, M('#9fc6d8', .22, { metalness: .15 }), wx, h * .86, 2.38, g);
+  }
+  if (sign) signBoard(w * .84, 1.25, sign, signBg, '#ffffff', 0, h - 1.15, 2.45, g);
+  return g;
+}
+function bunting(y = 9.5, z = -5.9, span = 18) {
+  for (let i = 0; i < 14; i++) {
+    const t = i / 13, bx = -span / 2 + t * span, by = y - Math.sin(t * Math.PI) * .9;
+    const flag = box(.72, .95, .05, M(['#e4572e', '#f2a541', '#2b6cb0', '#7fb069', '#d64550'][i % 5], .8), bx, by, z);
+    flag.rotation.z = rr(-.12, .12);
+  }
+}
+function sunDisc(x, y, z, r, col = '#ffd23f') {
+  const m = ball(r, new THREE.MeshBasicMaterial({ color: col }), x, y, z, CUR, 1, 1, .25);
+  m.castShadow = m.receiveShadow = false; return m;
+}
+// ---------- zona (tiap zona latar/warna/mood beda) ----------
+const ZONES = {}; const zoneTicks = {};
+let gerobakGroup = null; // hanya tampil beat 15 (dilompati), bukan penghalang shot lain
+function makeZone(name, builder, light = {}) {
+  const g = new THREE.Group(); g.visible = false; scene.add(g);
+  const meta = { bg: '#8fc6e8', fog: ['#d3e4ec', 34, 95], haze: '#d9e9f0',
+    sun: 3.6, sunCol: '#fff1da', hemi: .75, exposure: 1.12, ...light };
+  CUR = g; builder(meta);
+  ZONES[name] = { group: g, meta }; zoneTicks[name] = [];
+}
+const tick = (zone, fn) => zoneTicks[zone].push(fn);
+
+function build_warung(meta) {
+  groundPlane(100, 95, S('tanah', '#7a9a58', '#55703c', [34, 30], 5), 0, -4, -.03);
+  groundPlane(100, 30, S('aspal', '#454a52', '#2f333a', [44, 16], 6), 0, 12, .02);
+  groundPlane(90, 3.6, S('beton', '#c9c2b0', '#a39a86', [40, 2], 3), 0, -3.2, .05);
+  for (let x = -16; x <= 16; x += 4.4) box(2.3, .04, .36, M('#e8e2cc', .9), x, .06, 6.0).castShadow = false;
+  building(-6.2, -11, 9.5, 11, '#e8cfa0', '#a34a34', 'WARUNG BU RUM', '#7a4a21');
+  building(5.6, -11.5, 8.5, 13, '#dfe6ea', '#5d6d7e', 'TOKO BERKAH', '#2b6cb0');
+  building(-16, -13, 8, 10, '#dcead8', '#7c4a34', null);
+  building(15.5, -13, 8.5, 11.5, '#f0dfc2', '#96503a', 'APOTEK', '#1f7a5c');
+  // payung warung (tempat teduh Mbut) kiri
+  cyl(.09, .09, 5.6, M('#5c4a33', .9), -4.6, 2.8, 1.6, CUR, 10);
+  const umb = cyl(.25, 3.4, 1.15, M('#d64550', .8, { flatShading: true }), -4.6, 5.9, 1.6, CUR, 12);
+  umb.castShadow = true;
+  ao(-4.6, 1.6, 3.1, 2.0, .55, .07);
+  box(3.4, 1.5, 1.6, S('kayu', '#a97a4a', '#7d5830', [3, 2], 6), -6.4, .75, -4.6);
+  signBoard(2.8, .85, 'ES TEH', '#7a4a21', '#fff3d6', -6.4, 1.95, -3.72);
+  lampPost(-8.9, 2.6); lampPost(8.9, 2.6);
+  tree(-9.2, -4.4, 1.15); tree(9.4, -4.8, 1.2);
+  bunting(10.2, -6.2);
+  clouds([[-11, 16, -34, 1.7], [9, 17.5, -38, 2.0], [0, 19, -44, 1.5]]);
+  sunDisc(13, 15.5, -42, 2.6);
+  for (const sx of [-1, 1]) {
+    cyl(.62, .48, .9, M('#b4552d', .9), sx * 6.6, .45, 6.4, CUR, 14);
+    ball(.95, M('#4c9440', .95, { flatShading: true }), sx * 6.6, 1.55, 6.4, CUR, 1, .85, 1);
+  }
+}
+function build_gang(meta) {
+  meta.bg = '#8fc6e8'; meta.fog = ['#d3e4ec', 48, 115];
+  groundPlane(60, 70, S('beton', '#b8ac96', '#94876e', [20, 26], 7), 0, -6, 0);
+  // dinding gang kiri-kanan menjulang (kamera di mulut gang)
+  const wl = box(1.2, 17, 34, S('plester', '#e6d3ac', '#c9b18a', [30, 16], 12), -7.6, 8.5, -10);
+  const wr = box(1.2, 18, 34, S('plester', '#b9c4cc', '#93a5b1', [30, 16], 13), 7.6, 9, -10);
+  for (let i = 0; i < 5; i++) for (const sx of [-1, 1]) {
+    box(.14, 1.7, 1.5, M('#9fc6d8', .25, { metalness: .15 }), sx * 6.95, 6 + (i % 2) * 4.4, -3 - i * 5.4);
+    box(.14, .5, 1.9, M('#f5f2ea', .7), sx * 6.95, 4.9 + (i % 2) * 4.4, -3 - i * 5.4);
+  }
+  signBoard(3.2, 1.0, 'JL. MELATI', '#14532d', '#ffffff', -6.8, 7.6, -4.5).rotation.y = .5;
+  building(0, -30, 12, 13, '#f0dfc2', '#96503a', 'POS RONDA', '#37463f');
+  bunting(11.5, -9, 13);
+  for (const [x, z] of [[-5.6, -6.5], [5.7, -8.5], [-5.8, 2.5], [5.9, 3.5]]) {
+    box(1.7, 1.4, 1.7, S('kayu', '#a97a4a', '#7d5830', [2, 2], 9), x, .7, z);
+    box(1.3, 1.1, 1.3, S('kayu', '#c09a68', '#8a6a42', [2, 2], 10), x + .15, 1.95, z - .1);
+  }
+  bush(-6.0, -13, .9); bush(6.1, -15, .95);
+  clouds([[0, 18, -40, 1.8], [-9, 16, -36, 1.4]]);
+}
+function stall(x, z, awnCol, sign) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); CUR.add(g);
+  box(5.2, 1.7, 2.2, S('kayu', '#a97a4a', '#7d5830', [5, 2], 6), 0, .85, 0, g);
+  for (const sx of [-2.4, 2.4]) cyl(.09, .09, 4.6, M('#5c4a33', .9), sx, 2.3, .9, g, 8);
+  const awn = box(5.9, .16, 3.1, M(awnCol, .85), 0, 4.75, .25, g); awn.rotation.x = .16;
+  const cols = ['#e4572e', '#f7d154', '#7fb069', '#d64550', '#f2a541'];
+  for (let i = 0; i < 8; i++) ball(.34, M(cols[i % 5], .65), -2.1 + (i % 4) * 1.35, 2.0, -.45 + Math.floor(i / 4) * .95, g);
+  if (sign) signBoard(3.4, .8, sign, '#ffffff', '#14532d', 0, 3.6, 1.16, g);
+  return g;
+}
+function build_pasar(meta) {
+  meta.bg = '#93cdf0';
+  groundPlane(100, 80, S('beton', '#cfc4a8', '#a89a7c', [36, 28], 4), 0, -4, 0);
+  building(0, -14, 15, 12.5, '#f2e4c4', '#96503a', 'PASAR PAGI', '#1f7a5c');
+  building(-13, -13, 8, 10, '#e6d7ea', '#6b4a5e', null);
+  building(13, -13, 8, 11, '#dfe6ea', '#5d6d7e', null);
+  stall(-6.8, -5.6, '#d64550', 'SAYUR');
+  stall(6.8, -5.6, '#2b6cb0', 'BUAH');
+  stall(-9.5, 1.5, '#f2a541', null).rotation.y = .5;
+  stall(9.5, 1.5, '#7fb069', null).rotation.y = -.5;
+  bunting(10.6, -7.5);
+  tree(-11, -7, 1.1); tree(11, -7.5, 1.15);
+  clouds([[-10, 16.5, -36, 1.6], [10, 18, -40, 1.9]]);
+  sunDisc(-14, 15, -42, 2.4);
+  for (const [x, z] of [[-4.4, 4.8], [4.6, 5.2]]) {
+    cyl(.75, .58, .95, S('kain', '#c9a06b', '#9a743f', [3, 2], 9), x, .48, z, CUR, 14);
+    for (let i = 0; i < 4; i++) ball(.3, M(pick(['#e4572e', '#f7d154', '#7fb069']), .65), x + rr(-.35, .35), 1.05, z + rr(-.3, .3));
+  }
+}
+function build_jembatan(meta) {
+  meta.bg = '#8fc6e8';
+  groundPlane(110, 46, S('tanah', '#7a9a58', '#55703c', [36, 18], 5), 0, -22, -.05);
+  // sungai di depan-bawah jembatan
+  const river = groundPlane(110, 30, M('#3d9bc4', .18, { metalness: .25 }), 0, 13, -1.6);
+  river.receiveShadow = false;
+  for (let i = 0; i < 9; i++)
+    box(rr(2.2, 4.5), .05, .5, M('#bfe6f7', .3), rr(-16, 16), -1.52, rr(3, 22)).castShadow = false;
+  groundPlane(110, 7, S('tanah', '#8aab66', '#647f46', [36, 4], 6), 0, 1.5, -.02);
+  // dek jembatan + pagar
+  box(30, .55, 4.6, S('kayu', '#9a7448', '#71522e', [24, 3], 8), 0, .28, -1.2);
+  for (const rz of [-3.3, .9]) {
+    box(30, .16, .16, M('#6b4a2a', .85), 0, 2.05, rz);
+    box(30, .13, .13, M('#6b4a2a', .85), 0, 1.25, rz);
+    for (let x = -14; x <= 14; x += 2.8) cyl(.09, .09, 2.05, M('#5c3f22', .85), x, 1.02, rz, CUR, 8);
+  }
+  for (const px of [-9, 0, 9]) box(1.6, 2.4, 3.6, S('beton', '#a8a294', '#847e6e', [2, 2], 3), px, -1.1, -1.2);
+  building(-10.5, -13, 9, 10.5, '#e8cfa0', '#a34a34', 'WARUNG KOPI', '#7a4a21');
+  building(8.5, -14, 9.5, 12, '#dfe6ea', '#5d6d7e', null);
+  tree(-6.5, -7.5, 1.25); tree(7, -8, 1.3); tree(13.5, -6.5, 1.1);
+  bush(-12.5, -4.5, 1.0); bush(12, -4, .95);
+  clouds([[-11, 16, -34, 1.7], [9, 17.5, -38, 2.0]]);
+  sunDisc(14, 15, -42, 2.5);
+}
+function build_semak(meta) {
+  meta.bg = '#93cdf0';
+  groundPlane(100, 80, S('tanah', '#7fa85e', '#5a7f40', [36, 28], 5), 0, -4, 0);
+  groundPlane(9, 60, S('tanah', '#c2ab7e', '#9d8658', [5, 30], 7), 0, -2, .03);
+  building(-8.5, -13, 10, 11, '#e8cfa0', '#a34a34', 'WARUNG BU RUM', '#7a4a21');
+  building(8.5, -14, 9, 12, '#f0dfc2', '#96503a', null);
+  bush(0, -.6, 1.35);           // semak pendaratan Mbut (tengah)
+  bush(-6.2, -3.5, 1.1); bush(6.4, -3.8, 1.15);
+  bush(-8.6, 3.6, 1.0); bush(8.8, 3.8, 1.05);
+  tree(-11, -6, 1.3); tree(11.5, -6.5, 1.25);
+  bunting(10.4, -8);
+  clouds([[-10, 16.5, -36, 1.6], [10, 18, -40, 1.9]]);
+  for (let i = 0; i < 26; i++)
+    ball(.11, M(pick(['#f7d154', '#ff5fa2', '#ffffff', '#e4572e']), .6), rr(-11, 11), .16, rr(-6, 7));
+}
+function build_lapangan(meta) {
+  meta.bg = '#f59a4e'; meta.fog = ['#f2b183', 32, 92]; meta.haze = '#f6c49a';
+  meta.sun = 3.1; meta.sunCol = '#ffb066'; meta.hemi = .62; meta.exposure = 1.08;
+  groundPlane(110, 85, S('tanah', '#8a9a4e', '#66743a', [38, 30], 5), 0, -4, 0);
+  groundPlane(26, 15, S('tanah', '#b3a06a', '#8f7c4e', [16, 9], 7), 0, 2, .03);
+  building(6.5, -14.5, 11, 12, '#f2e0c2', '#96503a', 'BALAI WARGA', '#2b4a8f');
+  building(-9.5, -13.5, 9, 10.5, '#e8cfa0', '#a34a34', 'WARUNG BU RUM', '#7a4a21');
+  // gerobak gorengan (set piece beat 15, dilompati Mbut)
+  const ger = new THREE.Group(); ger.position.set(0, 0, .95); CUR.add(ger); gerobakGroup = ger;
+  box(3.6, 1.9, 2.0, S('kayu', '#a97a4a', '#7d5830', [4, 2], 6), 0, 1.55, 0, ger);
+  box(4.0, .18, 2.4, M('#d64550', .8), 0, 3.15, 0, ger).rotation.z = .05;
+  for (const sx of [-1.7, 1.7]) cyl(.07, .07, 1.1, M('#5c4a33', .9), sx, 2.65, .95, ger, 8);
+  for (const sx of [-1.25, 1.25]) {
+    const w = cyl(.62, .62, .2, M('#37424e', .7), sx, .62, 1.05, ger, 18); w.rotation.x = Math.PI / 2;
+  }
+  signBoard(2.9, .85, 'GORENGAN', '#c0272d', '#ffffff', 0, 1.7, 1.06, ger);
+  for (let i = 0; i < 6; i++) ball(.26, M('#e8a13a', .7), -1.3 + (i % 3) * 1.3, 2.72, -.4 + Math.floor(i / 3) * .8, ger);
+  ao(0, .6, 2.3, 1.5, .5, .07);
+  tree(-12.5, -6, 1.3, ['#5d7d34', '#6d8f3e', '#4e6c2c']); tree(13, -6.5, 1.25, ['#5d7d34', '#6d8f3e', '#4e6c2c']);
+  bush(-7.5, -4.5, 1.0); bush(8.2, -4.2, 1.05);
+  lampPost(-8.9, 3.2); lampPost(8.9, 3.2);
+  bunting(10.6, -8.5);
+  sunDisc(-13.5, 6.2, -44, 4.2, '#ff9a3d');
+  clouds([[-6, 15, -38, 1.5], [10, 16.5, -42, 1.8]]);
+}
+function build_dinding(meta) {
+  meta.bg = '#f08a44'; meta.fog = ['#efa878', 30, 85]; meta.haze = '#f2ba92';
+  meta.sun = 2.9; meta.sunCol = '#ffab5e'; meta.hemi = .6; meta.exposure = 1.07;
+  groundPlane(90, 60, S('beton', '#c9a87e', '#a3825c', [34, 22], 4), 0, 2, 0);
+  box(34, 17, .8, S('plester', '#eed9b4', '#cbb086', [30, 15], 11), 0, 8.5, -7.5);
+  box(34.6, .7, 1.1, S('genteng', '#96503a', '#7c3524', [30, 2], 5), 0, 17.3, -7.5);
+  signBoard(8.5, 1.7, 'BALAI WARGA', '#2b4a8f', '#ffffff', 0, 13.6, -7.0);
+  for (const wx of [-11, 11]) {
+    box(2.2, 2.6, .16, M('#f5f2ea', .7), wx, 8.6, -7.02);
+    box(1.9, 2.3, .2, M('#f7c98a', .3, { emissive: '#b56a28', emissiveIntensity: .35 }), wx, 8.6, -7.0);
+  }
+  box(2.0, 3.6, .2, M('#5c3a1e', .85), -11, 1.8, -7.02);
+  bunting(11.4, -6.6, 24);
+  tree(-13.5, -4.5, 1.2, ['#5d7d34', '#6d8f3e', '#4e6c2c']);
+  tree(13.5, -4.5, 1.2, ['#5d7d34', '#6d8f3e', '#4e6c2c']);
+  sunDisc(15, 8.5, -44, 3.6, '#ff9a3d');
+}
+function build_kartu(meta) {
+  meta.bg = '#f6b26b'; meta.fog = ['#f2c49a', 40, 110]; meta.haze = '#f6cfa8';
+  meta.sun = 3.0; meta.sunCol = '#ffb066'; meta.hemi = .7; meta.exposure = 1.1;
+  groundPlane(80, 55, S('beton', '#e3cda6', '#c2a87e', [30, 20], 4), 0, 0, 0);
+  box(40, 22, .8, S('plester', '#f7e8cc', '#dec49a', [32, 18], 11), 0, 11, -10);
+  signBoard(11.5, 3.4, 'PART 2', '#1c2430', '#ffd23f', 0, 11.8, -9.4, CUR, 'BAYANGAN SIAPA BESOK?');
+  bunting(8.6, -8.8, 22);
+  bush(-8.5, -5, 1.0); bush(8.5, -5, 1.0);
+  sunDisc(-14, 13, -44, 3.2, '#ff9a3d');
+  clouds([[9, 16, -40, 1.7]]);
+}
+makeZone('warung', build_warung);
+makeZone('gang', build_gang);
+makeZone('pasar', build_pasar);
+makeZone('jembatan', build_jembatan);
+makeZone('semak', build_semak);
+makeZone('lapangan', build_lapangan);
+makeZone('dinding', build_dinding);
+makeZone('kartu', build_kartu);
+
+// dunia hidup: burung + daun jatuh tiap zona luar
+function makeBirds(zone, n = 3, y = 13.5, z = -20) {
+  CUR = ZONES[zone].group; const birds = [];
+  for (let i = 0; i < n; i++) {
+    const g = new THREE.Group(); CUR.add(g);
+    const wl = box(.85, .09, .22, M('#37424e', .8), -.42, 0, 0, g);
+    const wr = box(.85, .09, .22, M('#37424e', .8), .42, 0, 0, g);
+    wl.castShadow = wr.castShadow = false;
+    birds.push({ g, wl, wr, off: i * 13.7, sp: .55 + i * .13, yy: y + (i % 2) * 1.3, zz: z - i * 2.4 });
+  }
+  tick(zone, t => {
+    for (const b of birds) {
+      b.g.position.set(((t * b.sp + b.off) % 46) - 23, b.yy + Math.sin(t * 1.7 + b.off) * .35, b.zz);
+      const flap = Math.sin(t * 9 + b.off * 3) * .55;
+      b.wl.rotation.z = flap; b.wr.rotation.z = -flap;
+    }
+  });
+}
+function makeLeaves(zone, n = 20, cols = ['#7fb069', '#a7c957', '#f2a541', '#e4572e']) {
+  CUR = ZONES[zone].group; const leaves = [];
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(.34, .24),
+      new THREE.MeshBasicMaterial({ color: cols[i % cols.length], side: THREE.DoubleSide }));
+    m.castShadow = false; CUR.add(m);
+    leaves.push({ m, x: rr(-11, 11), z: rr(-5, 7), ph: rr(0, 20), sp: rr(.5, .95) });
+  }
+  tick(zone, t => {
+    for (const L of leaves) {
+      L.m.position.set(L.x + Math.sin(t * 1.3 + L.ph * 4) * .8, 10.5 - ((t * L.sp + L.ph) % 11), L.z);
+      L.m.rotation.set(t * 2.1 + L.ph, t * 1.6 + L.ph * 2, t * 1.2);
+    }
+  });
+}
+for (const z of ['warung', 'pasar', 'jembatan', 'semak', 'lapangan', 'dinding']) {
+  makeBirds(z); makeLeaves(z, z === 'lapangan' ? 26 : 18,
+    z === 'lapangan' || z === 'dinding' ? ['#f2a541', '#e4572e', '#f7d154', '#c96a2e'] : undefined);
+}
+makeLeaves('gang', 12);
+// ---------- cast (model sheet disetujui; tangan kosong semua) ----------
+const BLACK = '#17171f';
+const shadowPreset = (scale = 1) => ({ name: 'Bayangan', base: 'mbut', skin: BLACK,
+  shirt: BLACK, shirtPattern: 'solid', outfit: 'kaos', pants: BLACK, hair: BLACK,
+  accessory: 'beanie', accessoryColor: BLACK, expression: 'senang', pose: 'stand',
+  scale, skirt: false, shoes: BLACK, prop: 'none' });
+function whiteFace(a) {
+  // mata + grin putih di atas wajah hitam (identitas bayangan di sheet)
+  const hg = a.joints.headGroup;
+  const wm = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  for (const sx of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.14, 16, 12), wm);
+    eye.scale.set(1, 1.35, .45); eye.position.set(sx * .34, .82, .70); hg.add(eye);
+  }
+  const grin = new THREE.Mesh(new THREE.TorusGeometry(.34, .075, 10, 24, Math.PI * .95), wm);
+  grin.position.set(0, .38, .70); grin.rotation.z = Math.PI + .08; hg.add(grin);
+  a.whiteFace = { grin };
+  return a;
+}
+const CAST = {};
+function makeCast(name, preset) {
+  const a = makeActor(preset);
+  a.group.visible = false; scene.add(a.group);
+  const scale = typeof preset === 'object' ? preset.scale ?? 1 : 1;
+  CAST[name] = { name, a, visible: false, baseScale: scale };
+  return CAST[name];
+}
+makeCast('mbut', { name: 'Mbut', base: 'mbut', skin: '#c98a5a', shirt: '#d92b2b',
+  shirtPattern: 'garis', outfit: 'garis', pants: '#1a1a1e', hair: '#141414',
+  accessory: 'beanie', expression: 'senang', pose: 'stand', scale: 1.0,
+  skirt: false, shoes: '#d92b2b', prop: 'none' });
+makeCast('bayangan', shadowPreset(1.0)); whiteFace(CAST.bayangan.a);
+makeCast('raksasa', shadowPreset(1.0)); whiteFace(CAST.raksasa.a);
+makeCast('bayW1', shadowPreset(.97)); whiteFace(CAST.bayW1.a);
+makeCast('bayW2', shadowPreset(.94)); whiteFace(CAST.bayW2.a);
+makeCast('burum', 'bu-rum');
+makeCast('warga', 'warga-1');
+makeCast('wargaHijab', { name: 'Warga Hijab', base: 'warga-hijab', skin: '#f0c096',
+  shirt: '#f5f2ea', shirtPattern: 'solid', outfit: 'kaos', pants: '#c25b7a',
+  hair: '#e58bb1', accessory: 'hijab', expression: 'senang', pose: 'stand',
+  scale: .94, skirt: true, shoes: '#f5f2ea', prop: 'none' });
+const { mbut, bayangan, raksasa, bayW1, bayW2, burum, warga, wargaHijab } = CAST;
+// bahan bayangan bisa dibuat tembus (beat 11/13) — kumpulkan materialnya
+function collectMats(c) {
+  const mats = new Set();
+  c.a.group.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) mats.add(o.material); });
+  return [...mats];
+}
+for (const c of [bayangan, raksasa, bayW1, bayW2]) c.mats = collectMats(c);
+function setShadowOpacity(c, op) {
+  for (const m of c.mats) { m.transparent = op < 1; m.opacity = op; m.depthWrite = op >= 1; }
+}
+
+// prop tangan satu-satunya: keranjang Bu Rum (beat 6)
+const keranjang = new THREE.Group(); keranjang.visible = false; scene.add(keranjang);
+{
+  CUR = keranjang;
+  cyl(1.05, .78, 1.15, S('kain', '#c9a06b', '#9a743f', [4, 2], 9), 0, .58, 0, keranjang, 16);
+  const rimT = new THREE.Mesh(new THREE.TorusGeometry(1.05, .09, 10, 28), M('#8a6a42', .9));
+  rimT.rotation.x = Math.PI / 2; rimT.position.y = 1.15; rimT.castShadow = true; keranjang.add(rimT);
+  const cols = ['#e4572e', '#f7d154', '#7fb069', '#d64550'];
+  for (let i = 0; i < 7; i++)
+    ball(.34, M(cols[i % 4], .6), Math.cos(i * 2.4) * .5, 1.28, Math.sin(i * 2.4) * .5, keranjang);
+  ball(.38, M('#f2a541', .6), 0, 1.5, 0, keranjang);
+}
+// cincin kontak / ripple tangan tembus (beat 11, 17)
+function makeRing(col = '#ffffff') {
+  const m = new THREE.Mesh(new THREE.TorusGeometry(1, .05, 8, 40),
+    new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0 }));
+  m.visible = false; scene.add(m); return m;
+}
+const ringA = makeRing(), ringB = makeRing('#ffd23f');
+// ledakan daun semak (beat 9)
+const leafBurst = [];
+for (let i = 0; i < 26; i++) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(.42, .3),
+    new THREE.MeshBasicMaterial({ color: ['#4c9440', '#7fb069', '#a7c957'][i % 3], side: THREE.DoubleSide }));
+  m.visible = false; scene.add(m);
+  leafBurst.push({ m, a: i / 26 * Math.PI * 2, sp: rr(1.6, 3.4), up: rr(2.2, 4.2), ph: rr(0, 6) });
+}
+// bayangan panjang di tanah (beat 12-13)
+const longShadow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1),
+  new THREE.MeshBasicMaterial({ color: '#241a12', transparent: true, opacity: .55, depthWrite: false }));
+longShadow.rotation.x = -Math.PI / 2; longShadow.visible = false; longShadow.renderOrder = 3;
+scene.add(longShadow);
+
+// ---------- helper koreografi BESAR (gerak-v2) ----------
+const P = (name, over = {}) => ({ ...POSES[name], ...over });
+const LOAD_DEEP = P('loadJump', { armL: [-52, 30], armR: [-52, 30], head: [16, 0], torso: 32, rootY: -.68, squash: .78 });
+const AIR_BIG = P('lava-cheer-jump', { armL: [158, 58], armR: [168, 48], legL: 58, kneeL: 84, legR: -34, kneeR: 52, head: [-14, -8], torso: -10, squash: 1.14 });
+const LAND_DEEP = P('land', { armL: [18, 62], armR: [18, 62], head: [16, 0], torso: 24, rootY: -.62, squash: .76 });
+const RECOIL_BIG = P('recoil', { armL: [120, 55], armR: [95, 65], torso: -24, rootY: .14, squash: 1.1 });
+const STAGGER_B = P('stagger', { armL: [-24, 78], armR: [84, 72], head: [12, -18], torsoYaw: 18, hipRoll: -11 });
+const CLAP_A = P('cheer', { armL: [118, 16], elbowL: -52, armR: [118, 16], elbowR: -52, head: [-8, -6], rootY: .12, squash: 1.05 });
+const CLAP_B = P('cheer', { armL: [84, 52], elbowL: -18, armR: [84, 52], elbowR: -18, head: [-4, 8], rootY: -.06, squash: .94 });
+const DANCE_A = P('dance', { armL: [162, 44], elbowL: -30, armR: [24, 78], elbowR: -64, legL: -26, kneeL: 38, legR: 24, kneeR: 14, head: [-8, 16], torso: -6, torsoYaw: -20, hipRoll: -10, rootY: .16, squash: 1.07 });
+const DANCE_B = P('dance', { armL: [24, 78], elbowL: -64, armR: [162, 44], elbowR: -30, legL: 24, kneeL: 14, legR: -26, kneeR: 38, head: [-8, -16], torso: -6, torsoYaw: 20, hipRoll: 10, rootY: .16, squash: 1.07 });
+const STRUT_A = P('lava-step', { armL: [96, 52], elbowL: -38, armR: [-34, 44], elbowR: -22, head: [-10, -12], torso: -6, torsoYaw: -22, hipRoll: -9, rootY: .18, squash: 1.06 });
+const STRUT_B = P('lava-step', { armL: [-34, 44], elbowL: -22, armR: [96, 52], elbowR: -38, legL: 42, kneeL: 48, legR: -18, kneeR: 18, head: [-10, 12], torso: -6, torsoYaw: 22, hipRoll: 9, rootY: .18, squash: 1.06 });
+const REACH_FWD = P('stand', { armL: [88, 10], elbowL: -6, armR: [88, 10], elbowR: -6, legL: -14, kneeL: 12, legR: 18, kneeR: 16, head: [2, 0], torso: 16, rootY: .02, squash: 1.03 });
+const CARRY_BIG = P('carry', { armL: [82, 14], elbowL: -38, armR: [82, 14], elbowR: -38, head: [4, 0], torso: 10, rootY: .06, squash: 1.04 });
+
+function poseKeys(lt, keys) {
+  if (lt <= keys[0][0]) return keys[0][1];
+  for (let i = 0; i < keys.length - 1; i++) {
+    const [t0, p0] = keys[i], [t1, p1, easeName] = keys[i + 1];
+    if (lt <= t1) {
+      const k = clamp01((lt - t0) / Math.max(t1 - t0, 1e-6));
+      return blendPose(p0, p1, (EASE[easeName] || EASE.inOutCubic)(k));
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+function posKeys(c, lt, keys) {
+  let x, z, rotY, moving = 0;
+  if (lt <= keys[0][0]) { [, x, z, rotY] = keys[0]; }
+  else {
+    let done = true;
+    for (let i = 0; i < keys.length - 1; i++) {
+      const [t0, x0, z0, r0] = keys[i], [t1, x1, z1, r1] = keys[i + 1];
+      if (lt <= t1) {
+        const k = EASE.inOutCubic(clamp01((lt - t0) / Math.max(t1 - t0, 1e-6)));
+        x = lerp(x0, x1, k); z = lerp(z0, z1, k);
+        let dr = r1 - r0; while (dr > Math.PI) dr -= 2 * Math.PI; while (dr < -Math.PI) dr += 2 * Math.PI;
+        rotY = r0 + dr * k;
+        moving = Math.hypot(x1 - x0, z1 - z0) / Math.max(t1 - t0, 1e-6);
+        done = false; break;
+      }
+    }
+    if (done) { [, x, z, rotY] = keys[keys.length - 1]; }
+  }
+  c.a.group.position.x = x; c.a.group.position.z = z;
+  c.a.group.rotation.y = rotY;
+  return moving;
+}
+function expr(c, chain) {
+  c.a.setExpressionChain(chain.map(([tt, face, kind], i) => ({
+    face, t: tt, kind: kind || (i === 0 ? 'settle' : 'normal'),
+    phase: i === 0 ? 'baseline' : 'recognition',
+    trigger: i === 0 ? undefined : 'vo',
+  })), { t: chain[0][0] });
+}
+const pose = (c, p, t) => c.a.applyPose(p, t);
+// lompat besar penuh: muat dalam -> stretch udara -> squash mendarat -> pulih
+function bigJump(c, lt, t, start, dur = 1.0, h = 1.5, air = AIR_BIG) {
+  const u = (lt - start) / dur;
+  pose(c, poseKeys(lt, [[start - .3, P('stand')], [start, LOAD_DEEP, 'inCubic'],
+    [start + dur * .42, air, 'outCubic'], [start + dur * .82, LAND_DEEP, 'inCubic'],
+    [start + dur + .28, P('cheer', { rootY: .12 }), 'outBack']]), t);
+  c.a.group.position.y = (u > 0 && u < .82) ? Math.sin(u / .82 * Math.PI) * h : 0;
+  return u;
+}
+// tepuk tangan bergelombang (fase beda per tokoh) + lompat kecil
+function clap(c, lt, t, phase = 0, amp = 1) {
+  const k = .5 + .5 * Math.sin(lt * 9 + phase);
+  pose(c, blendPose(CLAP_A, CLAP_B, k), t);
+  c.a.group.position.y = Math.abs(Math.sin(lt * 4.5 + phase * .5)) * .26 * amp;
+}
+// joget: ayun badan + lengan bergantian + putar pinggul
+function dance(c, lt, t, phase = 0, baseRotY = 0, spin = 0) {
+  const k = .5 + .5 * Math.sin(lt * 7.2 + phase);
+  pose(c, blendPose(DANCE_A, DANCE_B, k), t);
+  c.a.group.position.y = Math.abs(Math.sin(lt * 7.2 + phase)) * .34;
+  c.a.group.rotation.y = baseRotY + Math.sin(lt * 3.6 + phase) * (.42 + spin);
+  c.a.group.rotation.z = Math.sin(lt * 7.2 + phase) * .06;
+}
+// strut menyamping sombong
+function strut(c, lt, t, phase = 0, baseRotY = 0) {
+  const k = .5 + .5 * Math.sin(lt * 6.4 + phase);
+  pose(c, blendPose(STRUT_A, STRUT_B, k), t);
+  c.a.group.position.y = Math.abs(Math.sin(lt * 6.4 + phase)) * .2;
+  c.a.group.rotation.y = baseRotY + Math.sin(lt * 3.2 + phase) * .3;
+}
+// lari/jalan prosedural: langkah jelas, lengan ayun berlawanan (poses.js)
+function runPose(c, t, phase = 0, fast = true) {
+  pose(c, fast ? POSES.run : POSES.walk, t * (fast ? 1.18 : 1) + phase);
+}
+// hidup besar untuk tokoh latar: wave<->cheer bergantian + bounce
+function alive(c, lt, t, phase = 0) {
+  const k = .5 + .5 * Math.sin(lt * 4.6 + phase);
+  pose(c, blendPose(P('wave', { rootY: .1 }), P('cheer', { armL: [70, 60], armR: [140, 40] }), k), t);
+  c.a.group.position.y = Math.abs(Math.sin(lt * 4.6 + phase)) * .2;
+}
+function stage(map) {
+  for (const c of Object.values(CAST)) {
+    const s = map[c.name];
+    c.visible = !!s; c.a.group.visible = !!s;
+    c.a.group.scale.setScalar(c.baseScale);
+    c.a.group.rotation.set(0, 0, 0);
+    if (c.mats) setShadowOpacity(c, 1);
+    if (s) {
+      c.a.group.position.set(s[0], 0, s[1]);
+      c.a.group.rotation.y = s[2] ?? 0;
+      c.a.applyPose(POSES.stand, 0);
+    }
+  }
+  keranjang.visible = false; ringA.visible = ringB.visible = false;
+  if (gerobakGroup) gerobakGroup.visible = false;
+  longShadow.visible = false;
+  for (const L of leafBurst) L.m.visible = false;
+}
+// =====================================================================
+// 20 SHOT hard-cut per baris VO. tg = lt kata trigger di shot ini.
+// =====================================================================
+const SHOTS = [];
+const defShot = (zone, cam, setup, update) => SHOTS.push({ zone, cam, setup, update });
+
+// 1 WARUNG crane wide — HOOK: Mbut lompat, bayangan diam di tanah,
+//   berdiri di trigger LEPAS, lalu lari. Bu Rum kaget.
+defShot('warung',
+  { move: 'crane', from: [-4, 13, 42], to: [1.5, 7.6, 34], look: [0, 5.2, 0], lookTo: [.8, 4.4, 0], lens: 35 },
+  () => {
+    stage({ mbut: [-.6, .8, .15], bayangan: [.9, 1.0, -.2], burum: [-5.6, -3.4, .5], warga: [5.8, -3.2, -.4] });
+    expr(mbut, [[0, 'senang'], [TRIG[0], 'kaget', 'apex']]);
+    expr(burum, [[0, 'senang'], [TRIG[0], 'kaget', 'apex']]);
+    expr(warga, [[0, 'senang'], [TRIG[0], 'melongo', 'apex']]);
+  },
+  (lt, t, tg) => {
+    // Mbut: muat -> lompat besar -> mendarat squash -> recoil kaget -> stagger kejar
+    if (lt < tg + .1) bigJump(mbut, lt, t, .35, 1.05, 1.7);
+    else {
+      pose(mbut, poseKeys(lt, [[tg + .1, LAND_DEEP], [tg + .42, RECOIL_BIG, 'outBack'],
+        [tg + .85, P('panic')], [2.6, STAGGER_B, 'inOutCubic']]), t);
+      mbut.a.group.position.y = lt < tg + .55 ? Math.abs(Math.sin((lt - tg) * 9)) * .3 : 0;
+      mbut.a.group.position.x = -.6 + clamp01((lt - tg - .5) / .6) * 1.1;
+      mbut.a.group.rotation.y = .15 + clamp01((lt - tg) / .5) * .55;
+    }
+    // Bayangan: gepeng di tanah -> POP berdiri di trigger -> lari ke kanan
+    const pop = clamp01((lt - tg) / .34);
+    const popE = EASE.outBack(pop, 2.4);
+    if (lt < tg + .55) {
+      bayangan.a.group.scale.set(1.15 - .15 * popE, .16 + .84 * popE, 1);
+      bayangan.a.group.position.set(.9, 0, 1.0);
+      pose(bayangan, poseKeys(lt, [[0, P('crouch')], [tg, P('crouch')],
+        [tg + .3, P('lava-cheer-jump', { squash: 1.12 }), 'outBack'],
+        [tg + .55, P('lava-arms-out')]]), t);
+      bayangan.a.group.position.y = pop > 0 && pop < 1 ? Math.sin(pop * Math.PI) * .5 : 0;
+    } else {
+      bayangan.a.group.scale.setScalar(1);
+      posKeys(bayangan, lt, [[tg + .55, .9, 1.0, 1.35], [2.75, 6.4, .4, 1.45]]);
+      runPose(bayangan, t, 0, true);
+      bayangan.a.group.position.y = Math.abs(Math.sin(t * 11)) * .16;
+    }
+    if (lt < tg) alive(burum, lt, t, 0); else { pose(burum, poseKeys(lt, [[tg, RECOIL_BIG], [tg + .6, P('panic')], [2.6, P('cheer')]]), t); burum.a.group.position.y = Math.abs(Math.sin(lt * 7)) * .22; }
+    if (lt < tg) alive(warga, lt, t, 2.1); else clap(warga, lt, t, 1.2);
+  });
+
+// 2 WARUNG truck — Mbut lompat ke kiri, bayangan strut lalu lari ke kanan
+defShot('warung',
+  { move: 'truck', from: [-3.5, 6.4, 34], to: [3.5, 6.4, 34], look: [-1.2, 4.6, 0], lookTo: [1.4, 4.6, 0], lens: 38 },
+  () => {
+    stage({ mbut: [1.6, .9, -.5], bayangan: [-.4, .7, .4], burum: [-6.2, -3.6, .5], wargaHijab: [6.4, -3.4, -.5] });
+    expr(mbut, [[STARTS[1], 'kaget'], [TRIG[1], 'panik', 'apex']]);
+    expr(burum, [[STARTS[1], 'kaget'], [TRIG[1], 'tertawa']]);
+    expr(wargaHijab, [[STARTS[1], 'senang'], [TRIG[1], 'kaget', 'apex']]);
+  },
+  (lt, t, tg) => {
+    // Mbut lompat menyamping ke kiri (busur x + y), mendarat stagger
+    const u = clamp01((lt - .25) / 1.15);
+    if (lt < 1.75) {
+      bigJump(mbut, lt, t, .25, 1.15, 1.55);
+      mbut.a.group.position.x = lerp(1.6, -3.1, EASE.inOutCubic(u));
+      mbut.a.group.rotation.y = -.5 - u * .8;
+    } else {
+      pose(mbut, poseKeys(lt, [[1.75, LAND_DEEP], [2.05, STAGGER_B, 'outBack'], [2.5, P('panic')], [2.85, REACH_FWD]]), t);
+      mbut.a.group.position.set(-3.1 + clamp01((lt - 2.1) / .6) * .8, Math.abs(Math.sin(lt * 8)) * .14, .9);
+      mbut.a.group.rotation.y = -1.1 + clamp01((lt - 1.9) / .6) * 1.5;
+    }
+    // Bayangan strut sombong -> sprint ke kanan di trigger LARI
+    if (lt < tg) {
+      strut(bayangan, lt, t, 0, .35);
+      bayangan.a.group.position.x = -.4 + lt * .55;
+    } else {
+      posKeys(bayangan, lt, [[tg, .5, .7, 1.4], [2.85, 7.2, .2, 1.45]]);
+      runPose(bayangan, t, 1.3, true);
+      bayangan.a.group.position.y = Math.abs(Math.sin(t * 11.5)) * .18;
+      bayangan.a.group.rotation.z = 0;
+    }
+    clap(burum, lt, t, .6); alive(wargaHijab, lt, t, 3.0);
+  });
+
+// 3 GANG side-tracking — kejar langkah jelas, bayangan joget di ujung
+defShot('gang',
+  { move: 'side-tracking', from: [-5.5, 6.6, 31], to: [4.5, 6.2, 31], look: [-2.4, 4.4, -.5], lookTo: [2.2, 4.4, -.5], lens: 40 },
+  () => {
+    stage({ mbut: [-4.6, 1.2, 1.25], bayangan: [3.4, -.6, -.35] });
+    expr(mbut, [[STARTS[2], 'fokus'], [TRIG[2], 'melongo', 'apex']]);
+  },
+  (lt, t, tg) => {
+    // Mbut lari mengejar ke kanan, lalu recoil stagger ngos-ngosan
+    if (lt < 2.05) {
+      posKeys(mbut, lt, [[0, -4.6, 1.2, 1.25], [2.05, .6, .9, 1.15]]);
+      runPose(mbut, t, 0, true);
+      mbut.a.group.position.y = Math.abs(Math.sin(t * 11)) * .17;
+    } else {
+      pose(mbut, poseKeys(lt, [[2.05, P('run')], [2.35, RECOIL_BIG, 'outBack'],
+        [2.75, STAGGER_B], [3.15, P('crouch', { head: [20, 0], torso: 30 })],
+        [3.6, P('slump', { head: [24, 8] })]]), t);
+      mbut.a.group.position.set(.6 - clamp01((lt - 2.05) / .5) * .5,
+        Math.abs(Math.sin(lt * 6)) * .12 * clamp01((3.2 - lt) / .5), .9);
+      mbut.a.group.rotation.y = 1.15 - clamp01((lt - 2.05) / .7) * .95;
+    }
+    // Bayangan joget terus, makin besar + spin di trigger JOGET
+    const amp = lt < tg ? .55 : 1;
+    dance(bayangan, lt, t, 1.1, -.35, lt < tg ? 0 : .5);
+    bayangan.a.group.position.x = 3.4 + Math.sin(lt * 3.6) * .45 * amp;
+    bayangan.a.group.position.y *= (lt < tg ? .8 : 1.35);
+  });
+
+// 4 WARUNG push-in CU — Mbut sembunyi di bawah payung, bayangan geleng
+defShot('warung',
+  { move: 'push-in', from: [-1.4, 5.8, 31], to: [-1.3, 5.4, 25], look: [-1.4, 4.2, .6], lens: 44 },
+  () => {
+    stage({ mbut: [-4.6, 1.7, .45], bayangan: [1.9, .9, -.3], burum: [5.9, -3.4, -.5] });
+    expr(mbut, [[STARTS[3], 'malu'], [TRIG[3], 'takut', 'apex']]);
+    expr(burum, [[STARTS[3], 'bingung'], [TRIG[3], 'kaget', 'apex']]);
+  },
+  (lt, t, tg) => {
+    // Mbut jongkok teduh: mengintip naik-turun, duck dalam di trigger SEMBUNYI
+    const duck = clamp01((lt - tg) / .4);
+    pose(mbut, blendPose(
+      P('crouch', { armL: [70, 30], elbowL: -90, armR: [70, 30], elbowR: -90, head: [6, -14], rootY: -.7 }),
+      P('crouch', { armL: [110, 42], elbowL: -125, armR: [110, 42], elbowR: -125, head: [8, -20], torso: 26, rootY: -1.0, squash: .84 }),
+      Math.max(duck, .25 + .25 * Math.sin(lt * 3.4))), t);
+    mbut.a.group.position.y = Math.abs(Math.sin(lt * 3.4)) * .1 * (1 - duck);
+    mbut.a.group.rotation.y = .95 + Math.sin(lt * 2.2) * .28;
+    // Bayangan geleng besar + shrug bergantian, langkah menyamping
+    const k = .5 + .5 * Math.sin(lt * 5.2);
+    pose(bayangan, blendPose(P('shrug', { head: [4, 20], rootY: .08 }),
+      P('lava-arms-out', { head: [4, -20], torsoYaw: 18 }), k), t);
+    bayangan.a.group.rotation.y = -.3 + Math.sin(lt * 5.2) * .48;
+    bayangan.a.group.position.x = 1.9 + Math.sin(lt * 2.6) * .7;
+    bayangan.a.group.position.y = Math.abs(Math.sin(lt * 5.2)) * .18;
+    alive(burum, lt, t, 1.4);
+  });
+
+// 5 WARUNG low-angle — bayangan lompat ke tengah jalan terang, raih matahari
+defShot('warung',
+  { move: 'low-angle', from: [-1.2, 2.2, 33], to: [-.6, 3.4, 29], look: [-1.0, 5.6, 0], lens: 36 },
+  () => {
+    stage({ bayangan: [-3.6, 1.4, .9], mbut: [-4.7, 2.4, .7], warga: [5.2, -3.2, -.45] });
+    expr(mbut, [[STARTS[4], 'kaget'], [TRIG[4], 'melongo', 'apex']]);
+    expr(warga, [[STARTS[4], 'senang'], [TRIG[4], 'kaget', 'apex']]);
+  },
+  (lt, t, tg) => {
+    // Bayangan lompat besar ke tengah, lalu jinjit meraih matahari
+    if (lt < 1.35) {
+      bigJump(bayangan, lt, t, .2, 1.15, 1.8);
+      bayangan.a.group.position.x = lerp(-3.6, .7, EASE.inOutCubic(clamp01((lt - .2) / 1.0)));
+      bayangan.a.group.rotation.y = .9 - clamp01(lt / 1.2) * .95;
+    } else {
+      pose(bayangan, poseKeys(lt, [[1.35, LAND_DEEP], [tg, P('tiptoe', { armL: [158, 30], armR: [168, 24], head: [-20, 0], squash: 1.14 }), 'outBack'],
+        [2.35, P('cheer', { rootY: .18 })], [2.8, P('lava-arms-out', { head: [-14, 0] })]]), t);
+      bayangan.a.group.position.set(.7, lt > 2.2 ? Math.abs(Math.sin((lt - 2.2) * 7)) * .3 : .12, 1.0);
+      bayangan.a.group.rotation.y = -.05 + Math.sin(lt * 3) * .16;
+    }
+    // Mbut di tepi teduh: recoil + stagger, tidak berani keluar
+    pose(mbut, poseKeys(lt, [[0, P('crouch')], [.7, RECOIL_BIG, 'outBack'], [1.4, STAGGER_B],
+      [2.1, P('panic')], [2.8, P('crouch', { head: [14, -10] })]]), t);
+    mbut.a.group.position.y = Math.abs(Math.sin(lt * 6.5)) * .16;
+    mbut.a.group.rotation.y = .7 + Math.sin(lt * 3.2) * .22;
+    clap(warga, lt, t, 2.4);
+  });
+
+// 6 PASAR wide — bayangan angkat keranjang Bu Rum (satu-satunya prop tangan)
+defShot('pasar',
+  { move: 'crane', from: [4.5, 12, 36], to: [0, 7.2, 29], look: [0, 5.0, -.5], lookTo: [0, 4.5, 0], lens: 36 },
+  () => {
+    stage({ bayangan: [-1.2, .8, .35], burum: [2.6, .5, -.45], mbut: [-5.0, 2.6, .8], warga: [5.6, -2.6, -.5] });
+    keranjang.visible = true; keranjang.position.set(-.1, 0, 1.9);
+    expr(burum, [[STARTS[5], 'bingung'], [TRIG[5], 'kaget', 'apex'], [TRIG[5] + .9, 'tertawa']]);
+    expr(mbut, [[STARTS[5], 'senang'], [TRIG[5], 'melongo', 'apex']]);
+    expr(warga, [[STARTS[5], 'senang'], [TRIG[5], 'kaget', 'apex']]);
+  },
+  (lt, t, tg) => {
+    // Bayangan jongkok ambil keranjang -> angkat ke dada di trigger MENOLONG -> strut bangga
+    const lift = EASE.outBack(clamp01((lt - tg + .25) / .55), 1.6);
+    if (lt < tg + .55) {
+      pose(bayangan, poseKeys(lt, [[0, P('stand')], [.45, LOAD_DEEP, 'inCubic'],
+        [tg - .1, P('crouch', { armL: [84, 16], elbowL: -20, armR: [84, 16], elbowR: -20, head: [16, 0], rootY: -.8 })],
+        [tg + .45, CARRY_BIG, 'outBack']]), t);
+      bayangan.a.group.position.set(-1.2 + lift * .5, Math.sin(clamp01((lt - tg + .25) / .55) * Math.PI) * .22, .8);
+      bayangan.a.group.rotation.y = .35 - lift * .2;
+    } else {
+      strut(bayangan, lt, t, .8, .15);
+      bayangan.a.group.position.x = -.7 + Math.sin((lt - tg) * 2.2) * .5;
+      bayangan.a.group.position.z = .8;
+    }
+    // Keranjang mengikuti tangan bayangan (kontak jelas, tidak melayang bebas)
+    const bp = bayangan.a.group.position;
+    keranjang.position.set(bp.x + Math.sin(bayangan.a.group.rotation.y) * 1.15,
+      lift * 1.85 + bayangan.a.group.position.y * .6,
+      bp.z + Math.cos(bayangan.a.group.rotation.y) * 1.15);
+    keranjang.rotation.z = Math.sin(lt * 6.4) * .05 * lift;
+    // Bu Rum recoil kaget -> tepuk senang; Mbut melongo stagger jauh; warga tepuk
+    if (lt < tg + .5) {
+      pose(burum, poseKeys(lt, [[0, P('carry')], [tg - .15, P('stand')], [tg + .2, RECOIL_BIG, 'outBack'], [tg + .5, P('panic')]]), t);
+      burum.a.group.position.y = Math.abs(Math.sin(lt * 7)) * .18;
+    } else clap(burum, lt, t, .4);
+    pose(mbut, poseKeys(lt, [[0, P('wave')], [tg - .1, P('stand')], [tg + .3, RECOIL_BIG, 'outBack'],
+      [2.2, STAGGER_B], [2.8, P('shrug')]]), t);
+    mbut.a.group.position.y = Math.abs(Math.sin(lt * 6)) * .15;
+    clap(warga, lt, t, 1.8);
+  });
+
+// 7 PASAR push-in ke Mbut — warga tepuk bergelombang, Mbut melongo ECU
+defShot('pasar',
+  { move: 'push-in', from: [3.5, 6.0, 27], to: [3.9, 5.4, 20.5], look: [2.2, 4.6, 0], lookTo: [3.4, 4.5, .8], lens: 44 },
+  () => {
+    stage({ mbut: [4.1, 2.4, -.35], bayangan: [-1.6, -.4, .2], burum: [-4.6, -1.2, .45],
+      warga: [-6.6, -2.8, .55], wargaHijab: [1.4, -2.9, -.2] });
+    expr(mbut, [[STARTS[6], 'bingung'], [TRIG[6], 'melongo', 'apex']]);
+    expr(burum, [[STARTS[6], 'tertawa']]); expr(warga, [[STARTS[6], 'tertawa']]);
+    expr(wargaHijab, [[STARTS[6], 'senang']]);
+  },
+  (lt, t, tg) => {
+    // tepuk bergelombang: fase berurutan kiri->kanan
+    clap(warga, lt, t, 0); clap(burum, lt, t, 1.05); clap(wargaHijab, lt, t, 2.1);
+    // Bayangan membungkuk hormat lalu cheer lompat
+    if (lt < 1.3) {
+      pose(bayangan, poseKeys(lt, [[0, P('cheer')], [.5, P('bow', { armL: [30, 60], armR: [30, 60] }), 'inOutCubic'],
+        [1.0, P('bow', { torso: 44, head: [34, 0], rootY: -.18 })], [1.3, P('stand'), 'outBack']]), t);
+      bayangan.a.group.position.y = 0;
+    } else {
+      bigJump(bayangan, lt, t, 1.45, .95, 1.25);
+      bayangan.a.group.rotation.y = .2 + Math.sin((lt - 1.45) * 4) * .3;
+    }
+    // Mbut melongo: recoil besar di trigger, tangan di pipi, stagger
+    pose(mbut, poseKeys(lt, [[0, P('stand')], [tg - .25, P('stand', { head: [2, -12] })],
+      [tg + .18, RECOIL_BIG, 'outBack'],
+      [tg + .62, P('panic', { armL: [96, 34], elbowL: -128, armR: [96, 34], elbowR: -128, head: [-10, 0] })],
+      [3.0, STAGGER_B]]), t);
+    mbut.a.group.position.y = lt > tg ? Math.abs(Math.sin((lt - tg) * 8)) * .22 : Math.abs(Math.sin(lt * 4)) * .08;
+    mbut.a.group.rotation.y = -.35 + Math.sin(lt * 2.6) * .14;
+  });
+
+// 8 JEMBATAN orbit — bayangan lompat paling tinggi, Mbut recoil takut
+defShot('jembatan',
+  { move: 'orbit', from: [-7.5, 7.2, 32], to: [-7.5, 7.2, 32], look: [0, 5.0, -1], arcDeg: 22, lens: 40 },
+  () => {
+    stage({ bayangan: [.4, -.9, 0], mbut: [-4.0, -.6, .55], warga: [4.4, -1.4, -.5] });
+    expr(mbut, [[STARTS[7], 'kaget'], [TRIG[7], 'takut', 'apex']]);
+    expr(warga, [[STARTS[7], 'senang'], [TRIG[7], 'kaget', 'apex']]);
+  },
+  (lt, t, tg) => {
+    // dua lompatan: sedang lalu paling tinggi tepat di trigger TINGGI
+    if (lt < 1.35) { bigJump(bayangan, lt, t, .15, 1.05, 1.7); }
+    else if (lt < 2.95) {
+      bigJump(bayangan, lt, t, 1.55, 1.25, 2.9,
+        P('lava-cheer-jump', { armL: [170, 62], armR: [176, 52], legL: 66, kneeL: 92, legR: -42, kneeR: 58, head: [-18, -8], torso: -14, squash: 1.18 }));
+      bayangan.a.group.rotation.y = Math.sin((lt - 1.55) * 3.4) * .45;
+    } else { pose(bayangan, P('cheer'), t); bayangan.a.group.position.y = Math.abs(Math.sin(lt * 7)) * .3; }
+    bayangan.a.group.position.x = .4; bayangan.a.group.position.z = -.9;
+    // Mbut recoil -> crouch takut -> mengintip
+    pose(mbut, poseKeys(lt, [[0, P('wave')], [.8, RECOIL_BIG, 'outBack'], [1.6, P('crouch', { head: [18, -8] })],
+      [tg + .25, P('panic')], [3.0, P('crouch', { head: [4, 12], armL: [80, 36], elbowL: -110, armR: [80, 36], elbowR: -110 })]]), t);
+    mbut.a.group.position.y = Math.abs(Math.sin(lt * 6.8)) * .15;
+    mbut.a.group.rotation.y = .55 + Math.sin(lt * 3) * .18;
+    clap(warga, lt, t, 1.5);
+  });
+
+// 9 SEMAK truck — Mbut ikut lompat, mendarat di semak, daun beterbangan
+defShot('semak',
+  { move: 'truck', from: [-6, 6.6, 27], to: [5, 6.2, 27], look: [-2.4, 4.4, 0], lookTo: [2.2, 4.2, 0], lens: 40 },
+  () => {
+    stage({ mbut: [-4.4, .9, 1.15], bayangan: [4.0, .5, -.55], burum: [6.0, -2.6, -.6] });
+    expr(mbut, [[STARTS[8], 'fokus'], [TRIG[8], 'pusing', 'apex']]);
+    expr(burum, [[STARTS[8], 'senang'], [TRIG[8], 'kaget', 'apex']]);
+  },
+  (lt, t, tg) => {
+    // Mbut lari pendek -> lompat -> nyungsep semak tengah di trigger SEMAK
+    if (lt < .75) {
+      posKeys(mbut, lt, [[0, -4.4, .9, 1.15], [.75, -2.7, .7, 1.1]]);
+      runPose(mbut, t, 0, true);
+      mbut.a.group.position.y = Math.abs(Math.sin(t * 11)) * .16;
+    } else if (lt < tg + .15) {
+      const u = clamp01((lt - .75) / (tg - .75 + .1));
+      pose(mbut, poseKeys(lt, [[.75, LOAD_DEEP, 'inCubic'], [1.25, AIR_BIG, 'outCubic'],
+        [tg - .15, P('fall')], [tg + .15, LAND_DEEP, 'inCubic']]), t);
+      mbut.a.group.position.x = lerp(-2.7, -.15, EASE.inOutCubic(u));
+      mbut.a.group.position.z = lerp(.7, .55, u);
+      mbut.a.group.position.y = Math.sin(u * Math.PI) * 2.0 - u * u * .55;
+      mbut.a.group.rotation.y = 1.1 - u * .75;
+      mbut.a.group.rotation.z = u * .22;
+    } else {
+      // tertanam di semak: badan miring, kaki menendang, kepala pusing goyang
+      const k = .5 + .5 * Math.sin(lt * 8.5);
+      pose(mbut, blendPose(
+        P('land', { legL: 62, kneeL: 30, legR: -28, kneeR: 66, armL: [150, 55], armR: [60, 70], head: [16, 20], torso: 26, rootY: -.62, squash: .8 }),
+        P('land', { legL: -28, kneeL: 66, legR: 62, kneeR: 30, armL: [60, 70], armR: [150, 55], head: [16, -20], torso: 26, rootY: -.62, squash: .8 }), k), t);
+      mbut.a.group.position.set(-.15, -.5 + Math.abs(Math.sin(lt * 8.5)) * .14, .55);
+      mbut.a.group.rotation.set(0, .35, .3 + Math.sin(lt * 4.2) * .1);
+    }
+    // ledakan daun sejak mendarat
+    const bt = lt - tg;
+    for (const L of leafBurst) {
+      L.m.visible = bt > 0 && bt < 1.1;
+      if (L.m.visible) {
+        L.m.position.set(-.15 + Math.cos(L.a) * L.sp * bt,
+          1.5 + L.up * bt - 4.4 * bt * bt, .55 + Math.sin(L.a) * L.sp * bt * .7);
+        L.m.rotation.set(bt * 7 + L.ph, bt * 5, L.ph);
+      }
+    }
+    // Bayangan tertawa joget; Bu Rum kaget lalu tepuk
+    dance(bayangan, lt, t, 2.2, -.55, lt > tg ? .35 : 0);
+    if (lt < tg) alive(burum, lt, t, .9);
+    else { pose(burum, poseKeys(lt, [[tg, RECOIL_BIG], [tg + .45, P('panic')]]), t); burum.a.group.position.y = Math.abs(Math.sin(lt * 8)) * .2; }
+  });
+
+// 10 SEMAK over-shoulder CU — bayangan tertawa, ulurkan tangan
+defShot('semak',
+  { move: 'over-shoulder', from: [-3.8, 5.8, 26], to: [-3.5, 5.6, 23.5], look: [.6, 4.3, 0], lens: 46 },
+  () => {
+    stage({ mbut: [-2.5, 2.6, .85], bayangan: [1.7, .2, -.7], burum: [5.6, -2.8, -.55] });
+    expr(mbut, [[STARTS[9], 'pusing'], [TRIG[9], 'lega']]);
+    expr(burum, [[STARTS[9], 'senang']]);
+  },
+  (lt, t, tg) => {
+    // Bayangan: tertawa joget kecil -> ulur dua tangan di trigger MENGULURKAN
+    if (lt < tg - .25) dance(bayangan, lt, t, .6, -.7, 0);
+    else {
+      pose(bayangan, poseKeys(lt, [[tg - .25, DANCE_A], [tg + .3, REACH_FWD, 'outBack'],
+        [2.15, P('reach', { armL: [92, 12], elbowL: -8, armR: [92, 12], elbowR: -8, torso: 20, head: [0, 0] })],
+        [2.6, REACH_FWD]]), t);
+      bayangan.a.group.position.set(1.7 - clamp01((lt - tg) / .6) * .55,
+        Math.abs(Math.sin(lt * 5.5)) * .14, .2);
+      bayangan.a.group.rotation.y = -.7 - clamp01((lt - tg) / .6) * .35;
+      bayangan.a.group.rotation.z = 0;
+    }
+    // Mbut bangkit dari semak, stagger, lalu meraih balik
+    pose(mbut, poseKeys(lt, [[0, LAND_DEEP], [.55, STAGGER_B, 'outBack'], [1.1, P('stand', { head: [8, 10] })],
+      [tg + .35, REACH_FWD, 'outBack'], [2.6, REACH_FWD]]), t);
+    mbut.a.group.position.set(-2.5 + clamp01((lt - .6) / 1.2) * 1.15,
+      Math.abs(Math.sin(lt * 6.2)) * .15, 2.6 - clamp01((lt - .6) / 1.2) * .9);
+    mbut.a.group.rotation.y = .85 + clamp01((lt - .6) / 1.2) * .35;
+    clap(burum, lt, t, 2.8);
+  });
+// 11 SEMAK push-in ECU — tangan Mbut TEMBUS bayangan (sengaja, terbaca:
+//    bayangan jadi tembus pandang + ripple putih di titik tembus)
+defShot('semak',
+  { move: 'push-in', from: [.2, 5.4, 27], to: [.1, 5.1, 22], look: [0, 4.1, .4], lens: 48,
+    shock: { at: TRIG[10], amp: .014, zoom: .06 } },
+  () => {
+    stage({ mbut: [-1.85, .9, 1.25], bayangan: [1.2, .55, -1.25] });
+    expr(mbut, [[STARTS[10], 'lega'], [TRIG[10], 'sedih', 'apex']]);
+  },
+  (lt, t, tg) => {
+    const thru = clamp01((lt - tg + .18) / .5);       // tangan masuk menembus
+    // Mbut meraih makin jauh sampai tangannya melewati badan bayangan
+    pose(mbut, poseKeys(lt, [[0, REACH_FWD],
+      [tg + .35, P('reach', { armL: [94, 6], elbowL: -2, armR: [94, 6], elbowR: -2, torso: 26, head: [6, 0], legL: -20, kneeL: 16, legR: 26, kneeR: 22, squash: 1.05 }), 'outBack'],
+      [1.95, P('slump', { armL: [60, 26], armR: [60, 26], head: [24, 6], torso: 24, rootY: -.14 })],
+      [2.45, P('slump', { head: [28, -6], torso: 28, rootY: -.18 })]]), t);
+    mbut.a.group.position.set(-1.85 + thru * .85 - clamp01((lt - 1.8) / .5) * .4,
+      Math.abs(Math.sin(lt * 5)) * .1 * (1 - thru * .6), .9);
+    mbut.a.group.rotation.y = 1.25 - thru * .18;
+    // Bayangan diam meraih, jadi tembus pandang saat tangan melewatinya,
+    // lalu mundur stagger sedih (grin tetap, badan menipis)
+    setShadowOpacity(bayangan, 1 - thru * .36 + clamp01((lt - 2.0) / .45) * .14);
+    pose(bayangan, poseKeys(lt, [[0, REACH_FWD], [tg + .4, REACH_FWD],
+      [2.0, STAGGER_B, 'outBack'], [2.45, P('slump', { head: [20, 8] })]]), t);
+    bayangan.a.group.position.set(1.2 + clamp01((lt - 1.85) / .55) * .8,
+      Math.abs(Math.sin(lt * 4.6)) * .09, .55);
+    bayangan.a.group.rotation.y = -1.25 + clamp01((lt - 1.85) / .55) * .4;
+    // ripple di titik tembus (antara dua badan, setinggi dada)
+    const rt = (lt - tg + .1) % .85;
+    ringA.visible = lt > tg - .1 && lt < 2.1;
+    if (ringA.visible) {
+      ringA.position.set(.35, 3.35, .78);
+      const s = .5 + rt * 2.1; ringA.scale.set(s, s, s);
+      ringA.material.opacity = .85 * (1 - rt / .85);
+      ringA.lookAt(camera.position);
+    }
+  });
+
+// 12 LAPANGAN senja wide crane — matahari turun, bayangan makin panjang
+defShot('lapangan',
+  { move: 'crane', from: [-5, 12.5, 37], to: [2, 7.6, 30], look: [.5, 5.4, 0], lookTo: [1, 4.8, 0], lens: 36 },
+  () => {
+    stage({ mbut: [-2.6, 1.2, .5], bayangan: [2.2, .6, -.35], warga: [5.7, -3.0, -.5] });
+    longShadow.visible = true;
+    expr(mbut, [[STARTS[11], 'sedih'], [TRIG[11], 'kaget', 'apex']]);
+    expr(warga, [[STARTS[11], 'senang'], [TRIG[11], 'bingung']]);
+  },
+  (lt, t, tg) => {
+    // Bayangan meregang tinggi-ramping + bayangan tanah memanjang ke kamera
+    const stretch = .25 + .75 * clamp01(lt / (tg + .4));
+    strut(bayangan, lt, t, .5, -.35);
+    bayangan.a.group.scale.set(1 - stretch * .22, 1 + stretch * .42, 1);
+    bayangan.a.group.position.x = 2.2 + Math.sin(lt * 2.4) * .5;
+    bayangan.a.group.position.z = .6;
+    const len = 3 + stretch * 11;
+    longShadow.scale.set(1, len, 1);
+    longShadow.position.set(bayangan.a.group.position.x + stretch * 1.6, .09, .6 + len / 2 - .5);
+    longShadow.rotation.z = -.14;
+    longShadow.material.opacity = .34 + stretch * .3;
+    // Mbut menengadah, recoil, langkah mundur stagger
+    pose(mbut, poseKeys(lt, [[0, P('slump')], [.8, P('stand', { head: [-16, 0], armL: [40, 34], armR: [40, 34] })],
+      [tg + .2, RECOIL_BIG, 'outBack'], [2.85, STAGGER_B]]), t);
+    mbut.a.group.position.set(-2.6 - clamp01((lt - tg) / .7) * .8,
+      Math.abs(Math.sin(lt * 6.4)) * .15, 1.2);
+    mbut.a.group.rotation.y = .5 + Math.sin(lt * 2.8) * .16;
+    alive(warga, lt, t, 1.9);
+  });
+
+// 13 LAPANGAN push-in — bayangan menipis mau hilang, Mbut panik meraih
+defShot('lapangan',
+  { move: 'push-in', from: [.6, 6.0, 32], to: [.5, 5.5, 26], look: [.4, 4.5, .4], lens: 44,
+    shock: { at: TRIG[12], amp: .015, zoom: .07 } },
+  () => {
+    stage({ mbut: [-2.9, 1.1, 1.05], bayangan: [2.05, .6, -.8] });
+    longShadow.visible = true;
+    expr(mbut, [[STARTS[12], 'kaget'], [TRIG[12], 'panik', 'apex']]);
+  },
+  (lt, t, tg) => {
+    // Bayangan menipis: ramping + tembus pandang berkedip, tetap joget lemah
+    const thin = clamp01((lt - .4) / (tg));
+    dance(bayangan, lt, t, 1.6, -.8, 0);
+    bayangan.a.group.scale.set(1 - thin * .48, 1 + thin * .3, 1 - thin * .3);
+    setShadowOpacity(bayangan, 1 - thin * .44 + Math.sin(t * 13) * .06 * thin);
+    bayangan.a.group.position.x = 2.05 + Math.sin(lt * 3.6) * .4;
+    bayangan.a.group.position.z = .6;
+    longShadow.scale.set(.8, 13, 1);
+    longShadow.position.set(3.9, .09, 6.4); longShadow.rotation.z = -.14;
+    longShadow.material.opacity = .6 - thin * .38;
+    // Mbut lari di tempat panik -> meraih dua tangan di trigger HILANG
+    if (lt < tg - .15) {
+      posKeys(mbut, lt, [[0, -2.9, 1.1, 1.05], [tg - .15, -.7, 1.0, 1.1]]);
+      runPose(mbut, t, .7, true);
+      mbut.a.group.position.y = Math.abs(Math.sin(t * 11.5)) * .18;
+    } else {
+      pose(mbut, poseKeys(lt, [[tg - .15, P('run')], [tg + .3, P('panic', { armL: [128, 30], elbowL: -20, armR: [128, 30], elbowR: -20, head: [-12, 0], torso: -8, squash: 1.1 }), 'outBack'],
+        [2.75, REACH_FWD], [3.15, P('panic')]]), t);
+      mbut.a.group.position.set(-.7 + clamp01((lt - tg) / .6) * .7,
+        Math.abs(Math.sin(lt * 8)) * .2, 1.0);
+      mbut.a.group.rotation.y = 1.1 - clamp01((lt - tg) / .6) * .3;
+    }
+  });
+
+// 14 LAPANGAN side-tracking — Mbut lari paling kencang mengejar bayangan
+defShot('lapangan',
+  { move: 'side-tracking', from: [-8, 6.2, 32], to: [6, 6.2, 32], look: [-5.2, 4.4, .6], lookTo: [4.6, 4.4, .6], lens: 40 },
+  () => {
+    stage({ mbut: [-7.6, 1.3, 1.45], bayangan: [5.6, .5, -.5], wargaHijab: [-1.5, -3.4, .2] });
+    expr(mbut, [[STARTS[13], 'panik'], [TRIG[13], 'fokus', 'apex']]);
+    expr(wargaHijab, [[STARTS[13], 'senang'], [TRIG[13], 'kaget', 'apex']]);
+  },
+  (lt, t, tg) => {
+    // sprint penuh: langkah besar lengan ayun berlawanan, badan condong
+    posKeys(mbut, lt, [[0, -7.6, 1.3, 1.45], [2.35, 3.4, 1.0, 1.4]]);
+    runPose(mbut, t, 0, true);
+    mbut.a.group.position.y = Math.abs(Math.sin(t * 13)) * .22;
+    mbut.a.group.rotation.z = -.07;
+    // Bayangan menunggu di depan: strut + melambai memanggil
+    strut(bayangan, lt, t, 2.0, -.5);
+    bayangan.a.group.position.x = 5.6 + Math.sin(lt * 3.2) * .45;
+    bayangan.a.group.position.z = .5;
+    clap(wargaHijab, lt, t, .9);
+  });
+
+// 15 LAPANGAN wide — lompat melewati gerobak, bayangan menunggu tepuk
+defShot('lapangan',
+  { move: 'truck', from: [-5.5, 6.8, 28], to: [5.5, 6.4, 28], look: [-2.6, 4.6, .4], lookTo: [2.8, 4.4, .4], lens: 38 },
+  () => {
+    stage({ mbut: [-5.2, 1.5, 1.3], bayangan: [4.6, .9, -.75], warga: [-5.8, -3.2, .55] });
+    gerobakGroup.visible = true;
+    expr(mbut, [[STARTS[14], 'fokus'], [TRIG[14], 'lega']]);
+    expr(warga, [[STARTS[14], 'senang'], [TRIG[14], 'tertawa']]);
+  },
+  (lt, t, tg) => {
+    // lari pendek -> lompat besar melewati gerobak tengah -> mendarat squash
+    if (lt < .7) {
+      posKeys(mbut, lt, [[0, -5.2, 1.5, 1.3], [.7, -3.1, 1.3, 1.25]]);
+      runPose(mbut, t, .4, true);
+      mbut.a.group.position.y = Math.abs(Math.sin(t * 12)) * .18;
+    } else if (lt < 2.0) {
+      const u = clamp01((lt - .7) / 1.3);
+      pose(mbut, poseKeys(lt, [[.7, LOAD_DEEP, 'inCubic'], [1.15, P('lava-cheer-jump',
+        { armL: [150, 55], armR: [60, 70], legL: 74, kneeL: 96, legR: -40, kneeR: 44, head: [-12, -8], torso: 4, squash: 1.16 }), 'outCubic'],
+        [1.72, P('fall')], [2.0, LAND_DEEP, 'inCubic']]), t);
+      mbut.a.group.position.x = lerp(-3.1, 2.5, EASE.inOutCubic(u));
+      mbut.a.group.position.z = lerp(1.3, 1.15, u);
+      mbut.a.group.position.y = Math.sin(u * Math.PI) * 3.1;
+      mbut.a.group.rotation.y = 1.25 - u * .55;
+    } else {
+      pose(mbut, poseKeys(lt, [[2.0, LAND_DEEP], [2.35, P('cheer', { rootY: .16 }), 'outBack'], [2.85, P('lava-arms-out')]]), t);
+      mbut.a.group.position.set(2.5, Math.abs(Math.sin((lt - 2.0) * 7)) * .26, 1.15);
+      mbut.a.group.rotation.y = .7;
+    }
+    // Bayangan menunggu: tepuk bergelombang makin cepat, lompat kecil
+    clap(bayangan, lt, t, .3, 1.25);
+    bayangan.a.group.position.x = 4.6; bayangan.a.group.position.z = .9;
+    bayangan.a.group.rotation.y = -.75 + Math.sin(lt * 3.4) * .18;
+    clap(warga, lt, t, 2.2);
+  });
+
+// 16 LAPANGAN low-angle hero — Mbut berdiri di tengah matahari
+defShot('lapangan',
+  { move: 'low-angle', from: [0, 2.0, 25], to: [.4, 3.2, 21.5], look: [0, 5.4, .6], lens: 38 },
+  () => {
+    stage({ mbut: [0, .9, 0], bayangan: [-3.3, .5, .6], warga: [3.9, -2.6, -.5] });
+    expr(mbut, [[STARTS[15], 'lega'], [TRIG[15], 'senang', 'apex']]);
+    expr(warga, [[STARTS[15], 'senang']]);
+  },
+  (lt, t, tg) => {
+    // dada terbuka: lengan melebar naik perlahan, napas besar, lompat cheer akhir
+    if (lt < 1.9) {
+      const k = EASE.inOutCubic(clamp01(lt / 1.5));
+      pose(mbut, blendPose(P('stand', { head: [10, 0], torso: 8 }),
+        P('lava-arms-out', { armL: [86, 72], armR: [86, 72], elbowL: -12, elbowR: -12, head: [-18, 0], torso: -12, rootY: .14, squash: 1.08 }), k), t);
+      mbut.a.group.position.y = Math.sin(lt * 2.6) * .07 + k * .12;
+      mbut.a.group.rotation.y = Math.sin(lt * 1.8) * .14;
+    } else {
+      bigJump(mbut, lt, t, 1.95, .95, 1.35);
+      mbut.a.group.rotation.y = Math.sin((lt - 1.95) * 3.6) * .3;
+    }
+    clap(bayangan, lt, t, 1.1);
+    bayangan.a.group.rotation.y = .6 + Math.sin(lt * 3) * .15;
+    alive(warga, lt, t, 2.6);
+  });
+
+// 17 LAPANGAN orbit — bayangan berjalan pulang, menempel di kaki Mbut
+defShot('lapangan',
+  { move: 'orbit', from: [-7, 6.4, 28], to: [-7, 6.4, 28], look: [.4, 4.4, .8], arcDeg: 24, lens: 42 },
+  () => {
+    stage({ mbut: [-.9, 1.0, .55], bayangan: [4.9, .7, -1.3], burum: [-5.8, -2.8, .55] });
+    expr(mbut, [[STARTS[16], 'senang'], [TRIG[16], 'lega', 'apex']]);
+    expr(burum, [[STARTS[16], 'senang']]);
+  },
+  (lt, t, tg) => {
+    // Bayangan jalan pulang langkah jelas -> menyusut gepeng di kaki Mbut
+    const home = clamp01((lt - tg + .35) / .75);
+    if (lt < tg + .4) {
+      posKeys(bayangan, lt, [[0, 4.9, .7, -1.3], [tg + .1, .15, 1.05, -1.45]]);
+      runPose(bayangan, t, .5, false);
+      bayangan.a.group.position.y = Math.abs(Math.sin(t * 7)) * .1;
+      bayangan.a.group.scale.set(1, 1 - home * .72, 1);
+    } else {
+      // sudah menempel: siluet gepeng di tanah mengikuti kaki, grin mengintip
+      pose(bayangan, P('crouch', { head: [-24, 0] }), t);
+      bayangan.a.group.scale.set(1.3, .3 + Math.sin(lt * 4) * .03, 1.1);
+      bayangan.a.group.position.set(.1, 0, 1.7);
+      bayangan.a.group.rotation.y = .55;
+    }
+    // cincin kontak di kaki saat menempel
+    const rt = (lt - tg) % .8;
+    ringB.visible = lt > tg && lt < tg + 1.7;
+    if (ringB.visible) {
+      ringB.position.set(-.35, .22, 1.15); ringB.rotation.set(Math.PI / 2, 0, 0);
+      const s = .6 + rt * 2.0; ringB.scale.set(s, s, s);
+      ringB.material.opacity = .8 * (1 - rt / .8);
+    }
+    // Mbut menyambut: reach -> menunduk lihat kaki -> cheer lega
+    pose(mbut, poseKeys(lt, [[0, P('lava-arms-out')], [tg - .5, REACH_FWD],
+      [tg + .35, P('crouch', { head: [30, 0], armL: [60, 30], armR: [60, 30], rootY: -.7 })],
+      [2.75, P('cheer', { rootY: .16 }), 'outBack'], [3.25, P('lava-arms-out')]]), t);
+    mbut.a.group.position.y = lt > 2.6 ? Math.abs(Math.sin((lt - 2.6) * 7)) * .3 : Math.abs(Math.sin(lt * 4.5)) * .1;
+    mbut.a.group.rotation.y = .55 + Math.sin(lt * 2.4) * .15;
+    clap(burum, lt, t, .7);
+  });
+
+// 18 DINDING push-in ECU — bayangan raksasa di dinding, lebih tinggi
+defShot('dinding',
+  { move: 'push-in', from: [.5, 6.4, 29], to: [.3, 5.6, 22], look: [.2, 5.6, -2], lens: 42,
+    shock: { at: TRIG[17], amp: .016, zoom: .08 } },
+  () => {
+    stage({ mbut: [-1.5, 1.6, .3], raksasa: [2.3, -4.6, -.12] });
+    expr(mbut, [[STARTS[17], 'senang'], [TRIG[17], 'kaget', 'apex']]);
+  },
+  (lt, t, tg) => {
+    // Raksasa tumbuh di dinding: skala naik, lengan melebar, sway besar
+    const grow = .72 + .62 * EASE.outBack(clamp01((lt - .35) / (tg + .3)), 1.4);
+    const k = .5 + .5 * Math.sin(lt * 3.8);
+    pose(raksasa, blendPose(
+      P('lava-arms-out', { armL: [70, 84], armR: [70, 84], head: [-6, 12], torsoYaw: -16, hipRoll: -7, rootY: .1 }),
+      P('cheer', { armL: [152, 56], armR: [160, 46], head: [-12, -12], torsoYaw: 16, hipRoll: 7, rootY: .2, squash: 1.08 }), k), t);
+    raksasa.a.group.scale.setScalar(grow);
+    raksasa.a.group.position.set(2.3 + Math.sin(lt * 1.9) * .35,
+      Math.abs(Math.sin(lt * 3.8)) * .22, -4.6);
+    raksasa.a.group.rotation.y = -.12 + Math.sin(lt * 1.9) * .14;
+    // Mbut menengadah -> recoil kaget di trigger TINGGI -> stagger
+    pose(mbut, poseKeys(lt, [[0, P('cheer')], [.9, P('stand', { head: [-20, 6], armL: [36, 36], armR: [36, 36] })],
+      [tg + .2, RECOIL_BIG, 'outBack'], [2.5, P('panic')], [2.95, STAGGER_B]]), t);
+    mbut.a.group.position.set(-1.5 - clamp01((lt - tg) / .7) * .9,
+      Math.abs(Math.sin(lt * 6.6)) * .16, 1.6);
+    mbut.a.group.rotation.y = .3 + clamp01((lt - tg) / .7) * .35;
+  });
+
+// 19 DINDING wide — semua bayangan warga ikut menoleh ke kamera
+defShot('dinding',
+  { move: 'pull-back-reveal', from: [0, 6.2, 24], to: [0, 7.4, 31], look: [0, 5.0, -1], lens: 38 },
+  () => {
+    stage({ mbut: [0, 2.2, .1], warga: [-4.2, 1.6, .3], wargaHijab: [4.2, 1.6, -.3],
+      burum: [-7.0, .4, .5], bayW1: [-5.7, -2.4, 1.35], bayW2: [5.7, -2.4, -1.35],
+      raksasa: [.6, -4.9, .9] });
+    expr(mbut, [[STARTS[18], 'kaget'], [TRIG[18], 'takut', 'apex']]);
+    expr(warga, [[STARTS[18], 'bingung']]); expr(wargaHijab, [[STARTS[18], 'bingung']]);
+    expr(burum, [[STARTS[18], 'kaget']]);
+  },
+  (lt, t, tg) => {
+    // bayangan warga: profil menyamping -> MENOLEH ke kamera di trigger
+    const turn = EASE.outBack(clamp01((lt - tg + .15) / .55), 1.8);
+    for (const [c, from, ph] of [[bayW1, 1.35, 0], [bayW2, -1.35, 1.4]]) {
+      const k = .5 + .5 * Math.sin(lt * 4.4 + ph);
+      pose(c, blendPose(P('lava-arms-out', { head: [0, 14] }),
+        P('stand', { armL: [52, 58], armR: [52, 58], head: [-8, -10], rootY: .1, squash: 1.06 }), k), t);
+      c.a.group.rotation.y = lerp(from, 0, turn) + Math.sin(lt * 3 + ph) * .08;
+      c.a.group.position.y = Math.abs(Math.sin(lt * 4.4 + ph)) * .16;
+    }
+    // raksasa Mbut di dinding ikut menoleh + sway
+    pose(raksasa, blendPose(STRUT_A, STRUT_B, .5 + .5 * Math.sin(lt * 3.6)), t);
+    raksasa.a.group.scale.setScalar(1.28);
+    raksasa.a.group.rotation.y = lerp(.9, 0, turn);
+    raksasa.a.group.position.y = Math.abs(Math.sin(lt * 3.6)) * .18;
+    // Mbut menoleh duluan, lalu recoil saat semua ikut menoleh
+    pose(mbut, poseKeys(lt, [[0, P('stand')], [.7, P('stand', { head: [0, 26], torsoYaw: 24, armL: [30, 40], armR: [30, 40] })],
+      [tg + .2, RECOIL_BIG, 'outBack'], [3.15, P('panic')]]), t);
+    mbut.a.group.rotation.y = .1 + Math.sin(clamp01(lt / 1.2) * Math.PI) * .75
+      - clamp01((lt - tg) / .6) * .55;
+    mbut.a.group.position.y = Math.abs(Math.sin(lt * 5.6)) * .14;
+    // warga: goyang bingung, tangan naik pelan (tidak patung)
+    for (const [c, ph] of [[warga, 0], [wargaHijab, 2.0], [burum, 4.0]]) {
+      const k = .5 + .5 * Math.sin(lt * 4.2 + ph);
+      pose(c, blendPose(P('shrug', { head: [4, 14] }), P('wave', { head: [4, -14], rootY: .1 }), k), t);
+      c.a.group.position.y = Math.abs(Math.sin(lt * 4.2 + ph)) * .15;
+      c.a.group.rotation.y = (c === warga ? .3 : c === wargaHijab ? -.3 : .5) + Math.sin(lt * 2.6 + ph) * .16;
+    }
+  });
+
+// 20 KARTU bersih — Part 2, wajah utuh, papan di atas tidak menutup tokoh
+defShot('kartu',
+  { move: 'push-in', from: [0, 6.6, 29], to: [0, 6.2, 24.5], look: [0, 5.8, -2], lens: 40 },
+  () => {
+    stage({ mbut: [-2.1, .6, .18], bayangan: [2.1, .6, -.18] });
+    expr(mbut, [[STARTS[19], 'kaget'], [TRIG[19], 'bingung']]);
+  },
+  (lt, t, tg) => {
+    // joget berpasangan cermin, lalu tunjuk kamera di trigger SIAPA
+    if (lt < tg + .25) {
+      dance(mbut, lt, t, 0, .18, .2);
+      dance(bayangan, lt, t, Math.PI, -.18, .2);
+      mbut.a.group.position.x = -2.1 + Math.sin(lt * 3.6) * .35;
+      bayangan.a.group.position.x = 2.1 - Math.sin(lt * 3.6) * .35;
+    } else {
+      for (const [c, x, ry] of [[mbut, -2.1, .18], [bayangan, 2.1, -.18]]) {
+        pose(c, poseKeys(lt, [[tg + .25, DANCE_A],
+          [tg + .65, P('point', { armL: [88, 14], elbowL: -4, armR: [88, 14], elbowR: -4, head: [-6, 0], torso: 10, rootY: .1, squash: 1.06 }), 'outBack'],
+          [2.6, P('cheer', { rootY: .16 })], [3.1, P('lava-arms-out')]]), t);
+        c.a.group.position.set(x, Math.abs(Math.sin(lt * 6.4)) * .24, .6);
+        c.a.group.rotation.y = ry + Math.sin(lt * 3.2) * .14;
+        c.a.group.rotation.z = 0;
+      }
+    }
+  });
+
+// ---------- render: DOF blur-asap jarak (standar terkunci) ----------
+const W = innerWidth, H = innerHeight;
+const depthTexture = new THREE.DepthTexture(W, H);
+const rt = new THREE.WebGLRenderTarget(W, H, { depthTexture, depthBuffer: true });
+const quadScene = new THREE.Scene();
+const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const dofMat = new THREE.ShaderMaterial({
+  uniforms: { tColor: { value: rt.texture }, tDepth: { value: depthTexture },
+    nearClip: { value: camera.near }, farClip: { value: camera.far },
+    focus: { value: 30 }, resolution: { value: new THREE.Vector2(W, H) },
+    hazeColor: { value: new THREE.Color('#d9e9f0') }, exposure: { value: 1.02 } },
+  vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+  fragmentShader: `
+    varying vec2 vUv;uniform sampler2D tColor,tDepth;
+    uniform float nearClip,farClip,focus,exposure;uniform vec2 resolution;uniform vec3 hazeColor;
+    float distAt(vec2 uv){float d=texture2D(tDepth,uv).x;
+      float viewZ=(nearClip*farClip)/((farClip-nearClip)*d-farClip);return -viewZ;}
+    vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+    void main(){
+      float dist=distAt(vUv);
+      float coc=smoothstep(focus+4.,focus+44.,dist);
+      coc=pow(coc,1.25);
+      float radius=coc*15.;
+      vec3 col=texture2D(tColor,vUv).rgb;float wsum=1.;
+      vec2 taps[24];
+      taps[0]=vec2(-.94,-.40);taps[1]=vec2(.94,.40);taps[2]=vec2(-.09,.98);taps[3]=vec2(.09,-.98);
+      taps[4]=vec2(-.65,.65);taps[5]=vec2(.65,-.65);taps[6]=vec2(-.65,-.65);taps[7]=vec2(.65,.65);
+      taps[8]=vec2(-.40,.94);taps[9]=vec2(.40,-.94);taps[10]=vec2(-.98,.09);taps[11]=vec2(.98,-.09);
+      taps[12]=vec2(-.55,-.20);taps[13]=vec2(.55,.20);taps[14]=vec2(-.20,.55);taps[15]=vec2(.20,-.55);
+      taps[16]=vec2(-.30,-.30);taps[17]=vec2(.30,.30);taps[18]=vec2(-.30,.30);taps[19]=vec2(.30,-.30);
+      taps[20]=vec2(0.,-.62);taps[21]=vec2(0.,.62);taps[22]=vec2(-.62,0.);taps[23]=vec2(.62,0.);
+      if(radius>.35){
+        for(int i=0;i<24;i++){
+          vec2 uv=vUv+taps[i]*radius/resolution;
+          float td=distAt(uv);
+          float w=(td<focus-2.5&&dist>focus+1.5)?.12:1.;
+          col+=texture2D(tColor,uv).rgb*w;wsum+=w;
+        }
+        col/=wsum;
+      }
+      float haze=smoothstep(focus+10.,focus+58.,dist)*.27;
+      float lum=dot(col,vec3(.299,.587,.114));
+      col=mix(col,vec3(lum),coc*.16);
+      col=mix(col,hazeColor,haze);
+      col=aces(col*exposure);
+      float lum2=dot(col,vec3(.299,.587,.114));
+      col=mix(vec3(lum2),col,1.14);
+      col+=vec3(-.012,.008,.02)*(1.-lum2);
+      col+=vec3(.028,.014,-.012)*lum2*lum2;
+      col=pow(col,vec3(.4545));
+      gl_FragColor=vec4(col,1.);
+    }`,
+  depthTest: false, depthWrite: false });
+quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), dofMat));
+
+let curShot = -1;
+function shotIndexAt(t) {
+  let i = 0;
+  for (let n = 0; n < T0.length; n++) if (t >= T0[n]) i = n;
+  return i;
+}
+window.setSceneTime = (tRaw) => {
+  const t = clamp(tRaw, 0, DUR);
+  const idx = shotIndexAt(t);
+  const shot = SHOTS[idx];
+  const t0 = T0[idx];
+  const t1 = idx < T0.length - 1 ? T0[idx + 1] : DUR;
+  if (idx !== curShot) {
+    curShot = idx;
+    for (const [name, z] of Object.entries(ZONES)) z.group.visible = name === shot.zone;
+    const meta = ZONES[shot.zone].meta;
+    scene.background = new THREE.Color(meta.bg);
+    scene.fog = new THREE.Fog(meta.fog[0], meta.fog[1], meta.fog[2]);
+    dofMat.uniforms.hazeColor.value = new THREE.Color(meta.haze);
+    sun.intensity = meta.sun; sun.color = new THREE.Color(meta.sunCol);
+    hemi.intensity = meta.hemi;
+    renderer.toneMappingExposure = meta.exposure;
+    shot.setup();
+  }
+  const lt = t - t0;
+  shot.update(Math.max(lt, 0), t, TRIG[idx] - t0);
+  for (const fn of zoneTicks[shot.zone]) fn(t);
+  for (const c of Object.values(CAST)) if (c.visible) c.a.updateExpression(t);
+  const k = clamp01((t - t0) / (t1 - t0));
+  const p = shotPose({ ...shot.cam, t0: STARTS[idx], t1 }, k, t);
+  camera.position.set(...p.pos); camera.fov = p.fov; camera.updateProjectionMatrix();
+  camera.lookAt(...p.aim); if (p.roll) camera.rotateZ(p.roll * Math.PI / 180);
+  dofMat.uniforms.focus.value = p.focusDistance ??
+    Math.hypot(p.pos[0] - p.aim[0], p.pos[1] - p.aim[1], p.pos[2] - p.aim[2]);
+  renderer.setRenderTarget(rt); renderer.render(scene, camera);
+  renderer.setRenderTarget(null); renderer.render(quadScene, quadCam);
+  window.__INFO = { shot: idx + 1, zone: shot.zone, t: +t.toFixed(3),
+    cam: p.pos.map(v => +v.toFixed(1)), fov: +p.fov.toFixed(1) };
+};
+window.__DUR = DUR;
+window.__STARTS = STARTS;
+window.setSceneTime(0);
+document.title = 'READY';
+</script></body></html>

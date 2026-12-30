@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Render film GRATIS 67,42 dtk, 1080x1920, 24fps, 1618 frame.
+// Render film Bayangan Mbut Lepas Part 1 57,4 dtk, 1080x1920, 24fps, 1378 frame.
 // Workflow lama 15 job: matrix start -> indeks chunk, PER=108 frame.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +8,7 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const starts = [117,214,311,408,505,704,804,904,1004,1104,1295,1396,1497,1598,1699];
 const idx = starts.indexOf(parseInt(process.argv[2] ?? '117', 10));
 if (idx < 0) { console.error('start tidak dikenal'); process.exit(2); }
-const FPS=24, W=1080, H=1920, TOTAL=1618, PER=108;
+const FPS=24, W=1080, H=1920, TOTAL=1378, PER=108;
 const start=idx*PER, end=Math.min(TOTAL,start+PER);
 const outDir=path.resolve(process.argv[4] ?? path.join(root,'out'));
 fs.mkdirSync(outDir,{recursive:true});
@@ -18,7 +18,7 @@ console.log('chunk',idx,'frame',start,'-',end);
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json'};
 const server=http.createServer((req,res)=>{
   const p=decodeURIComponent(new URL(req.url,'http://x').pathname);
-  const file=p==='/scene.html'?path.join(root,'gratis/scene.html'):path.join(root,p);
+  const file=p==='/scene.html'?path.join(root,'bayangan/scene.html'):path.join(root,p);
   if(!file.startsWith(root)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){res.writeHead(404);res.end();return;}
   res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});
   fs.createReadStream(file).pipe(res);
