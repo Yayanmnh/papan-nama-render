@@ -12,7 +12,7 @@ export const POSES = {
   run:     { armL: [0, 10],  elbowL: -70, armR: [0, 10],  elbowR: -70, legL: 0,   kneeL: 0,  legR: 0,   kneeR: 0,  head: [4, 0],   torso: 14, rootY: 0, procedural: 'run' },
   point:   { armL: [0, 10],  elbowL: -10, armR: [85, 5], elbowR: -4,  legL: -8,  kneeL: 4,  legR: 10,  kneeR: 6,  head: [0, -4],  torso: 6,  rootY: 0 },
   shrug:   { armL: [0, 80],  elbowL: -65,  armR: [0, 80],  elbowR: -65, legL: -4,  kneeL: 2,  legR: 4,   kneeR: 2,  head: [6, 8],   torso: 2,  rootY: -0.04 },
-  cheer:   { armL: [126, 44], elbowL: -20, armR: [146, 36], elbowR: -8, legL: -12, kneeL: 10, legR: 14, kneeR: 8, head: [-9, -7], torso: -5, torsoYaw: -9, hipRoll: -4, rootY: 0.10 },
+  cheer:   { armL: [108, 42], elbowL: -24, armR: [124, 34], elbowR: -14, legL: -9, kneeL: 8, legR: 11, kneeR: 7, head: [-7, -5], torso: -4, torsoYaw: -7, hipRoll: -3, rootY: 0.03 }, // reaksi sesaat, kaki menempel (normal 2026-12-30)
   // pose hero sampel lava (frame lantainya/LAVA): lompat di meja,
   // lengan terbuka asimetris, satu kaki menekuk ke depan.
   'lava-jump': { armL: [58, 62], elbowL: -28, armR: [96, 48], elbowR: -42, legL: 52, kneeL: 72, legR: -28, kneeR: 34, head: [-3, -6], torso: 7, torsoYaw: -14, hipYaw: 8, hipRoll: -6, rootY: 0.42, squash: 1.05 },
@@ -24,7 +24,7 @@ export const POSES = {
   push:    { armL: [38, 10], elbowL: -12, armR: [38, 10], elbowR: -12, legL: -18, kneeL: 10, legR: 16, kneeR: 14, head: [4, 0], torso: 18, rootY: -0.05 },
   climb:   { armL: [150, 15], elbowL: -30, armR: [95, 15], elbowR: -60, legL: 55, kneeL: 70, legR: 15,  kneeR: 25, head: [-12, 0], torso: 10, rootY: 0.15 },
   count:   { armL: [55, 18], elbowL: -80, armR: [55, 18], elbowR: -95, legL: -4,  kneeL: 2,  legR: 4,   kneeR: 2,  head: [16, 0],  torso: 8,  rootY: 0 },
-  panic:   { armL: [145, 45], elbowL: -115, armR: [120, 55], elbowR: -130, legL: -16, kneeL: 18, legR: 18, kneeR: 10, head: [-6, 10], torso: -6, rootY: 0.06 },
+  panic:   { armL: [118, 42], elbowL: -98, armR: [102, 50], elbowR: -112, legL: -13, kneeL: 14, legR: 14, kneeR: 9, head: [-5, 8], torso: -5, rootY: 0.02 },
   yell:    { armL: [-25, 35], elbowL: -15, armR: [80, 20], elbowR: -20, legL: -12, kneeL: 8,  legR: 14,  kneeR: 8,  head: [-8, 0],  torso: -8, rootY: 0 },
   // DUDUK SUNGGUHAN (kunci anti-bug Presiden): pinggul turun ke seatY=0,84
   // (rootY -0,78 dari hipY 1,62), paha horizontal, betis vertikal,
@@ -85,14 +85,14 @@ export function resolvePose(pose, t = 0) {
   if (!pose.procedural) {
     // idle life: napas + sway mikro supaya tidak jadi patung (loop-safe sine)
     const br = Math.sin(t * Math.PI * 2 / 2.4);
-    return { ...pose, squash: (pose.squash ?? 1) * (1 + 0.008 * br),
-      torsoYaw: (pose.torsoYaw ?? 0) + br * 1.2,
-      head: [pose.head[0] + Math.sin(t * Math.PI * 2 / 3.1) * 1.5, pose.head[1] + Math.sin(t * Math.PI * 2 / 4.3) * 2] };
+    return { ...pose, squash: (pose.squash ?? 1) * (1 + 0.004 * br),
+      torsoYaw: (pose.torsoYaw ?? 0) + br * 0.6,
+      head: [pose.head[0] + Math.sin(t * Math.PI * 2 / 3.7) * 0.8, pose.head[1] + Math.sin(t * Math.PI * 2 / 5.1) * 1.1] };
   }
   const run = pose.procedural === 'run';
-  const speed = run ? 10.5 : 6.2;              // rad/detik fase langkah
-  const amp = run ? 52 : 30;                   // ayunan pinggul (derajat)
-  const kneeAmp = run ? 95 : 48;
+  const speed = run ? 9.2 : 5.6;              // rad/detik fase langkah
+  const amp = run ? 44 : 26;                   // ayunan pinggul (derajat)
+  const kneeAmp = run ? 82 : 42;
   const p = t * speed;
   const s = Math.sin(p), c = Math.cos(p);
   const kneeL = kneeAmp * Math.max(0, Math.sin(p + 0.9));
@@ -103,14 +103,14 @@ export function resolvePose(pose, t = 0) {
     kneeL, kneeR,
     ankleL: -s * (run ? 26 : 16) - kneeL * 0.35,
     ankleR: s * (run ? 26 : 16) - kneeR * 0.35,
-    armL: [-s * amp * 0.72, pose.armL[1] + Math.abs(c) * 3],
-    armR: [s * amp * 0.72, pose.armR[1] + Math.abs(c) * 3],
+    armL: [-s * amp * 0.58, pose.armL[1] + Math.abs(c) * 3],
+    armR: [s * amp * 0.58, pose.armR[1] + Math.abs(c) * 3],
     elbowL: pose.elbowL - 14 * Math.max(0, Math.sin(p + Math.PI)),
     elbowR: pose.elbowR - 14 * Math.max(0, Math.sin(p)),
-    rootY: (run ? 0.10 : 0.035) + Math.abs(Math.cos(p)) * (run ? 0.17 : 0.075),
-    hipYaw: s * (run ? 10 : 6),
+    rootY: (run ? 0.05 : 0.015) + Math.abs(Math.cos(p)) * (run ? 0.09 : 0.04), // naik-turun langkah wajar, bukan bounce
+    hipYaw: s * (run ? 7 : 4),
     hipRoll: c * (run ? 5 : 3),
-    torsoYaw: -s * (run ? 14 : 9),
+    torsoYaw: -s * (run ? 10 : 6),
     squash: 1 - 0.025 * Math.max(0, Math.cos(p * 2)) + (run ? 0.02 * Math.abs(s) : 0),
     head: [pose.head[0] + Math.sin(p * 2) * 2.5, pose.head[1] + s * 3],
   };

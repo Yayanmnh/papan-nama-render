@@ -15,10 +15,14 @@ import { shotPose } from '../camera/camera-rig.js';
 // hold akhir 0,4s). Deterministik: setSceneTime(t) fungsi murni t.
 // Model = sheet disetujui Iyan: Mbut loreng merah-putih beanie celana
 // hitam, bayangan hitam mata+grin putih, Bu Rum ungu, warga hijau,
-// warga hijab pink. Gerak BESAR koreografi tiap beat (gerak-v2 GRATIS
-// disetujui "sudah"): lompat muat-stretch-squash, kejar langkah jelas
-// lengan ayun berlawanan, joget, recoil/stagger, tepuk bergelombang,
-// strut, reach. Tangan kosong; prop tangan hanya keranjang Bu Rum
+// warga hijab pink. V2 GERAKAN NORMAL (Iyan 2026-12-30 "normal normal
+// aja", "bukan bayangannya aja, semuanya"): SEMUA tokoh jalan/lari
+// biasa, lompat hanya beat naskah, diam = napas sangat halus tanpa bob,
+// joget = gerak kecil santai sekali, tepuk sebentar lalu tangan turun,
+// tidak serempak (fase/tempo/jeda tiap tokoh beda), warga latar
+// berdiri/jalan normal, raksasa dinding diam berwibawa. Koreografi
+// besar/bounce bot v1 (scene-v1-bot.html) dibuang. Tangan kosong;
+// prop tangan hanya keranjang Bu Rum
 // beat 6 (gerobak/payung = set piece naskah, bukan pegangan).
 // Subtitle tidak di scene (ASS satu kata dibakar terpisah).
 // =====================================================================
@@ -429,7 +433,9 @@ function makeCast(name, preset) {
   const a = makeActor(preset);
   a.group.visible = false; scene.add(a.group);
   const scale = typeof preset === 'object' ? preset.scale ?? 1 : 1;
-  CAST[name] = { name, a, visible: false, baseScale: scale };
+  const PHASE = { mbut: 0, bayangan: 1.73, raksasa: 3.41, bayW1: 2.29,
+    bayW2: 4.07, burum: 0.91, warga: 2.63, wargaHijab: 5.19 };
+  CAST[name] = { name, a, visible: false, baseScale: scale, phase: PHASE[name] ?? 0 };
   return CAST[name];
 }
 makeCast('mbut', { name: 'Mbut', base: 'mbut', skin: '#c98a5a', shirt: '#d92b2b',
@@ -491,21 +497,21 @@ const longShadow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1),
 longShadow.rotation.x = -Math.PI / 2; longShadow.visible = false; longShadow.renderOrder = 3;
 scene.add(longShadow);
 
-// ---------- helper koreografi BESAR (gerak-v2) ----------
+// ---------- helper gerakan NORMAL v2 (semua tokoh) ----------
 const P = (name, over = {}) => ({ ...POSES[name], ...over });
-const LOAD_DEEP = P('loadJump', { armL: [-52, 30], armR: [-52, 30], head: [16, 0], torso: 32, rootY: -.68, squash: .78 });
-const AIR_BIG = P('lava-cheer-jump', { armL: [158, 58], armR: [168, 48], legL: 58, kneeL: 84, legR: -34, kneeR: 52, head: [-14, -8], torso: -10, squash: 1.14 });
-const LAND_DEEP = P('land', { armL: [18, 62], armR: [18, 62], head: [16, 0], torso: 24, rootY: -.62, squash: .76 });
-const RECOIL_BIG = P('recoil', { armL: [120, 55], armR: [95, 65], torso: -24, rootY: .14, squash: 1.1 });
-const STAGGER_B = P('stagger', { armL: [-24, 78], armR: [84, 72], head: [12, -18], torsoYaw: 18, hipRoll: -11 });
-const CLAP_A = P('cheer', { armL: [118, 16], elbowL: -52, armR: [118, 16], elbowR: -52, head: [-8, -6], rootY: .12, squash: 1.05 });
-const CLAP_B = P('cheer', { armL: [84, 52], elbowL: -18, armR: [84, 52], elbowR: -18, head: [-4, 8], rootY: -.06, squash: .94 });
-const DANCE_A = P('dance', { armL: [162, 44], elbowL: -30, armR: [24, 78], elbowR: -64, legL: -26, kneeL: 38, legR: 24, kneeR: 14, head: [-8, 16], torso: -6, torsoYaw: -20, hipRoll: -10, rootY: .16, squash: 1.07 });
-const DANCE_B = P('dance', { armL: [24, 78], elbowL: -64, armR: [162, 44], elbowR: -30, legL: 24, kneeL: 14, legR: -26, kneeR: 38, head: [-8, -16], torso: -6, torsoYaw: 20, hipRoll: 10, rootY: .16, squash: 1.07 });
-const STRUT_A = P('lava-step', { armL: [96, 52], elbowL: -38, armR: [-34, 44], elbowR: -22, head: [-10, -12], torso: -6, torsoYaw: -22, hipRoll: -9, rootY: .18, squash: 1.06 });
-const STRUT_B = P('lava-step', { armL: [-34, 44], elbowL: -22, armR: [96, 52], elbowR: -38, legL: 42, kneeL: 48, legR: -18, kneeR: 18, head: [-10, 12], torso: -6, torsoYaw: 22, hipRoll: 9, rootY: .18, squash: 1.06 });
-const REACH_FWD = P('stand', { armL: [88, 10], elbowL: -6, armR: [88, 10], elbowR: -6, legL: -14, kneeL: 12, legR: 18, kneeR: 16, head: [2, 0], torso: 16, rootY: .02, squash: 1.03 });
-const CARRY_BIG = P('carry', { armL: [82, 14], elbowL: -38, armR: [82, 14], elbowR: -38, head: [4, 0], torso: 10, rootY: .06, squash: 1.04 });
+const LOAD_DEEP = P('loadJump', { armL: [-34, 24], armR: [-28, 28], elbowL: -16, elbowR: -22, head: [10, -3], torso: 20, rootY: -.36, squash: .9 });
+const AIR_BIG = P('lava-cheer-jump', { armL: [128, 46], armR: [142, 38], elbowL: -18, elbowR: -26, legL: 42, kneeL: 62, legR: -24, kneeR: 40, head: [-9, -5], torso: -6, rootY: .3, squash: 1.05 });
+const LAND_DEEP = P('land', { armL: [24, 44], armR: [16, 50], elbowL: -24, elbowR: -30, head: [11, 3], torso: 16, rootY: -.32, squash: .88 });
+const RECOIL_BIG = P('recoil', { armL: [96, 42], armR: [78, 52], elbowL: -58, elbowR: -66, head: [-8, 5], torso: -14, rootY: .03, squash: 1.03 });
+const STAGGER_B = P('stagger', { armL: [-12, 52], armR: [58, 48], head: [8, -11], torsoYaw: 11, hipRoll: -6, rootY: -.04, squash: .97 });
+const CLAP_A = P('stand', { armL: [72, 12], elbowL: -38, armR: [68, 16], elbowR: -44, head: [-4, -4], torso: 3, rootY: 0, squash: 1 });
+const CLAP_B = P('stand', { armL: [64, 26], elbowL: -20, armR: [60, 30], elbowR: -26, head: [-2, 3], torso: 2, rootY: 0, squash: 1 });
+const DANCE_A = P('stand', { armL: [38, 34], elbowL: -42, armR: [12, 26], elbowR: -30, legL: -8, kneeL: 10, legR: 9, kneeR: 6, head: [-3, 7], torso: 1, torsoYaw: -7, hipRoll: -3, rootY: 0, squash: 1 });
+const DANCE_B = P('stand', { armL: [12, 26], elbowL: -30, armR: [38, 34], elbowR: -42, legL: 9, kneeL: 6, legR: -8, kneeR: 10, head: [-3, -7], torso: 1, torsoYaw: 7, hipRoll: 3, rootY: 0, squash: 1 });
+const STRUT_A = P('stand', { armL: [26, 22], elbowL: -28, armR: [-16, 20], elbowR: -18, legL: -14, kneeL: 12, legR: 16, kneeR: 20, head: [-5, -6], torso: 2, torsoYaw: -8, hipRoll: -3, rootY: 0, squash: 1 });
+const STRUT_B = P('stand', { armL: [-16, 20], elbowL: -18, armR: [26, 22], elbowR: -28, legL: 16, kneeL: 20, legR: -14, kneeR: 12, head: [-5, 6], torso: 2, torsoYaw: 8, hipRoll: 3, rootY: 0, squash: 1 });
+const REACH_FWD = P('stand', { armL: [82, 12], elbowL: -10, armR: [76, 16], elbowR: -16, legL: -10, kneeL: 9, legR: 13, kneeR: 12, head: [2, -3], torso: 12, rootY: 0, squash: 1.01 });
+const CARRY_BIG = P('carry', { armL: [74, 14], elbowL: -42, armR: [70, 17], elbowR: -48, head: [5, -3], torso: 8, rootY: 0, squash: 1 });
 
 function poseKeys(lt, keys) {
   if (lt <= keys[0][0]) return keys[0][1];
@@ -547,47 +553,79 @@ function expr(c, chain) {
     trigger: i === 0 ? undefined : 'vo',
   })), { t: chain[0][0] });
 }
-const pose = (c, p, t) => c.a.applyPose(p, t);
-// lompat besar penuh: muat dalam -> stretch udara -> squash mendarat -> pulih
-function bigJump(c, lt, t, start, dur = 1.0, h = 1.5, air = AIR_BIG) {
+const pose = (c, p, t) => c.a.applyPose(p, t + (c.phase || 0)); // fase napas/langkah beda per tokoh
+// Lompat wajar (hanya beat naskah memang lompat): ancang kecil,
+// badan naik busur gravitasi, mendarat menekuk lutut lalu berdiri lagi.
+// Tanpa lompat kedua/bounce sesudahnya.
+function bigJump(c, lt, t, start, dur = 1.0, h = 1.0, air = AIR_BIG) {
   const u = (lt - start) / dur;
   pose(c, poseKeys(lt, [[start - .3, P('stand')], [start, LOAD_DEEP, 'inCubic'],
-    [start + dur * .42, air, 'outCubic'], [start + dur * .82, LAND_DEEP, 'inCubic'],
-    [start + dur + .28, P('cheer', { rootY: .12 }), 'outBack']]), t);
-  c.a.group.position.y = (u > 0 && u < .82) ? Math.sin(u / .82 * Math.PI) * h : 0;
+    [start + dur * .45, air, 'outCubic'], [start + dur * .85, LAND_DEEP, 'inCubic'],
+    [start + dur + .35, P('stand', { head: [-3, -4] }), 'outCubic']]), t);
+  c.a.group.position.y = (u > 0 && u < .85) ? Math.sin(u / .85 * Math.PI) * h : 0;
   return u;
 }
-// tepuk tangan bergelombang (fase beda per tokoh) + lompat kecil
-function clap(c, lt, t, phase = 0, amp = 1) {
-  const k = .5 + .5 * Math.sin(lt * 9 + phase);
-  pose(c, blendPose(CLAP_A, CLAP_B, k), t);
-  c.a.group.position.y = Math.abs(Math.sin(lt * 4.5 + phase * .5)) * .26 * amp;
+// Berdiri normal: berat badan pindah sekali-sekali, kepala menoleh
+// sebentar lalu kembali, jeda diam di antaranya. Napas dari resolver
+// sangat halus (fase beda per tokoh). Kaki menempel, y selalu 0.
+function standCalm(c, lt, t, seed = 0, base = null) {
+  const b = base || P('stand', { armL: [-6, 14], elbowL: -18, armR: [2, 12], elbowR: -12,
+    head: [1, -3], torsoYaw: -3 });
+  const shift = P('stand', { armL: [3, 12], elbowL: -12, armR: [-7, 15], elbowR: -20,
+    legL: -6, kneeL: 5, legR: 5, kneeR: 3, head: [2, 8], torso: 2, torsoYaw: 5, hipRoll: 2 });
+  const glance = P('stand', { armL: [-4, 13], elbowL: -15, armR: [4, 12], elbowR: -14,
+    head: [0, -16], torsoYaw: -9 });
+  const o = .35 + (seed % 5) * .31;           // mulai tidak bareng
+  pose(c, poseKeys(lt, [[0, b], [o, b], [o + .55, shift, 'inOutCubic'],
+    [o + 1.25, shift], [o + 1.7, glance, 'inOutCubic'], [o + 2.15, glance],
+    [o + 2.6, b, 'inOutCubic']]), t);
+  c.a.group.position.y = 0;
 }
-// joget: ayun badan + lengan bergantian + putar pinggul
-function dance(c, lt, t, phase = 0, baseRotY = 0, spin = 0) {
-  const k = .5 + .5 * Math.sin(lt * 7.2 + phase);
-  pose(c, blendPose(DANCE_A, DANCE_B, k), t);
-  c.a.group.position.y = Math.abs(Math.sin(lt * 7.2 + phase)) * .34;
-  c.a.group.rotation.y = baseRotY + Math.sin(lt * 3.6 + phase) * (.42 + spin);
-  c.a.group.rotation.z = Math.sin(lt * 7.2 + phase) * .06;
+// Tepuk tangan normal: mulai sesudah jeda beda-beda, 3-4 tepukan tempo
+// wajar, lalu tangan turun dan berdiri lagi. Tanpa lompat/bounce.
+function clap(c, lt, t, seed = 0) {
+  const start = .3 + (seed % 4) * .34;
+  const tempo = 2.05 + (seed % 3) * .22;      // tepukan/detik beda per tokoh
+  const dur = 4 / tempo;
+  const u = (lt - start) / dur;
+  if (u < 0 || u > 1) { standCalm(c, lt, t, seed + 2); return; }
+  const k = .5 - .5 * Math.cos(u * Math.PI * 2 * 4);
+  const env = Math.min(1, u * 6, (1 - u) * 6 + .15);
+  pose(c, blendPose(P('stand'), blendPose(CLAP_A, CLAP_B, k), env), t);
+  c.a.group.position.y = 0;
 }
-// strut menyamping sombong
-function strut(c, lt, t, phase = 0, baseRotY = 0) {
-  const k = .5 + .5 * Math.sin(lt * 6.4 + phase);
-  pose(c, blendPose(STRUT_A, STRUT_B, k), t);
-  c.a.group.position.y = Math.abs(Math.sin(lt * 6.4 + phase)) * .2;
-  c.a.group.rotation.y = baseRotY + Math.sin(lt * 3.2 + phase) * .3;
+// Joget kecil santai SEKALI (beat naskah "joget"): goyang bahu/pinggul
+// pelan dua ayunan lalu berhenti, kaki menempel, tanpa spin/bounce.
+function dance(c, lt, t, seed = 0, baseRotY = 0, startAt = .25) {
+  const dur = 1.7 + (seed % 3) * .25;
+  const u = (lt - startAt) / dur;
+  if (u < 0 || u > 1) {
+    standCalm(c, lt, t, seed + 1);
+    c.a.group.rotation.y = baseRotY; c.a.group.rotation.z = 0; return;
+  }
+  const env = Math.sin(Math.min(1, u) * Math.PI);
+  const k = .5 + .5 * Math.sin(u * Math.PI * 4 - Math.PI / 2);
+  pose(c, blendPose(P('stand'), blendPose(DANCE_A, DANCE_B, k), env), t);
+  c.a.group.position.y = 0;
+  c.a.group.rotation.y = baseRotY + Math.sin(u * Math.PI * 2) * .07 * env;
+  c.a.group.rotation.z = Math.sin(u * Math.PI * 4) * .018 * env;
 }
-// lari/jalan prosedural: langkah jelas, lengan ayun berlawanan (poses.js)
+// Jalan bangga biasa (dulu strut): langkah wajar searah hadap, kepala
+// tegak, lengan ayun kecil berlawanan. Posisi diatur pemanggil searah.
+function strut(c, lt, t, seed = 0, baseRotY = 0) {
+  pose(c, POSES.walk, t + seed * .7);
+  c.a.group.position.y = 0;
+  c.a.group.rotation.y = baseRotY;
+  c.a.group.rotation.z = 0;
+}
+// Jalan/lari prosedural biasa; fase langkah beda per tokoh.
 function runPose(c, t, phase = 0, fast = true) {
-  pose(c, fast ? POSES.run : POSES.walk, t * (fast ? 1.18 : 1) + phase);
+  pose(c, fast ? POSES.run : POSES.walk, t * (fast ? 1.05 : .92) + phase);
+  c.a.group.position.y = 0;
 }
-// hidup besar untuk tokoh latar: wave<->cheer bergantian + bounce
-function alive(c, lt, t, phase = 0) {
-  const k = .5 + .5 * Math.sin(lt * 4.6 + phase);
-  pose(c, blendPose(P('wave', { rootY: .1 }), P('cheer', { armL: [70, 60], armR: [140, 40] }), k), t);
-  c.a.group.position.y = Math.abs(Math.sin(lt * 4.6 + phase)) * .2;
-}
+// Tokoh latar normal: berdiri santai, sesekali menoleh. Bukan wave/cheer
+// loop, bukan bounce. (Nama lama dipertahankan untuk pemanggil.)
+function alive(c, lt, t, seed = 0) { standCalm(c, lt, t, seed); }
 function stage(map) {
   for (const c of Object.values(CAST)) {
     const s = map[c.name];
@@ -624,11 +662,11 @@ defShot('warung',
   },
   (lt, t, tg) => {
     // Mbut: muat -> lompat besar -> mendarat squash -> recoil kaget -> stagger kejar
-    if (lt < tg + .1) bigJump(mbut, lt, t, .35, 1.05, 1.7);
+    if (lt < tg + .1) bigJump(mbut, lt, t, .35, 1.0, 1.05);
     else {
       pose(mbut, poseKeys(lt, [[tg + .1, LAND_DEEP], [tg + .42, RECOIL_BIG, 'outBack'],
         [tg + .85, P('panic')], [2.6, STAGGER_B, 'inOutCubic']]), t);
-      mbut.a.group.position.y = lt < tg + .55 ? Math.abs(Math.sin((lt - tg) * 9)) * .3 : 0;
+      mbut.a.group.position.y = 0;
       mbut.a.group.position.x = -.6 + clamp01((lt - tg - .5) / .6) * 1.1;
       mbut.a.group.rotation.y = .15 + clamp01((lt - tg) / .5) * .55;
     }
@@ -639,17 +677,17 @@ defShot('warung',
       bayangan.a.group.scale.set(1.15 - .15 * popE, .16 + .84 * popE, 1);
       bayangan.a.group.position.set(.9, 0, 1.0);
       pose(bayangan, poseKeys(lt, [[0, P('crouch')], [tg, P('crouch')],
-        [tg + .3, P('lava-cheer-jump', { squash: 1.12 }), 'outBack'],
+        [tg + .3, P('lava-cheer-jump', { armL: [110, 42], armR: [122, 36], squash: 1.04 }), 'outBack'],
         [tg + .55, P('lava-arms-out')]]), t);
-      bayangan.a.group.position.y = pop > 0 && pop < 1 ? Math.sin(pop * Math.PI) * .5 : 0;
+      bayangan.a.group.position.y = pop > 0 && pop < 1 ? Math.sin(pop * Math.PI) * .28 : 0;
     } else {
       bayangan.a.group.scale.setScalar(1);
       posKeys(bayangan, lt, [[tg + .55, .9, 1.0, 1.35], [2.75, 6.4, .4, 1.45]]);
       runPose(bayangan, t, 0, true);
-      bayangan.a.group.position.y = Math.abs(Math.sin(t * 11)) * .16;
+      bayangan.a.group.position.y = 0;
     }
-    if (lt < tg) alive(burum, lt, t, 0); else { pose(burum, poseKeys(lt, [[tg, RECOIL_BIG], [tg + .6, P('panic')], [2.6, P('cheer')]]), t); burum.a.group.position.y = Math.abs(Math.sin(lt * 7)) * .22; }
-    if (lt < tg) alive(warga, lt, t, 2.1); else clap(warga, lt, t, 1.2);
+    if (lt < tg) alive(burum, lt, t, 0); else { pose(burum, poseKeys(lt, [[tg, RECOIL_BIG], [tg + .55, P('panic')], [tg + 1.0, P('stand', { head: [2, -10] }), 'inOutCubic']]), t); burum.a.group.position.y = 0; }
+    if (lt < tg) alive(warga, lt, t, 2); else if (lt < tg + .7) { pose(warga, poseKeys(lt, [[tg, RECOIL_BIG], [tg + .7, P('stand', { head: [0, -12] })]]), t); warga.a.group.position.y = 0; } else standCalm(warga, lt - tg, t, 3);
   });
 
 // 2 WARUNG truck — Mbut lompat ke kiri, bayangan strut lalu lari ke kanan
@@ -665,25 +703,26 @@ defShot('warung',
     // Mbut lompat menyamping ke kiri (busur x + y), mendarat stagger
     const u = clamp01((lt - .25) / 1.15);
     if (lt < 1.75) {
-      bigJump(mbut, lt, t, .25, 1.15, 1.55);
+      bigJump(mbut, lt, t, .25, 1.1, .95);
       mbut.a.group.position.x = lerp(1.6, -3.1, EASE.inOutCubic(u));
       mbut.a.group.rotation.y = -.5 - u * .8;
     } else {
       pose(mbut, poseKeys(lt, [[1.75, LAND_DEEP], [2.05, STAGGER_B, 'outBack'], [2.5, P('panic')], [2.85, REACH_FWD]]), t);
-      mbut.a.group.position.set(-3.1 + clamp01((lt - 2.1) / .6) * .8, Math.abs(Math.sin(lt * 8)) * .14, .9);
+      mbut.a.group.position.set(-3.1 + clamp01((lt - 2.1) / .6) * .8, 0, .9);
       mbut.a.group.rotation.y = -1.1 + clamp01((lt - 1.9) / .6) * 1.5;
     }
     // Bayangan strut sombong -> sprint ke kanan di trigger LARI
     if (lt < tg) {
-      strut(bayangan, lt, t, 0, .35);
-      bayangan.a.group.position.x = -.4 + lt * .55;
+      // jalan santai ke kanan searah hadap, berhenti sebentar menoleh
+      if (lt < 1.15) { strut(bayangan, lt, t, 0, .95); bayangan.a.group.position.x = -.4 + EASE.inOutCubic(clamp01(lt / 1.15)) * 1.15; }
+      else { standCalm(bayangan, lt - 1.15, t, 1); bayangan.a.group.position.x = .75; bayangan.a.group.rotation.y = .55; }
     } else {
-      posKeys(bayangan, lt, [[tg, .5, .7, 1.4], [2.85, 7.2, .2, 1.45]]);
+      posKeys(bayangan, lt, [[tg, .75, .7, 1.4], [2.85, 7.2, .2, 1.45]]);
       runPose(bayangan, t, 1.3, true);
-      bayangan.a.group.position.y = Math.abs(Math.sin(t * 11.5)) * .18;
+      bayangan.a.group.position.y = 0;
       bayangan.a.group.rotation.z = 0;
     }
-    clap(burum, lt, t, .6); alive(wargaHijab, lt, t, 3.0);
+    standCalm(burum, lt, t, 1); alive(wargaHijab, lt, t, 3);
   });
 
 // 3 GANG side-tracking — kejar langkah jelas, bayangan joget di ujung
@@ -698,20 +737,18 @@ defShot('gang',
     if (lt < 2.05) {
       posKeys(mbut, lt, [[0, -4.6, 1.2, 1.25], [2.05, .6, .9, 1.15]]);
       runPose(mbut, t, 0, true);
-      mbut.a.group.position.y = Math.abs(Math.sin(t * 11)) * .17;
+      mbut.a.group.position.y = 0;
     } else {
       pose(mbut, poseKeys(lt, [[2.05, P('run')], [2.35, RECOIL_BIG, 'outBack'],
         [2.75, STAGGER_B], [3.15, P('crouch', { head: [20, 0], torso: 30 })],
         [3.6, P('slump', { head: [24, 8] })]]), t);
       mbut.a.group.position.set(.6 - clamp01((lt - 2.05) / .5) * .5,
-        Math.abs(Math.sin(lt * 6)) * .12 * clamp01((3.2 - lt) / .5), .9);
+        0, .9);
       mbut.a.group.rotation.y = 1.15 - clamp01((lt - 2.05) / .7) * .95;
     }
-    // Bayangan joget terus, makin besar + spin di trigger JOGET
-    const amp = lt < tg ? .55 : 1;
-    dance(bayangan, lt, t, 1.1, -.35, lt < tg ? 0 : .5);
-    bayangan.a.group.position.x = 3.4 + Math.sin(lt * 3.6) * .45 * amp;
-    bayangan.a.group.position.y *= (lt < tg ? .8 : 1.35);
+    // Bayangan menunggu santai; joget kecil sekali sesudah trigger JOGET
+    dance(bayangan, lt, t, 1, -.35, tg + .12);
+    bayangan.a.group.position.x = 3.4; bayangan.a.group.position.y = 0;
   });
 
 // 4 WARUNG push-in CU — Mbut sembunyi di bawah payung, bayangan geleng
@@ -725,20 +762,23 @@ defShot('warung',
   (lt, t, tg) => {
     // Mbut jongkok teduh: mengintip naik-turun, duck dalam di trigger SEMBUNYI
     const duck = clamp01((lt - tg) / .4);
-    pose(mbut, blendPose(
-      P('crouch', { armL: [70, 30], elbowL: -90, armR: [70, 30], elbowR: -90, head: [6, -14], rootY: -.7 }),
-      P('crouch', { armL: [110, 42], elbowL: -125, armR: [110, 42], elbowR: -125, head: [8, -20], torso: 26, rootY: -1.0, squash: .84 }),
-      Math.max(duck, .25 + .25 * Math.sin(lt * 3.4))), t);
-    mbut.a.group.position.y = Math.abs(Math.sin(lt * 3.4)) * .1 * (1 - duck);
-    mbut.a.group.rotation.y = .95 + Math.sin(lt * 2.2) * .28;
+    pose(mbut, poseKeys(lt, [[0, P('crouch', { armL: [62, 28], elbowL: -82, armR: [54, 32], elbowR: -88, head: [5, -14], rootY: -.58, squash: .94 })],
+      [.8, P('crouch', { armL: [62, 28], elbowL: -82, armR: [54, 32], elbowR: -88, head: [3, -6], rootY: -.52, squash: .95 }), 'inOutCubic'],
+      [tg, P('crouch', { armL: [96, 38], elbowL: -112, armR: [90, 42], elbowR: -118, head: [9, -18], torso: 22, rootY: -.82, squash: .9 }), 'inCubic'],
+      [3.4, P('crouch', { armL: [88, 36], elbowL: -104, armR: [82, 40], elbowR: -110, head: [7, -10], torso: 20, rootY: -.76, squash: .92 }), 'inOutCubic']]), t);
+    mbut.a.group.position.y = 0;
+    mbut.a.group.rotation.y = .95 - duck * .18;
     // Bayangan geleng besar + shrug bergantian, langkah menyamping
-    const k = .5 + .5 * Math.sin(lt * 5.2);
-    pose(bayangan, blendPose(P('shrug', { head: [4, 20], rootY: .08 }),
-      P('lava-arms-out', { head: [4, -20], torsoYaw: 18 }), k), t);
-    bayangan.a.group.rotation.y = -.3 + Math.sin(lt * 5.2) * .48;
-    bayangan.a.group.position.x = 1.9 + Math.sin(lt * 2.6) * .7;
-    bayangan.a.group.position.y = Math.abs(Math.sin(lt * 5.2)) * .18;
-    alive(burum, lt, t, 1.4);
+    // geleng dua kali pelan, lalu angkat bahu dan diam
+    pose(bayangan, poseKeys(lt, [[0, P('stand', { head: [3, 14] })],
+      [.55, P('stand', { head: [3, -14] }), 'inOutCubic'],
+      [1.1, P('stand', { head: [3, 10] }), 'inOutCubic'],
+      [1.65, P('shrug', { armL: [18, 58], armR: [14, 62], head: [5, -4], rootY: 0 }), 'inOutCubic'],
+      [3.4, P('shrug', { armL: [10, 44], armR: [8, 48], head: [4, 2], rootY: 0 }), 'inOutCubic']]), t);
+    bayangan.a.group.rotation.y = -.3;
+    bayangan.a.group.position.x = 1.9 + EASE.inOutCubic(clamp01((lt - 1.7) / .8)) * .55;
+    bayangan.a.group.position.y = 0;
+    alive(burum, lt, t, 2);
   });
 
 // 5 WARUNG low-angle — bayangan lompat ke tengah jalan terang, raih matahari
@@ -752,21 +792,21 @@ defShot('warung',
   (lt, t, tg) => {
     // Bayangan lompat besar ke tengah, lalu jinjit meraih matahari
     if (lt < 1.35) {
-      bigJump(bayangan, lt, t, .2, 1.15, 1.8);
+      bigJump(bayangan, lt, t, .2, 1.1, 1.15);
       bayangan.a.group.position.x = lerp(-3.6, .7, EASE.inOutCubic(clamp01((lt - .2) / 1.0)));
       bayangan.a.group.rotation.y = .9 - clamp01(lt / 1.2) * .95;
     } else {
-      pose(bayangan, poseKeys(lt, [[1.35, LAND_DEEP], [tg, P('tiptoe', { armL: [158, 30], armR: [168, 24], head: [-20, 0], squash: 1.14 }), 'outBack'],
-        [2.35, P('cheer', { rootY: .18 })], [2.8, P('lava-arms-out', { head: [-14, 0] })]]), t);
-      bayangan.a.group.position.set(.7, lt > 2.2 ? Math.abs(Math.sin((lt - 2.2) * 7)) * .3 : .12, 1.0);
-      bayangan.a.group.rotation.y = -.05 + Math.sin(lt * 3) * .16;
+      pose(bayangan, poseKeys(lt, [[1.35, LAND_DEEP], [tg, P('tiptoe', { armL: [138, 28], armR: [148, 22], elbowL: -14, elbowR: -20, head: [-16, -4], rootY: .12, squash: 1.04 }), 'outBack'],
+        [2.35, P('stand', { armL: [96, 48], armR: [104, 42], head: [-11, 4], rootY: .02 })], [2.8, P('lava-arms-out', { head: [-9, -3] })]]), t);
+      bayangan.a.group.position.set(.7, 0, 1.0);
+      bayangan.a.group.rotation.y = -.05;
     }
     // Mbut di tepi teduh: recoil + stagger, tidak berani keluar
     pose(mbut, poseKeys(lt, [[0, P('crouch')], [.7, RECOIL_BIG, 'outBack'], [1.4, STAGGER_B],
       [2.1, P('panic')], [2.8, P('crouch', { head: [14, -10] })]]), t);
-    mbut.a.group.position.y = Math.abs(Math.sin(lt * 6.5)) * .16;
-    mbut.a.group.rotation.y = .7 + Math.sin(lt * 3.2) * .22;
-    clap(warga, lt, t, 2.4);
+    mbut.a.group.position.y = 0;
+    mbut.a.group.rotation.y = .7;
+    standCalm(warga, lt, t, 4);
   });
 
 // 6 PASAR wide — bayangan angkat keranjang Bu Rum (satu-satunya prop tangan)
@@ -786,28 +826,36 @@ defShot('pasar',
       pose(bayangan, poseKeys(lt, [[0, P('stand')], [.45, LOAD_DEEP, 'inCubic'],
         [tg - .1, P('crouch', { armL: [84, 16], elbowL: -20, armR: [84, 16], elbowR: -20, head: [16, 0], rootY: -.8 })],
         [tg + .45, CARRY_BIG, 'outBack']]), t);
-      bayangan.a.group.position.set(-1.2 + lift * .5, Math.sin(clamp01((lt - tg + .25) / .55) * Math.PI) * .22, .8);
+      bayangan.a.group.position.set(-1.2 + lift * .5, Math.sin(clamp01((lt - tg + .25) / .55) * Math.PI) * .07, .8);
       bayangan.a.group.rotation.y = .35 - lift * .2;
     } else {
-      strut(bayangan, lt, t, .8, .15);
-      bayangan.a.group.position.x = -.7 + Math.sin((lt - tg) * 2.2) * .5;
+      // jalan pelan membawa keranjang ke arah Bu Rum, lalu berhenti
+      const wk = clamp01((lt - tg - .55) / 1.15);
+      if (wk < 1) {
+        const st = Math.sin((lt - tg) * 4.4);
+        pose(bayangan, { ...CARRY_BIG, legL: st * 17, kneeL: Math.max(0, st) * 22,
+          legR: -st * 17, kneeR: Math.max(0, -st) * 22, rootY: Math.abs(Math.cos((lt - tg) * 4.4)) * .03 }, t);
+      } else pose(bayangan, CARRY_BIG, t);
+      bayangan.a.group.position.x = -.7 + EASE.inOutCubic(wk) * .95;
+      bayangan.a.group.position.y = 0;
       bayangan.a.group.position.z = .8;
+      bayangan.a.group.rotation.y = .62 - wk * .35;
     }
     // Keranjang mengikuti tangan bayangan (kontak jelas, tidak melayang bebas)
     const bp = bayangan.a.group.position;
     keranjang.position.set(bp.x + Math.sin(bayangan.a.group.rotation.y) * 1.15,
       lift * 1.85 + bayangan.a.group.position.y * .6,
       bp.z + Math.cos(bayangan.a.group.rotation.y) * 1.15);
-    keranjang.rotation.z = Math.sin(lt * 6.4) * .05 * lift;
+    keranjang.rotation.z = Math.sin(lt * 3.1) * .018 * lift * Math.max(0, 1 - (lt - tg) / 2);
     // Bu Rum recoil kaget -> tepuk senang; Mbut melongo stagger jauh; warga tepuk
     if (lt < tg + .5) {
       pose(burum, poseKeys(lt, [[0, P('carry')], [tg - .15, P('stand')], [tg + .2, RECOIL_BIG, 'outBack'], [tg + .5, P('panic')]]), t);
-      burum.a.group.position.y = Math.abs(Math.sin(lt * 7)) * .18;
-    } else clap(burum, lt, t, .4);
+      burum.a.group.position.y = 0;
+    } else clap(burum, lt - tg, t, 1);
     pose(mbut, poseKeys(lt, [[0, P('wave')], [tg - .1, P('stand')], [tg + .3, RECOIL_BIG, 'outBack'],
       [2.2, STAGGER_B], [2.8, P('shrug')]]), t);
-    mbut.a.group.position.y = Math.abs(Math.sin(lt * 6)) * .15;
-    clap(warga, lt, t, 1.8);
+    mbut.a.group.position.y = 0;
+    standCalm(warga, lt, t, 2);
   });
 
 // 7 PASAR push-in ke Mbut — warga tepuk bergelombang, Mbut melongo ECU
@@ -822,23 +870,26 @@ defShot('pasar',
   },
   (lt, t, tg) => {
     // tepuk bergelombang: fase berurutan kiri->kanan
-    clap(warga, lt, t, 0); clap(burum, lt, t, 1.05); clap(wargaHijab, lt, t, 2.1);
+    clap(warga, lt, t, 0); clap(burum, lt, t, 1); clap(wargaHijab, lt, t, 2);
     // Bayangan membungkuk hormat lalu cheer lompat
     if (lt < 1.3) {
       pose(bayangan, poseKeys(lt, [[0, P('cheer')], [.5, P('bow', { armL: [30, 60], armR: [30, 60] }), 'inOutCubic'],
         [1.0, P('bow', { torso: 44, head: [34, 0], rootY: -.18 })], [1.3, P('stand'), 'outBack']]), t);
       bayangan.a.group.position.y = 0;
     } else {
-      bigJump(bayangan, lt, t, 1.45, .95, 1.25);
-      bayangan.a.group.rotation.y = .2 + Math.sin((lt - 1.45) * 4) * .3;
+      pose(bayangan, poseKeys(lt, [[1.3, P('stand')], [1.85, P('wave', { armR: [138, 24], elbowR: -18, head: [-4, -6] }), 'inOutCubic'],
+        [2.5, P('wave', { armR: [132, 28], elbowR: -30, head: [-3, 2] })],
+        [3.0, P('stand', { head: [-2, -4] }), 'inOutCubic']]), t);
+      bayangan.a.group.position.y = 0;
+      bayangan.a.group.rotation.y = .2;
     }
     // Mbut melongo: recoil besar di trigger, tangan di pipi, stagger
     pose(mbut, poseKeys(lt, [[0, P('stand')], [tg - .25, P('stand', { head: [2, -12] })],
       [tg + .18, RECOIL_BIG, 'outBack'],
       [tg + .62, P('panic', { armL: [96, 34], elbowL: -128, armR: [96, 34], elbowR: -128, head: [-10, 0] })],
       [3.0, STAGGER_B]]), t);
-    mbut.a.group.position.y = lt > tg ? Math.abs(Math.sin((lt - tg) * 8)) * .22 : Math.abs(Math.sin(lt * 4)) * .08;
-    mbut.a.group.rotation.y = -.35 + Math.sin(lt * 2.6) * .14;
+    mbut.a.group.position.y = 0;
+    mbut.a.group.rotation.y = -.35;
   });
 
 // 8 JEMBATAN orbit — bayangan lompat paling tinggi, Mbut recoil takut
@@ -851,19 +902,19 @@ defShot('jembatan',
   },
   (lt, t, tg) => {
     // dua lompatan: sedang lalu paling tinggi tepat di trigger TINGGI
-    if (lt < 1.35) { bigJump(bayangan, lt, t, .15, 1.05, 1.7); }
+    if (lt < 1.35) { bigJump(bayangan, lt, t, .15, 1.0, 1.05); }
     else if (lt < 2.95) {
-      bigJump(bayangan, lt, t, 1.55, 1.25, 2.9,
-        P('lava-cheer-jump', { armL: [170, 62], armR: [176, 52], legL: 66, kneeL: 92, legR: -42, kneeR: 58, head: [-18, -8], torso: -14, squash: 1.18 }));
-      bayangan.a.group.rotation.y = Math.sin((lt - 1.55) * 3.4) * .45;
-    } else { pose(bayangan, P('cheer'), t); bayangan.a.group.position.y = Math.abs(Math.sin(lt * 7)) * .3; }
+      bigJump(bayangan, lt, t, 1.55, 1.2, 1.85,
+        P('lava-cheer-jump', { armL: [146, 52], armR: [156, 44], elbowL: -16, elbowR: -24, legL: 52, kneeL: 72, legR: -32, kneeR: 46, head: [-13, -6], torso: -9, rootY: .34, squash: 1.05 }));
+      bayangan.a.group.rotation.y = -.18;
+    } else { standCalm(bayangan, lt - 2.8, t, 2); bayangan.a.group.rotation.y = -.1; }
     bayangan.a.group.position.x = .4; bayangan.a.group.position.z = -.9;
     // Mbut recoil -> crouch takut -> mengintip
     pose(mbut, poseKeys(lt, [[0, P('wave')], [.8, RECOIL_BIG, 'outBack'], [1.6, P('crouch', { head: [18, -8] })],
       [tg + .25, P('panic')], [3.0, P('crouch', { head: [4, 12], armL: [80, 36], elbowL: -110, armR: [80, 36], elbowR: -110 })]]), t);
-    mbut.a.group.position.y = Math.abs(Math.sin(lt * 6.8)) * .15;
-    mbut.a.group.rotation.y = .55 + Math.sin(lt * 3) * .18;
-    clap(warga, lt, t, 1.5);
+    mbut.a.group.position.y = 0;
+    mbut.a.group.rotation.y = .55;
+    standCalm(warga, lt, t, 1);
   });
 
 // 9 SEMAK truck — Mbut ikut lompat, mendarat di semak, daun beterbangan
@@ -879,24 +930,25 @@ defShot('semak',
     if (lt < .75) {
       posKeys(mbut, lt, [[0, -4.4, .9, 1.15], [.75, -2.7, .7, 1.1]]);
       runPose(mbut, t, 0, true);
-      mbut.a.group.position.y = Math.abs(Math.sin(t * 11)) * .16;
+      mbut.a.group.position.y = 0;
     } else if (lt < tg + .15) {
       const u = clamp01((lt - .75) / (tg - .75 + .1));
       pose(mbut, poseKeys(lt, [[.75, LOAD_DEEP, 'inCubic'], [1.25, AIR_BIG, 'outCubic'],
         [tg - .15, P('fall')], [tg + .15, LAND_DEEP, 'inCubic']]), t);
       mbut.a.group.position.x = lerp(-2.7, -.15, EASE.inOutCubic(u));
       mbut.a.group.position.z = lerp(.7, .55, u);
-      mbut.a.group.position.y = Math.sin(u * Math.PI) * 2.0 - u * u * .55;
+      mbut.a.group.position.y = Math.sin(u * Math.PI) * 1.45 - u * u * .5;
       mbut.a.group.rotation.y = 1.1 - u * .75;
       mbut.a.group.rotation.z = u * .22;
     } else {
       // tertanam di semak: badan miring, kaki menendang, kepala pusing goyang
-      const k = .5 + .5 * Math.sin(lt * 8.5);
+      const kickEnv = Math.max(0, 1 - (lt - tg - .15) / 1.1);
+      const k = .5 + .5 * Math.sin(lt * 3.6) * kickEnv;
       pose(mbut, blendPose(
         P('land', { legL: 62, kneeL: 30, legR: -28, kneeR: 66, armL: [150, 55], armR: [60, 70], head: [16, 20], torso: 26, rootY: -.62, squash: .8 }),
         P('land', { legL: -28, kneeL: 66, legR: 62, kneeR: 30, armL: [60, 70], armR: [150, 55], head: [16, -20], torso: 26, rootY: -.62, squash: .8 }), k), t);
-      mbut.a.group.position.set(-.15, -.5 + Math.abs(Math.sin(lt * 8.5)) * .14, .55);
-      mbut.a.group.rotation.set(0, .35, .3 + Math.sin(lt * 4.2) * .1);
+      mbut.a.group.position.set(-.15, -.5 + 0, .55);
+      mbut.a.group.rotation.set(0, .35, .3);
     }
     // ledakan daun sejak mendarat
     const bt = lt - tg;
@@ -909,9 +961,9 @@ defShot('semak',
       }
     }
     // Bayangan tertawa joget; Bu Rum kaget lalu tepuk
-    dance(bayangan, lt, t, 2.2, -.55, lt > tg ? .35 : 0);
+    dance(bayangan, lt, t, 2, -.55, tg + .35);
     if (lt < tg) alive(burum, lt, t, .9);
-    else { pose(burum, poseKeys(lt, [[tg, RECOIL_BIG], [tg + .45, P('panic')]]), t); burum.a.group.position.y = Math.abs(Math.sin(lt * 8)) * .2; }
+    else { pose(burum, poseKeys(lt, [[tg, RECOIL_BIG], [tg + .45, P('panic')], [tg + 1.0, P('stand', { head: [3, 10] }), 'inOutCubic']]), t); burum.a.group.position.y = 0; }
   });
 
 // 10 SEMAK over-shoulder CU — bayangan tertawa, ulurkan tangan
@@ -924,13 +976,13 @@ defShot('semak',
   },
   (lt, t, tg) => {
     // Bayangan: tertawa joget kecil -> ulur dua tangan di trigger MENGULURKAN
-    if (lt < tg - .25) dance(bayangan, lt, t, .6, -.7, 0);
+    if (lt < tg - .25) dance(bayangan, lt, t, 1, -.7, .3);
     else {
       pose(bayangan, poseKeys(lt, [[tg - .25, DANCE_A], [tg + .3, REACH_FWD, 'outBack'],
         [2.15, P('reach', { armL: [92, 12], elbowL: -8, armR: [92, 12], elbowR: -8, torso: 20, head: [0, 0] })],
         [2.6, REACH_FWD]]), t);
       bayangan.a.group.position.set(1.7 - clamp01((lt - tg) / .6) * .55,
-        Math.abs(Math.sin(lt * 5.5)) * .14, .2);
+        0, .2);
       bayangan.a.group.rotation.y = -.7 - clamp01((lt - tg) / .6) * .35;
       bayangan.a.group.rotation.z = 0;
     }
@@ -938,9 +990,9 @@ defShot('semak',
     pose(mbut, poseKeys(lt, [[0, LAND_DEEP], [.55, STAGGER_B, 'outBack'], [1.1, P('stand', { head: [8, 10] })],
       [tg + .35, REACH_FWD, 'outBack'], [2.6, REACH_FWD]]), t);
     mbut.a.group.position.set(-2.5 + clamp01((lt - .6) / 1.2) * 1.15,
-      Math.abs(Math.sin(lt * 6.2)) * .15, 2.6 - clamp01((lt - .6) / 1.2) * .9);
+      0, 2.6 - clamp01((lt - .6) / 1.2) * .9);
     mbut.a.group.rotation.y = .85 + clamp01((lt - .6) / 1.2) * .35;
-    clap(burum, lt, t, 2.8);
+    clap(burum, lt, t, 3);
   });
 // 11 SEMAK push-in ECU — tangan Mbut TEMBUS bayangan (sengaja, terbaca:
 //    bayangan jadi tembus pandang + ripple putih di titik tembus)
@@ -959,7 +1011,7 @@ defShot('semak',
       [1.95, P('slump', { armL: [60, 26], armR: [60, 26], head: [24, 6], torso: 24, rootY: -.14 })],
       [2.45, P('slump', { head: [28, -6], torso: 28, rootY: -.18 })]]), t);
     mbut.a.group.position.set(-1.85 + thru * .85 - clamp01((lt - 1.8) / .5) * .4,
-      Math.abs(Math.sin(lt * 5)) * .1 * (1 - thru * .6), .9);
+      0, .9);
     mbut.a.group.rotation.y = 1.25 - thru * .18;
     // Bayangan diam meraih, jadi tembus pandang saat tangan melewatinya,
     // lalu mundur stagger sedih (grin tetap, badan menipis)
@@ -967,7 +1019,7 @@ defShot('semak',
     pose(bayangan, poseKeys(lt, [[0, REACH_FWD], [tg + .4, REACH_FWD],
       [2.0, STAGGER_B, 'outBack'], [2.45, P('slump', { head: [20, 8] })]]), t);
     bayangan.a.group.position.set(1.2 + clamp01((lt - 1.85) / .55) * .8,
-      Math.abs(Math.sin(lt * 4.6)) * .09, .55);
+      0, .55);
     bayangan.a.group.rotation.y = -1.25 + clamp01((lt - 1.85) / .55) * .4;
     // ripple di titik tembus (antara dua badan, setinggi dada)
     const rt = (lt - tg + .1) % .85;
@@ -992,9 +1044,13 @@ defShot('lapangan',
   (lt, t, tg) => {
     // Bayangan meregang tinggi-ramping + bayangan tanah memanjang ke kamera
     const stretch = .25 + .75 * clamp01(lt / (tg + .4));
-    strut(bayangan, lt, t, .5, -.35);
+    pose(bayangan, poseKeys(lt, [[0, P('stand', { head: [-6, -6] })],
+      [tg, P('lava-arms-out', { armL: [72, 62], armR: [64, 68], head: [-10, 4], rootY: .02 }), 'inOutCubic'],
+      [2.85, P('lava-arms-out', { armL: [66, 58], armR: [70, 62], head: [-8, -3], rootY: .02 }), 'inOutCubic']]), t);
+    bayangan.a.group.position.y = 0;
+    bayangan.a.group.rotation.y = -.35;
     bayangan.a.group.scale.set(1 - stretch * .22, 1 + stretch * .42, 1);
-    bayangan.a.group.position.x = 2.2 + Math.sin(lt * 2.4) * .5;
+    bayangan.a.group.position.x = 2.2;
     bayangan.a.group.position.z = .6;
     const len = 3 + stretch * 11;
     longShadow.scale.set(1, len, 1);
@@ -1005,9 +1061,9 @@ defShot('lapangan',
     pose(mbut, poseKeys(lt, [[0, P('slump')], [.8, P('stand', { head: [-16, 0], armL: [40, 34], armR: [40, 34] })],
       [tg + .2, RECOIL_BIG, 'outBack'], [2.85, STAGGER_B]]), t);
     mbut.a.group.position.set(-2.6 - clamp01((lt - tg) / .7) * .8,
-      Math.abs(Math.sin(lt * 6.4)) * .15, 1.2);
-    mbut.a.group.rotation.y = .5 + Math.sin(lt * 2.8) * .16;
-    alive(warga, lt, t, 1.9);
+      0, 1.2);
+    mbut.a.group.rotation.y = .5;
+    alive(warga, lt, t, 2);
   });
 
 // 13 LAPANGAN push-in — bayangan menipis mau hilang, Mbut panik meraih
@@ -1022,10 +1078,14 @@ defShot('lapangan',
   (lt, t, tg) => {
     // Bayangan menipis: ramping + tembus pandang berkedip, tetap joget lemah
     const thin = clamp01((lt - .4) / (tg));
-    dance(bayangan, lt, t, 1.6, -.8, 0);
+    pose(bayangan, poseKeys(lt, [[0, P('stand', { head: [-4, 6] })],
+      [tg, P('slump', { armL: [22, 30], armR: [16, 34], head: [14, -8], torso: 14, rootY: -.06 }), 'inOutCubic'],
+      [3.15, P('slump', { armL: [14, 26], armR: [20, 30], head: [18, 4], torso: 17, rootY: -.09 }), 'inOutCubic']]), t);
+    bayangan.a.group.position.y = 0;
+    bayangan.a.group.rotation.y = -.8; bayangan.a.group.rotation.z = 0;
     bayangan.a.group.scale.set(1 - thin * .48, 1 + thin * .3, 1 - thin * .3);
-    setShadowOpacity(bayangan, 1 - thin * .44 + Math.sin(t * 13) * .06 * thin);
-    bayangan.a.group.position.x = 2.05 + Math.sin(lt * 3.6) * .4;
+    setShadowOpacity(bayangan, 1 - thin * .44);
+    bayangan.a.group.position.x = 2.05;
     bayangan.a.group.position.z = .6;
     longShadow.scale.set(.8, 13, 1);
     longShadow.position.set(3.9, .09, 6.4); longShadow.rotation.z = -.14;
@@ -1034,12 +1094,12 @@ defShot('lapangan',
     if (lt < tg - .15) {
       posKeys(mbut, lt, [[0, -2.9, 1.1, 1.05], [tg - .15, -.7, 1.0, 1.1]]);
       runPose(mbut, t, .7, true);
-      mbut.a.group.position.y = Math.abs(Math.sin(t * 11.5)) * .18;
+      mbut.a.group.position.y = 0;
     } else {
       pose(mbut, poseKeys(lt, [[tg - .15, P('run')], [tg + .3, P('panic', { armL: [128, 30], elbowL: -20, armR: [128, 30], elbowR: -20, head: [-12, 0], torso: -8, squash: 1.1 }), 'outBack'],
         [2.75, REACH_FWD], [3.15, P('panic')]]), t);
       mbut.a.group.position.set(-.7 + clamp01((lt - tg) / .6) * .7,
-        Math.abs(Math.sin(lt * 8)) * .2, 1.0);
+        0, 1.0);
       mbut.a.group.rotation.y = 1.1 - clamp01((lt - tg) / .6) * .3;
     }
   });
@@ -1056,13 +1116,17 @@ defShot('lapangan',
     // sprint penuh: langkah besar lengan ayun berlawanan, badan condong
     posKeys(mbut, lt, [[0, -7.6, 1.3, 1.45], [2.35, 3.4, 1.0, 1.4]]);
     runPose(mbut, t, 0, true);
-    mbut.a.group.position.y = Math.abs(Math.sin(t * 13)) * .22;
-    mbut.a.group.rotation.z = -.07;
+    mbut.a.group.position.y = 0;
+    mbut.a.group.rotation.z = -.03;
     // Bayangan menunggu di depan: strut + melambai memanggil
-    strut(bayangan, lt, t, 2.0, -.5);
-    bayangan.a.group.position.x = 5.6 + Math.sin(lt * 3.2) * .45;
+    pose(bayangan, poseKeys(lt, [[0, P('stand', { head: [0, -8] })],
+      [.5, P('wave', { armR: [140, 22], elbowR: -16, head: [-3, -5] }), 'inOutCubic'],
+      [1.25, P('wave', { armR: [134, 27], elbowR: -32, head: [-2, 3] })],
+      [1.8, P('stand', { head: [0, -6] }), 'inOutCubic']]), t);
+    bayangan.a.group.position.y = 0;
+    bayangan.a.group.position.x = 5.6;
     bayangan.a.group.position.z = .5;
-    clap(wargaHijab, lt, t, .9);
+    standCalm(wargaHijab, lt, t, 3);
   });
 
 // 15 LAPANGAN wide — lompat melewati gerobak, bayangan menunggu tepuk
@@ -1079,26 +1143,26 @@ defShot('lapangan',
     if (lt < .7) {
       posKeys(mbut, lt, [[0, -5.2, 1.5, 1.3], [.7, -3.1, 1.3, 1.25]]);
       runPose(mbut, t, .4, true);
-      mbut.a.group.position.y = Math.abs(Math.sin(t * 12)) * .18;
+      mbut.a.group.position.y = 0;
     } else if (lt < 2.0) {
       const u = clamp01((lt - .7) / 1.3);
       pose(mbut, poseKeys(lt, [[.7, LOAD_DEEP, 'inCubic'], [1.15, P('lava-cheer-jump',
-        { armL: [150, 55], armR: [60, 70], legL: 74, kneeL: 96, legR: -40, kneeR: 44, head: [-12, -8], torso: 4, squash: 1.16 }), 'outCubic'],
+        { armL: [132, 48], armR: [54, 62], elbowL: -20, elbowR: -34, legL: 64, kneeL: 84, legR: -34, kneeR: 40, head: [-9, -6], torso: 3, rootY: .34, squash: 1.05 }), 'outCubic'],
         [1.72, P('fall')], [2.0, LAND_DEEP, 'inCubic']]), t);
       mbut.a.group.position.x = lerp(-3.1, 2.5, EASE.inOutCubic(u));
       mbut.a.group.position.z = lerp(1.3, 1.15, u);
-      mbut.a.group.position.y = Math.sin(u * Math.PI) * 3.1;
+      mbut.a.group.position.y = Math.sin(u * Math.PI) * 2.85;
       mbut.a.group.rotation.y = 1.25 - u * .55;
     } else {
-      pose(mbut, poseKeys(lt, [[2.0, LAND_DEEP], [2.35, P('cheer', { rootY: .16 }), 'outBack'], [2.85, P('lava-arms-out')]]), t);
-      mbut.a.group.position.set(2.5, Math.abs(Math.sin((lt - 2.0) * 7)) * .26, 1.15);
+      pose(mbut, poseKeys(lt, [[2.0, LAND_DEEP], [2.35, P('cheer', { rootY: .03 }), 'outBack'], [2.85, P('lava-arms-out')]]), t);
+      mbut.a.group.position.set(2.5, 0, 1.15);
       mbut.a.group.rotation.y = .7;
     }
     // Bayangan menunggu: tepuk bergelombang makin cepat, lompat kecil
-    clap(bayangan, lt, t, .3, 1.25);
+    clap(bayangan, lt, t, 1);
     bayangan.a.group.position.x = 4.6; bayangan.a.group.position.z = .9;
-    bayangan.a.group.rotation.y = -.75 + Math.sin(lt * 3.4) * .18;
-    clap(warga, lt, t, 2.2);
+    bayangan.a.group.rotation.y = -.75;
+    standCalm(warga, lt, t, 2);
   });
 
 // 16 LAPANGAN low-angle hero — Mbut berdiri di tengah matahari
@@ -1111,19 +1175,14 @@ defShot('lapangan',
   },
   (lt, t, tg) => {
     // dada terbuka: lengan melebar naik perlahan, napas besar, lompat cheer akhir
-    if (lt < 1.9) {
-      const k = EASE.inOutCubic(clamp01(lt / 1.5));
-      pose(mbut, blendPose(P('stand', { head: [10, 0], torso: 8 }),
-        P('lava-arms-out', { armL: [86, 72], armR: [86, 72], elbowL: -12, elbowR: -12, head: [-18, 0], torso: -12, rootY: .14, squash: 1.08 }), k), t);
-      mbut.a.group.position.y = Math.sin(lt * 2.6) * .07 + k * .12;
-      mbut.a.group.rotation.y = Math.sin(lt * 1.8) * .14;
-    } else {
-      bigJump(mbut, lt, t, 1.95, .95, 1.35);
-      mbut.a.group.rotation.y = Math.sin((lt - 1.95) * 3.6) * .3;
-    }
-    clap(bayangan, lt, t, 1.1);
-    bayangan.a.group.rotation.y = .6 + Math.sin(lt * 3) * .15;
-    alive(warga, lt, t, 2.6);
+    const k = EASE.inOutCubic(clamp01((lt - .25) / 1.4));
+    pose(mbut, blendPose(P('stand', { head: [8, -4], torso: 6 }),
+      P('lava-arms-out', { armL: [74, 64], armR: [68, 68], elbowL: -16, elbowR: -12, head: [-13, 3], torso: -8, rootY: .04, squash: 1.02 }), k), t);
+    mbut.a.group.position.y = 0;
+    mbut.a.group.rotation.y = -.06 + k * .1;
+    clap(bayangan, lt, t, 2);
+    bayangan.a.group.rotation.y = .6;
+    alive(warga, lt, t, 3);
   });
 
 // 17 LAPANGAN orbit — bayangan berjalan pulang, menempel di kaki Mbut
@@ -1140,12 +1199,12 @@ defShot('lapangan',
     if (lt < tg + .4) {
       posKeys(bayangan, lt, [[0, 4.9, .7, -1.3], [tg + .1, .15, 1.05, -1.45]]);
       runPose(bayangan, t, .5, false);
-      bayangan.a.group.position.y = Math.abs(Math.sin(t * 7)) * .1;
+      bayangan.a.group.position.y = 0;
       bayangan.a.group.scale.set(1, 1 - home * .72, 1);
     } else {
       // sudah menempel: siluet gepeng di tanah mengikuti kaki, grin mengintip
       pose(bayangan, P('crouch', { head: [-24, 0] }), t);
-      bayangan.a.group.scale.set(1.3, .3 + Math.sin(lt * 4) * .03, 1.1);
+      bayangan.a.group.scale.set(1.3, .3, 1.1);
       bayangan.a.group.position.set(.1, 0, 1.7);
       bayangan.a.group.rotation.y = .55;
     }
@@ -1160,10 +1219,10 @@ defShot('lapangan',
     // Mbut menyambut: reach -> menunduk lihat kaki -> cheer lega
     pose(mbut, poseKeys(lt, [[0, P('lava-arms-out')], [tg - .5, REACH_FWD],
       [tg + .35, P('crouch', { head: [30, 0], armL: [60, 30], armR: [60, 30], rootY: -.7 })],
-      [2.75, P('cheer', { rootY: .16 }), 'outBack'], [3.25, P('lava-arms-out')]]), t);
-    mbut.a.group.position.y = lt > 2.6 ? Math.abs(Math.sin((lt - 2.6) * 7)) * .3 : Math.abs(Math.sin(lt * 4.5)) * .1;
-    mbut.a.group.rotation.y = .55 + Math.sin(lt * 2.4) * .15;
-    clap(burum, lt, t, .7);
+      [2.75, P('cheer', { rootY: .03 }), 'outBack'], [3.25, P('lava-arms-out')]]), t);
+    mbut.a.group.position.y = 0;
+    mbut.a.group.rotation.y = .55;
+    clap(burum, lt, t, 1);
   });
 
 // 18 DINDING push-in ECU — bayangan raksasa di dinding, lebih tinggi
@@ -1177,19 +1236,17 @@ defShot('dinding',
   (lt, t, tg) => {
     // Raksasa tumbuh di dinding: skala naik, lengan melebar, sway besar
     const grow = .72 + .62 * EASE.outBack(clamp01((lt - .35) / (tg + .3)), 1.4);
-    const k = .5 + .5 * Math.sin(lt * 3.8);
-    pose(raksasa, blendPose(
-      P('lava-arms-out', { armL: [70, 84], armR: [70, 84], head: [-6, 12], torsoYaw: -16, hipRoll: -7, rootY: .1 }),
-      P('cheer', { armL: [152, 56], armR: [160, 46], head: [-12, -12], torsoYaw: 16, hipRoll: 7, rootY: .2, squash: 1.08 }), k), t);
+    pose(raksasa, poseKeys(lt, [[0, P('stand', { armL: [24, 34], armR: [18, 38], head: [-4, 8], torsoYaw: -6 })],
+      [tg, P('lava-arms-out', { armL: [96, 66], armR: [88, 72], elbowL: -18, elbowR: -24, head: [-9, -6], torsoYaw: 7, hipRoll: 3, rootY: .03 }), 'inOutCubic'],
+      [2.95, P('lava-arms-out', { armL: [88, 62], armR: [94, 68], elbowL: -22, elbowR: -18, head: [-8, 2], torsoYaw: 4, hipRoll: 2, rootY: .03 }), 'inOutCubic']]), t);
     raksasa.a.group.scale.setScalar(grow);
-    raksasa.a.group.position.set(2.3 + Math.sin(lt * 1.9) * .35,
-      Math.abs(Math.sin(lt * 3.8)) * .22, -4.6);
-    raksasa.a.group.rotation.y = -.12 + Math.sin(lt * 1.9) * .14;
+    raksasa.a.group.position.set(2.3, 0, -4.6);
+    raksasa.a.group.rotation.y = -.12;
     // Mbut menengadah -> recoil kaget di trigger TINGGI -> stagger
     pose(mbut, poseKeys(lt, [[0, P('cheer')], [.9, P('stand', { head: [-20, 6], armL: [36, 36], armR: [36, 36] })],
       [tg + .2, RECOIL_BIG, 'outBack'], [2.5, P('panic')], [2.95, STAGGER_B]]), t);
     mbut.a.group.position.set(-1.5 - clamp01((lt - tg) / .7) * .9,
-      Math.abs(Math.sin(lt * 6.6)) * .16, 1.6);
+      0, 1.6);
     mbut.a.group.rotation.y = .3 + clamp01((lt - tg) / .7) * .35;
   });
 
@@ -1205,32 +1262,32 @@ defShot('dinding',
     expr(burum, [[STARTS[18], 'kaget']]);
   },
   (lt, t, tg) => {
-    // bayangan warga: profil menyamping -> MENOLEH ke kamera di trigger
-    const turn = EASE.outBack(clamp01((lt - tg + .15) / .55), 1.8);
-    for (const [c, from, ph] of [[bayW1, 1.35, 0], [bayW2, -1.35, 1.4]]) {
-      const k = .5 + .5 * Math.sin(lt * 4.4 + ph);
-      pose(c, blendPose(P('lava-arms-out', { head: [0, 14] }),
-        P('stand', { armL: [52, 58], armR: [52, 58], head: [-8, -10], rootY: .1, squash: 1.06 }), k), t);
-      c.a.group.rotation.y = lerp(from, 0, turn) + Math.sin(lt * 3 + ph) * .08;
-      c.a.group.position.y = Math.abs(Math.sin(lt * 4.4 + ph)) * .16;
+    // bayangan warga + raksasa menoleh ke kamera BERGANTIAN (tidak serempak),
+    // lalu berdiri diam; warga menoleh bingung pada waktu beda-beda
+    for (const [c, from, delay] of [[bayW1, 1.35, 0], [bayW2, -1.35, .38]]) {
+      const turn = EASE.inOutCubic(clamp01((lt - tg + .15 - delay) / .6));
+      pose(c, poseKeys(lt, [[0, P('stand', { armL: [16, 30], armR: [10, 34], head: [0, 10] })],
+        [tg + delay + .5, P('stand', { armL: [30, 38], armR: [24, 42], head: [-5, -6], rootY: .01 }), 'inOutCubic'],
+        [3.15, P('stand', { armL: [22, 34], armR: [28, 38], head: [-4, 3], rootY: .01 }), 'inOutCubic']]), t);
+      c.a.group.rotation.y = lerp(from, 0, turn);
+      c.a.group.position.y = 0;
     }
-    // raksasa Mbut di dinding ikut menoleh + sway
-    pose(raksasa, blendPose(STRUT_A, STRUT_B, .5 + .5 * Math.sin(lt * 3.6)), t);
+    const turnR = EASE.inOutCubic(clamp01((lt - tg - .55) / .7));
+    pose(raksasa, poseKeys(lt, [[0, P('stand', { armL: [30, 40], armR: [24, 44], head: [-5, 8], torsoYaw: -7 })],
+      [tg + .8, P('lava-arms-out', { armL: [78, 60], armR: [72, 64], head: [-8, -4], torsoYaw: 5, rootY: .02 }), 'inOutCubic'],
+      [3.15, P('lava-arms-out', { armL: [72, 58], armR: [78, 62], head: [-7, 2], torsoYaw: 3, rootY: .02 }), 'inOutCubic']]), t);
     raksasa.a.group.scale.setScalar(1.28);
-    raksasa.a.group.rotation.y = lerp(.9, 0, turn);
-    raksasa.a.group.position.y = Math.abs(Math.sin(lt * 3.6)) * .18;
-    // Mbut menoleh duluan, lalu recoil saat semua ikut menoleh
-    pose(mbut, poseKeys(lt, [[0, P('stand')], [.7, P('stand', { head: [0, 26], torsoYaw: 24, armL: [30, 40], armR: [30, 40] })],
-      [tg + .2, RECOIL_BIG, 'outBack'], [3.15, P('panic')]]), t);
-    mbut.a.group.rotation.y = .1 + Math.sin(clamp01(lt / 1.2) * Math.PI) * .75
-      - clamp01((lt - tg) / .6) * .55;
-    mbut.a.group.position.y = Math.abs(Math.sin(lt * 5.6)) * .14;
-    // warga: goyang bingung, tangan naik pelan (tidak patung)
-    for (const [c, ph] of [[warga, 0], [wargaHijab, 2.0], [burum, 4.0]]) {
-      const k = .5 + .5 * Math.sin(lt * 4.2 + ph);
-      pose(c, blendPose(P('shrug', { head: [4, 14] }), P('wave', { head: [4, -14], rootY: .1 }), k), t);
-      c.a.group.position.y = Math.abs(Math.sin(lt * 4.2 + ph)) * .15;
-      c.a.group.rotation.y = (c === warga ? .3 : c === wargaHijab ? -.3 : .5) + Math.sin(lt * 2.6 + ph) * .16;
+    raksasa.a.group.rotation.y = lerp(.9, 0, turnR);
+    raksasa.a.group.position.y = 0;
+    // Mbut menoleh duluan, lalu mundur kaget saat semua ikut menoleh
+    pose(mbut, poseKeys(lt, [[0, P('stand')], [.7, P('stand', { head: [0, 22], torsoYaw: 18, armL: [24, 34], armR: [18, 38] })],
+      [tg + .2, RECOIL_BIG, 'outBack'], [3.15, P('panic', { armL: [112, 42], armR: [96, 50] })]]), t);
+    mbut.a.group.rotation.y = .1 + Math.sin(clamp01(lt / 1.2) * Math.PI) * .6
+      - clamp01((lt - tg) / .6) * .45;
+    mbut.a.group.position.y = 0;
+    for (const [c, seed] of [[warga, 1], [wargaHijab, 2], [burum, 3]]) {
+      standCalm(c, lt, t, seed);
+      c.a.group.rotation.y = c === warga ? .3 : c === wargaHijab ? -.3 : .5;
     }
   });
 
@@ -1242,19 +1299,20 @@ defShot('kartu',
     expr(mbut, [[STARTS[19], 'kaget'], [TRIG[19], 'bingung']]);
   },
   (lt, t, tg) => {
-    // joget berpasangan cermin, lalu tunjuk kamera di trigger SIAPA
-    if (lt < tg + .25) {
+    // goyang kecil santai tempo beda (bukan cermin serempak), lalu
+    // tunjuk kamera bergantian: Mbut dulu, bayangan menyusul
+    if (lt < tg + .3) {
       dance(mbut, lt, t, 0, .18, .2);
-      dance(bayangan, lt, t, Math.PI, -.18, .2);
-      mbut.a.group.position.x = -2.1 + Math.sin(lt * 3.6) * .35;
-      bayangan.a.group.position.x = 2.1 - Math.sin(lt * 3.6) * .35;
+      dance(bayangan, lt, t, 2, -.18, .55);
+      mbut.a.group.position.x = -2.1; bayangan.a.group.position.x = 2.1;
     } else {
-      for (const [c, x, ry] of [[mbut, -2.1, .18], [bayangan, 2.1, -.18]]) {
-        pose(c, poseKeys(lt, [[tg + .25, DANCE_A],
-          [tg + .65, P('point', { armL: [88, 14], elbowL: -4, armR: [88, 14], elbowR: -4, head: [-6, 0], torso: 10, rootY: .1, squash: 1.06 }), 'outBack'],
-          [2.6, P('cheer', { rootY: .16 })], [3.1, P('lava-arms-out')]]), t);
-        c.a.group.position.set(x, Math.abs(Math.sin(lt * 6.4)) * .24, .6);
-        c.a.group.rotation.y = ry + Math.sin(lt * 3.2) * .14;
+      for (const [c, x, ry, delay] of [[mbut, -2.1, .18, 0], [bayangan, 2.1, -.18, .32]]) {
+        pose(c, poseKeys(lt, [[tg + .3 + delay, P('stand', { head: [-3, -4] })],
+          [tg + .75 + delay, P('point', { armL: [24, 22], elbowL: -18, armR: [86, 12], elbowR: -6, head: [-5, -3], torso: 7, rootY: .01 }), 'outBack'],
+          [2.7 + delay * .5, P('stand', { armL: [52, 44], armR: [60, 40], head: [-6, 3], rootY: .02 }), 'inOutCubic'],
+          [3.1, P('lava-arms-out', { head: [-5, -2] })]]), t);
+        c.a.group.position.set(x, 0, .6);
+        c.a.group.rotation.y = ry;
         c.a.group.rotation.z = 0;
       }
     }
