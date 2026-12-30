@@ -33,6 +33,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { drawFace, drawFaceParams, expressionAt, validateExpressionChain } from './faces.js';
 import { resolvePose } from './poses.js';
 import { resolvePreset } from './presets.js';
+import { makeHair, HAIR_MODELS } from './hair.js';
 
 const D = Math.PI / 180;
 
@@ -307,6 +308,79 @@ function hairCap(hairMat) {
   }
   return g;
 }
+// Rambut penuh menutupi kepala (permintaan Iyan 2026-12-29 untuk Dimas:
+// "gabisakah rambutnya bagusin menutupi kepala"). Cangkang ellipsoid
+// parametrik mengikuti bentuk kepala blok: garis rambut depan tinggi di
+// atas alis, sisi turun menutup atas telinga, belakang turun ke tengkuk.
+// Jambang ellipsoid menyatu dengan cap (bukan blok kotak = terbaca headset).
+function fullHair(hairMat, preset) {
+  const g = new THREE.Group();
+  const shellMat = hairMat.clone(); shellMat.side = THREE.DoubleSide;
+  const C = { x: 0, y: 0.14, z: -0.03 }, R = { x: 0.98, y: 0.68, z: 0.77 };
+  const thetaMax = (a) => { // a=0 depan, ±π/2 samping, π belakang
+    const c = Math.cos(a);
+    return 1.78 - 0.80 * Math.max(c, 0) ** 1.4 + 0.35 * Math.max(-c, 0) ** 1.2;
+  };
+  const pointAt = (a, th, lift = 0) => {
+    const w = 1 + 0.018 * Math.sin(a * 5 + th * 2.2); // gelombang halus, bukan helm mulus
+    return new THREE.Vector3(
+      C.x + (R.x + lift) * w * Math.sin(th) * Math.sin(a),
+      C.y + (R.y + lift) * Math.cos(th),
+      C.z + (R.z + lift) * w * Math.sin(th) * Math.cos(a));
+  };
+  const SEG_A = 72, SEG_T = 26, pos = [], idx = [];
+  for (let i = 0; i <= SEG_A; i++) {
+    const a = i / SEG_A * Math.PI * 2, tm = thetaMax(a);
+    for (let j = 0; j <= SEG_T; j++) {
+      const p = pointAt(a, j / SEG_T * tm);
+      pos.push(p.x, p.y, p.z);
+    }
+  }
+  for (let i = 0; i < SEG_A; i++) for (let j = 0; j < SEG_T; j++) {
+    const a0 = i * (SEG_T + 1) + j, b0 = a0 + SEG_T + 1;
+    idx.push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1);
+  }
+  const shellGeo = new THREE.BufferGeometry();
+  shellGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  shellGeo.setIndex(idx); shellGeo.computeVertexNormals();
+  g.add(mesh(shellGeo, shellMat));
+  // tepi bawah cangkang diberi ketebalan: garis rambut rapi, bukan kertas
+  const rimPts = [];
+  for (let i = 0; i < SEG_A; i++) { const a = i / SEG_A * Math.PI * 2; rimPts.push(pointAt(a, thetaMax(a), -0.01)); }
+  const rim = mesh(new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3(rimPts, true), 140, 0.055, 8, true), hairMat);
+  g.add(rim);
+  // volume mahkota + poni menyapu ke samping (belah samping), ujung di atas alis
+  const crown = ball(0.90, hairMat, 1.04, 0.56, 0.84);
+  crown.position.set(0, 0.52, -0.12); g.add(crown);
+  const fringe = [[-0.60, 0.50, 0.42, 0.30], [-0.30, 0.55, 0.52, 0.16], [0.02, 0.57, 0.55, 0.02],
+    [0.34, 0.55, 0.52, -0.14], [0.62, 0.49, 0.40, -0.30]];
+  for (const [x, y, z, rz] of fringe) {
+    const lock = ball(0.34, hairMat, 1.18, 0.44, 0.58);
+    lock.position.set(x, y, z); lock.rotation.z = rz; lock.rotation.y = -x * 0.55; g.add(lock);
+  }
+  // sisi + jambang menyatu, belakang sampai tengkuk
+  for (const s of [-1, 1]) {
+    const side = ball(0.46, hairMat, 0.26, 0.74, 1.28);
+    side.position.set(s * 0.90, 0.10, -0.16); g.add(side);
+    const burn = ball(0.24, hairMat, 0.42, 1.30, 0.55); // jambang runcing di depan telinga
+    burn.position.set(s * 0.89, -0.08, 0.30); burn.rotation.x = 0.10; g.add(burn);
+  }
+  const back = ball(0.80, hairMat, 1.13, 0.80, 0.44);
+  back.position.set(0, 0.02, -0.56); g.add(back);
+  // alur helai di mahkota: garis tipis lebih terang mengikuti sapuan rambut
+  const strandMat = plastic(shadeOf(preset.hair, 2.1), { roughness: 0.9 });
+  for (const xo of [-0.55, -0.28, 0, 0.28, 0.55]) {
+    const pts = [];
+    for (let k = 0; k <= 10; k++) {
+      const z = 0.52 - k / 10 * 1.12, x = xo * (1 - Math.abs(z) * 0.18) + z * -0.10;
+      const q = Math.max(0.04, 1 - (x / R.x) ** 2 - ((z - C.z) / R.z) ** 2);
+      pts.push(new THREE.Vector3(x, C.y + R.y * Math.sqrt(q) + 0.035, z));
+    }
+    g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.020, 6), strandMat));
+  }
+  return g;
+}
 function messyHair(hairMat) {
   const g = hairCap(hairMat);
   const spikes = [[-0.5, 0.78, 0.05, -0.45], [-0.18, 0.88, 0.15, -0.12], [0.16, 0.90, 0.0, 0.18],
@@ -318,13 +392,253 @@ function messyHair(hairMat) {
   return g;
 }
 
+
+// Hijab syar'i kain (perbaikan Iyan 2026-12-29: "karakter cewe hijabnya
+// benerin"). Mengganti tiga blok kaku lama (terbaca celemek/helm) dengan
+// kain parametrik tulisan Mat sendiri: cangkang mengikuti kepala,
+// bingkai wajah oval rapi, cape bahu menutup leher, drape dada dan
+// punggung berlipatan lembut + tekstur kain + hem. Wajah bebas penuh,
+// rambut/leher/dada tertutup, samping+belakang sampai bahu. Drape
+// belakang berhenti di atas tas kurir dan ekor sampingnya di luar lebar
+// tas, jadi tidak tembus tas/jaket. Anak headGroup: nempel semua pose.
+// Dihaluskan (Iyan 2026-12-29: "bikin lebih smooth dong kerudungnya"):
+// segmen geometri rapat + normal smooth, lipatan frekuensi rendah
+// amplitudo kecil, tekstur pita lipatan kontras rendah, material sheen
+// kain, panel samping melengkung mengikuti kepala->bahu (bukan tirai
+// rata), hem drape rapi tanpa gelombang ruffle kasar.
+function hijabFabricTexture(base) {
+  const tex = labelTexture((ctx, size) => {
+    const c = new THREE.Color(base);
+    const css = (f) => { const d = c.clone().multiplyScalar(f).convertLinearToSRGB();
+      return `rgb(${Math.min(255,d.r*255)|0},${Math.min(255,d.g*255)|0},${Math.min(255,d.b*255)|0})`; };
+    ctx.fillStyle = css(1); ctx.fillRect(0, 0, size, size);
+    // lipatan vertikal SANGAT lembut: gelombang lebar kontras rendah,
+    // terbaca gradasi kain mulus, bukan pita bergaris
+    for (let x = 0; x < size; x += 2) {
+      const k = 0.972 + 0.045 * (0.5 + 0.5 * Math.sin(x / size * Math.PI * 5 + Math.sin(x*0.02)*0.5));
+      ctx.fillStyle = css(k); ctx.fillRect(x, 0, 2, size);
+    }
+    // gradasi vertikal halus: atas sedikit terang, bawah sedikit dalam
+    const grad = ctx.createLinearGradient(0, 0, 0, size);
+    grad.addColorStop(0, 'rgba(255,255,255,0.07)');
+    grad.addColorStop(1, 'rgba(0,0,0,0.06)');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, size, size);
+    // anyaman kain sangat halus
+    ctx.globalAlpha = 0.045; ctx.fillStyle = css(0.78);
+    for (let y = 0; y < size; y += 3) ctx.fillRect(0, y, size, 1);
+    ctx.globalAlpha = 0.035; ctx.fillStyle = '#ffffff';
+    for (let x = 0; x < size; x += 3) ctx.fillRect(x, 0, 1, size);
+    ctx.globalAlpha = 1;
+  }, 512);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 2);
+  return tex;
+}
+function clothGrid(nx, ny, pointAt, mat) {
+  const pos = [], uv = [], idx = [];
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+    const p = pointAt(i / nx, j / ny);
+    pos.push(p.x, p.y, p.z); uv.push(i / nx, 1 - j / ny);
+  }
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const a = j * (nx + 1) + i, b = a + nx + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  return mesh(geo, mat);
+}
+function makeHijab(preset) {
+  const g = new THREE.Group();
+  const base = preset.hair || '#e58bb1';
+  const fabric = new THREE.MeshPhysicalMaterial({
+    map: hijabFabricTexture(base), roughness: 0.88, metalness: 0,
+    sheen: 0.55, sheenRoughness: 0.6,
+    sheenColor: new THREE.Color(base).lerp(new THREE.Color('#ffffff'), 0.45),
+    flatShading: false, side: THREE.DoubleSide });
+  const fabricDark = plastic(shadeOf(base, 0.78), { roughness: 0.92, side: THREE.DoubleSide });
+  const fabricLight = plastic(shadeOf(base, 1.14), { roughness: 0.9 });
+  const trimMat = plastic(shadeOf(base, 0.88), { roughness: 0.9 });
+
+  // 1) Cangkang kepala: ellipsoid parametrik, depan berhenti di atas
+  //    alis, samping turun menutup telinga, belakang ke tengkuk.
+  const C = { y: 0.10, z: -0.04 }, R = { x: 1.07, y: 0.74, z: 0.85 }; // di luar sudut kepala blok: kulit tidak menyembul
+  const thetaMax = (a) => { // a=0 depan, ±π/2 samping, π belakang
+    const c = Math.cos(a);
+    // depan dinaikkan (perbaikan Iyan 2026-12-29 "perbaiki bulat depan
+    // wajahnya"): tepi cangkang di dahi harus di ATAS bukaan oval wajah,
+    // kalau tidak ia menyembul di dalam oval terbaca poni bergelombang.
+    return 2.08 - 1.30 * Math.max(c, 0) ** 1.35 + 0.40 * Math.max(-c, 0) ** 1.1;
+  };
+  const shellPoint = (a, th, lift = 0) => {
+    const fold = 1 + 0.007 * Math.sin(a * 5 + th * 1.6) + 0.0035 * Math.sin(a * 11 - th * 1.2);
+    return new THREE.Vector3(
+      (R.x + lift) * fold * Math.sin(th) * Math.sin(a),
+      C.y + (R.y + lift) * Math.cos(th),
+      C.z + (R.z + lift) * fold * Math.sin(th) * Math.cos(a));
+  };
+  g.add(clothGrid(144, 52, (u, v) => {
+    const a = u * Math.PI * 2;
+    return shellPoint(a, v * thetaMax(a));
+  }, fabric));
+  // volume mahkota lembut di bawah cangkang (tidak ada celah kulit/rambut)
+  const crown = ball(0.92, fabric, 1.14, 0.60, 0.84);
+  crown.position.set(0, 0.48, -0.24); g.add(crown); // mundur: tidak menyembul di bukaan wajah
+  // 2) Bingkai wajah: bidang kain PENUH berbentuk cincin oval mulus
+  //    (perbaikan Iyan 2026-12-29 "perbaiki bulat depan wajahnya").
+  //    Versi lama cuma tube cincin tipis melayang + inner cap dahi
+  //    bergelombang terbaca poni/pita. Sekarang: elips dalam = bukaan
+  //    wajah bulat rapi simetris (alis/mata/pipi bebas), elips luar
+  //    melebar menyatu ke cangkang kepala di atas, panel samping di
+  //    kiri-kanan (z mundur membungkus kepala), dan drape dada di
+  //    bawah dagu. Tanpa gelombang: kurva elips murni.
+  // Bukaan diperketat (Iyan 2026-12-29: "jangan keliatan kulitnya"):
+  // oval lama (rx 0,78/ry 0,53) menyisakan dahi kulit lebar di atas
+  // alis, pipi samping, dan dagu. Sekarang tepi kain rapat mengelilingi
+  // fitur wajah saja (alis y~0,33, blush x~±0,71, mulut y~-0,22):
+  // yang kelihatan hanya wajahnya, kulit sekeliling tertutup kain.
+  const faceOval = { cy: -0.06, rx: 0.68, ry: 0.45, ryTop: 0.52, ryBot: 0.42 }; // bukaan rapat, atas lebih tinggi buat ciput
+  const outerOval = { cy: 0.05, rx: 1.03, ry: 0.77 };  // tepi luar kain
+  const ovalPoint = (t, v) => { // v: 0 tepi dalam -> 1 tepi luar
+    const s = Math.sin(t), c = Math.cos(t);
+    const rx = faceOval.rx + (outerOval.rx - faceOval.rx) * v;
+    const ryIn = c > 0 ? faceOval.ryTop : faceOval.ryBot;
+    const ry = ryIn + (outerOval.ry - ryIn) * v;
+    const cy = faceOval.cy + (outerOval.cy - faceOval.cy) * v;
+    // kain tetap DI DEPAN permukaan kepala (z depan kepala 0,68) sampai
+    // melewati lebar kepala, baru membungkus mundur di tepi luar;
+    // kalau mundur terlalu cepat pipi kulit menyembul di luar oval.
+    const zIn = 0.76 - 0.05 * s * s;
+    const zOut = 0.64 - 0.14 * s * s + 0.08 * Math.max(-c, 0);
+    return new THREE.Vector3(s * rx, cy + c * ry,
+      zIn + (zOut - zIn) * v + 0.035 * Math.sin(v * Math.PI));
+  };
+  g.add(clothGrid(176, 26, (u, v) => ovalPoint(u * Math.PI * 2, v), fabric));
+  // hem tipis persis di tepi bukaan: garis oval bersih, bukan cincin lepas
+  const hemOval = [];
+  for (let i = 0; i < 128; i++) {
+    const p = ovalPoint(i / 128 * Math.PI * 2, 0.02); p.z += 0.012; hemOval.push(p);
+  }
+  g.add(mesh(new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3(hemOval, true), 256, 0.028, 16, true), trimMat));
+  // Inner cap (ciput) menutup dahi atas + pelipis sampai tepi oval:
+  // pita kain mengikuti busur atas-samping bukaan, tepi dalamnya sedikit
+  // masuk ke dalam oval, jadi tidak ada kulit dahi/pelipis menyembul
+  // di antara alis dan tepi hijab. Warna sedikit lebih gelap dari hijab.
+  const ciputMat = plastic(shadeOf(base, 0.82), { roughness: 0.95, side: THREE.DoubleSide });
+  g.add(clothGrid(112, 12, (u, v) => {
+    const t = -0.95 + u * 1.90; // busur dahi saja, tidak turun menutup alis/pelipis
+    const p = ovalPoint(t, 0);
+    const pull = 1 - 0.075 * (1 - v) * Math.max(Math.cos(t), 0) ** 0.7
+      - 0.05 * (1 - v) * Math.abs(Math.sin(t)); // tepi dalam di atas alis
+    return new THREE.Vector3(p.x * pull,
+      faceOval.cy + (p.y - faceOval.cy) * pull, p.z + 0.018 + v * 0.01);
+  }, ciputMat));
+
+  // 3) Cape bahu: kain melingkar menutup leher sampai bahu, berlipatan
+  //    radial. Depan mulai di bawah dagu, belakang di atas tas kurir.
+  g.add(clothGrid(144, 32, (u, v) => {
+    const a = u * Math.PI * 2, front = Math.max(Math.cos(a), 0), back = Math.max(-Math.cos(a), 0);
+    const yTop = -0.45 - 0.02 * front - 0.04 * back; // rapat di bawah dagu: leher tidak kelihatan
+    const yBot = -0.94 - 0.04 * front + 0.16 * back; // cape bahu; drape dada/punggung yang panjang
+    const sv = v * v * (3 - 2 * v); // smoothstep: jatuh kain tanpa kink
+    const r = 0.86 + sv * 0.34 + 0.016 * Math.sin(a * 6 + v * 1.6) * v;
+    return new THREE.Vector3(
+      Math.sin(a) * r * 1.04,
+      yTop + (yBot - yTop) * v - 0.05 * Math.sin(v * Math.PI),
+      -0.03 + Math.cos(a) * r * 0.82);
+  }, fabric));
+
+  // 4) Drape dada syar'i: panel kain melengkung mengikuti dada, lipatan
+  //    vertikal lembut, ujung bawah bergelombang meruncing di tengah.
+  //    Berhenti di atas ID card, di depan jaket/strap (tidak tembus).
+  const chestPoint = (u, v) => {
+    const sv = v * v * (3 - 2 * v);
+    const x = (u - 0.5) * (1.18 + sv * 0.42);
+    const hemDip = 0.09 * (1 - Math.abs(u - 0.5) * 2) ** 2; // ujung tengah turun halus
+    const y = -0.60 - sv * (0.78 + hemDip); // hem rapi, tanpa gelombang ruffle
+    const z = 0.64 + 0.15 * Math.sin(sv * Math.PI * 0.72)
+      + 0.020 * Math.sin(u * Math.PI * 5 + v * 1.1) * (0.25 + v)
+      - 0.22 * Math.abs(u - 0.5) ** 1.6;
+    return new THREE.Vector3(x, y, z);
+  };
+  g.add(clothGrid(80, 48, chestPoint, fabric));
+  const hemPts = [];
+  for (let i = 0; i <= 64; i++) hemPts.push(chestPoint(i / 64, 1));
+  g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hemPts), 128, 0.024, 14), trimMat));
+  // 5) Drape punggung: menutup bahu/punggung atas, ekor samping turun
+  //    di luar lebar tas kurir, tengah berhenti di atas tas.
+  const backPoint = (u, v) => {
+    const side = Math.abs(u - 0.5) * 2;
+    const sv = v * v * (3 - 2 * v);
+    const x = (u - 0.5) * (1.45 + sv * 0.55);
+    const y = -0.52 - sv * (0.34 + 0.52 * side ** 1.8); // hem rapi tanpa ruffle
+    const z = -0.66 - 0.16 * Math.sin(sv * Math.PI * 0.7)
+      - 0.018 * Math.sin(u * Math.PI * 5) * v + 0.18 * side ** 2;
+    return new THREE.Vector3(x, y, z);
+  };
+  g.add(clothGrid(80, 44, backPoint, fabric));
+  const backHem = [];
+  for (let i = 0; i <= 64; i++) backHem.push(backPoint(i / 64, 1));
+  g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(backHem), 128, 0.030, 14), trimMat));
+
+  // 6) Panel samping + punggung atas: menutup pipi samping, telinga,
+  //    dan belakang kepala (tidak ada kulit/rambut menyembul), menyatu
+  //    dari cangkang ke cape bahu.
+  // Panel samping+belakang SATU kain melingkar kontinu (smooth):
+  // membungkus ellipsoid kepala dari sisi depan kiri, lewat samping
+  // dan belakang, ke sisi depan kanan — tanpa sambungan/sirip lancip
+  // antar panel. Atas menyempit masuk di bawah cangkang, ke bawah
+  // melebar smoothstep mengikuti bahu, belakang berhenti di atas tas.
+  g.add(clothGrid(160, 48, (u, v) => {
+    const a = 1.02 + u * (Math.PI * 2 - 2.04); // 1,02 = sisi depan, π = belakang
+    const sv = v * v * (3 - 2 * v);
+    const yTop = 0.52 - 0.20 * Math.max(-Math.cos(a), 0) ** 1.2
+      - 0.20 * Math.max(Math.cos(a), 0) ** 2;
+    const yBot = -1.00 - 0.26 * Math.sin(a) ** 2 + 0.10 * Math.max(-Math.cos(a), 0);
+    const y = yTop + (yBot - yTop) * sv;
+    const ripple = 1 + 0.012 * Math.sin(a * 6 + v * 1.5) * v; // lipatan lembut
+    const rx = (0.99 + (1.22 - 0.99) * sv) * ripple; // di luar lebar kepala: kulit tidak menyembul
+    const rz = (0.84 + (0.98 - 0.84) * sv) * ripple;
+    return new THREE.Vector3(Math.sin(a) * rx, y, -0.03 + Math.cos(a) * rz);
+  }, fabric));
+  for (const s of [-1, 1]) { // pengisi sisi kepala: tidak ada segitiga kulit
+    const cheek = ball(0.52, fabric, 0.20, 0.95, 1.25);
+    cheek.position.set(s * 0.88, -0.30, 0.02); g.add(cheek);
+  }
+  const brooch = ball(0.075, plastic('#fdf6ec', { roughness: 0.25 }), 1, 1, 0.55);
+  brooch.position.set(0.60, -0.62, 0.78); g.add(brooch);
+  const broochCore = ball(0.035, plastic('#e8b64c', { metalness: 0.5, roughness: 0.3 }), 1, 1, 0.6);
+  broochCore.position.set(0.60, -0.62, 0.83); g.add(broochCore);
+  return g;
+}
+
 function addHeadAccessory(headGroup, preset, mats) {
   const acc = preset.accessory;
   const col = preset.accessoryColor;
   const g = new THREE.Group();
   g.position.y = 0.70; // pusat kepala
   headGroup.add(g);
-  if (acc === 'beanie') {
+  // Aset rambut runcing bermodel (hair.js): preset.hairModel atau
+  // accessory 'rambut-<model>'. Anak headGroup => nempel semua pose.
+  const hairModel = HAIR_MODELS.includes(preset.hairModel) ? preset.hairModel
+    : (typeof acc === 'string' && HAIR_MODELS.includes(acc.replace(/^rambut-/, ''))
+        ? acc.replace(/^rambut-/, '') : null);
+  if (hairModel) {
+    g.add(makeHair(hairModel, preset.hair));
+    if (acc === 'rambut-ikat') { // ikat merah tipis di atas rambut (Dimas)
+      const ikatMat = plastic(col || '#c0272d', { roughness: 0.85 });
+      const band = mesh(new THREE.TorusGeometry(0.92, 0.065, 10, 44), ikatMat, 0, 0.52, -0.05);
+      band.rotation.x = Math.PI / 2 + 0.05; band.scale.set(1.08, 0.88, 1); g.add(band);
+      const knot = ball(0.14, ikatMat, 1, 0.9, 1);
+      knot.position.set(0.98, 0.52, 0.28); g.add(knot);
+      for (const dz of [0.20, 0.42]) {
+        const tail = block(0.14, 0.44, 0.07, ikatMat, 0.03);
+        tail.position.set(1.04, 0.26, dz); tail.rotation.z = 0.16; g.add(tail);
+      }
+    }
+  } else if (acc === 'beanie') {
     // Beanie hero sampel: kubah RENDAH melebar melewati sisi kepala,
     // brim ribbed tebal, pompom putih besar di tengah atas. Versi
     // pertama kubahnya terlalu tinggi/helm dan pompomnya nyempil.
@@ -407,13 +721,7 @@ function addHeadAccessory(headGroup, preset, mats) {
     const badge = ball(0.19, plastic('#f2b705', { metalness: 0.5, roughness: 0.35 }), 1, 1.15, 0.4);
     badge.position.set(0, 0.70, 0.80); g.add(badge);
   } else if (acc === 'hijab') {
-    const hijabMat = plastic(preset.hair, { roughness: 0.85 });
-    const cover = block(1.92, 1.62, 1.58, hijabMat, 0.42);
-    cover.position.set(0, 0.10, -0.22); g.add(cover); // wajah menonjol di depan
-    const drape = block(1.55, 1.15, 0.42, hijabMat, 0.16); // menutup dada (syar'i)
-    drape.position.set(0, -0.95, 0.42); drape.rotation.x = 0.10; g.add(drape);
-    const backDrape = block(1.55, 1.30, 0.36, hijabMat, 0.16);
-    backDrape.position.set(0, -0.85, -0.62); g.add(backDrape);
+    g.add(makeHijab(preset)); // kain syar'i berlipatan, lihat makeHijab
   } else if (acc === 'sanggul') {
     g.add(hairCap(mats.hair));
     const bun = ball(0.40, mats.hair, 1, 0.92, 1);
@@ -426,6 +734,19 @@ function addHeadAccessory(headGroup, preset, mats) {
     dome.position.y = 0.60; g.add(dome);
     const brim = block(1.0, 0.12, 0.66, capMat, 0.05);
     brim.position.set(0, 0.36, 0.86); g.add(brim);
+  } else if (acc === 'rambut-ikat') {
+    // Rambut hitam penuh menutupi kepala + ikat merah tipis di atas rambut
+    // (pengganti bandana kubah Dimas; wajah tetap kelihatan penuh).
+    g.add(fullHair(mats.hair, preset));
+    const ikatMat = plastic(col || '#c0272d', { roughness: 0.85 });
+    const band = mesh(new THREE.TorusGeometry(0.88, 0.085, 10, 44), ikatMat, 0, 0.44, -0.03);
+    band.rotation.x = Math.PI / 2 + 0.05; band.scale.set(1.08, 0.88, 1); g.add(band);
+    const knot = ball(0.15, ikatMat, 1, 0.9, 1);
+    knot.position.set(0.94, 0.44, 0.30); g.add(knot);
+    for (const dz of [0.20, 0.42]) {
+      const tail = block(0.15, 0.48, 0.07, ikatMat, 0.03);
+      tail.position.set(1.00, 0.16, dz); tail.rotation.z = 0.16; g.add(tail);
+    }
   } else if (acc === 'baret-hijau' || acc === 'bandana') {
     const capMat = plastic(col || (acc === 'baret-hijau' ? '#2f6e3e' : '#1c1c20'));
     const dome = ball(0.86, capMat, 1.06, 0.48, 0.98);
@@ -435,6 +756,18 @@ function addHeadAccessory(headGroup, preset, mats) {
     if (acc === 'baret-hijau') {
       const emblem = ball(0.12, plastic('#f2b705', { metalness: 0.5, roughness: 0.3 }), 1, 1.2, 0.4);
       emblem.position.set(0.46, 0.56, 0.72); g.add(emblem);
+    }
+    if (acc === 'bandana') { // simpul + dua ekor kain di samping, wajah bebas
+      const knot = ball(0.17, capMat, 1, 0.9, 1);
+      knot.position.set(0.86, 0.42, 0.28); g.add(knot);
+      for (const dz of [0.16, 0.42]) {
+        const tail = block(0.16, 0.55, 0.07, capMat, 0.03);
+        tail.position.set(0.94, 0.10, dz); tail.rotation.z = 0.18; g.add(tail);
+      }
+      for (const sd of [-1, 1]) { // jambang rambut hitam di bawah bandana
+        const lock = block(0.16, 0.52, 0.70, mats.hair, 0.07);
+        lock.position.set(sd * 0.88, 0.02, -0.16); g.add(lock);
+      }
     }
   } else if (acc === 'caping') {
     const cone = mesh(new THREE.ConeGeometry(1.45, 0.58, 32), plastic(col || '#d9b36b', { roughness: 0.9 }));
@@ -461,7 +794,9 @@ function addHeadAccessory(headGroup, preset, mats) {
 }
 export const HEAD_ACCESSORIES = ['beanie', 'mahkota', 'helm-pasukan', 'helm-kurir',
   'kopyah', 'topi-polisi', 'hijab', 'sanggul', 'cap', 'topi-merah', 'baret-hijau',
-  'bandana', 'caping', 'topi-koki', 'helm-astronot', 'rambut-acak', 'none'];
+  'bandana', 'rambut-ikat', 'caping', 'topi-koki', 'helm-astronot', 'rambut-acak',
+  'rambut-spiky', 'rambut-poni-samping', 'rambut-mohawk', 'rambut-acak-natural',
+  'rambut-undercut', 'none'];
 
 // Detail dada jas: kemeja putih segitiga + lapel + dasi geometri.
 // Anak torsoGroup: nempel di semua pose, tidak jadi lempeng datar.
@@ -615,6 +950,32 @@ export function makeCharacter(presetInput) {
     outer.position.y = 0.78; torsoGroup.add(outer);
     // panel depan baju tetap terlihat di atas luaran terbuka
     front.position.z = BASE_BODY.torsoD / 2 + 0.10;
+    if (preset.outerItem === 'rompi') { // panel rompi terbuka: kaos tetap kelihatan di tengah
+      const rompiMat = plastic(preset.outerColor || '#333a44');
+      for (const sd of [-1, 1]) {
+        const panel = block(0.62, 1.30, 0.10, rompiMat, 0.05);
+        panel.position.set(sd * 0.58, 0.78, BASE_BODY.torsoD / 2 + 0.13); torsoGroup.add(panel);
+        const pocket = block(0.44, 0.40, 0.09, plastic(shadeOf(preset.outerColor || '#333a44', 1.45)), 0.04);
+        pocket.position.set(sd * 0.58, 0.92, BASE_BODY.torsoD / 2 + 0.20); torsoGroup.add(pocket);
+        const flap = block(0.46, 0.13, 0.10, plastic(shadeOf(preset.outerColor || '#333a44', 0.7)), 0.03);
+        flap.position.set(sd * 0.58, 1.15, BASE_BODY.torsoD / 2 + 0.20); torsoGroup.add(flap);
+        const stripe = block(0.62, 0.15, 0.11, plastic('#f2d13d', { roughness: 0.35 }), 0.03);
+        stripe.position.set(sd * 0.58, 0.34, BASE_BODY.torsoD / 2 + 0.14); torsoGroup.add(stripe);
+      }
+    }
+  }
+  if (preset.toolBelt) { // sabuk perkakas: ikat pinggang + kantong + gagang obeng
+    const belt = block(BASE_BODY.torsoW + 0.10, 0.26, BASE_BODY.torsoD + 0.10,
+      plastic('#5b3a22', { roughness: 0.8 }), 0.05);
+    belt.position.y = 0.06; torsoGroup.add(belt);
+    const buckle = block(0.34, 0.20, 0.07, plastic('#c0c8d4', { metalness: 0.5, roughness: 0.3 }), 0.02);
+    buckle.position.set(0, 0.06, BASE_BODY.torsoD / 2 + 0.08); torsoGroup.add(buckle);
+    for (const sd of [-1, 1]) {
+      const pouch = block(0.42, 0.52, 0.26, plastic('#7a5230', { roughness: 0.85 }), 0.06);
+      pouch.position.set(sd * 0.72, -0.16, 0.52); torsoGroup.add(pouch);
+      const grip = cyl(0.07, 0.07, 0.34, plastic(sd < 0 ? '#c0272d' : '#2b6e8f'));
+      grip.position.set(sd * 0.72, 0.24, 0.52); grip.rotation.z = sd * 0.15; torsoGroup.add(grip);
+    }
   }
 
   // lengan
@@ -637,7 +998,7 @@ export function makeCharacter(presetInput) {
   const jaw = ball(0.82, mats.skin, 1.04, 0.54, 0.78);
   jaw.position.set(0, 0.36, -0.02); headGroup.add(jaw);
   for (const s of [-1, 1]) {
-    if (preset.accessory === 'hijab') continue;
+    if (preset.accessory === 'hijab' || preset.accessory === 'rambut-ikat') continue; // rambut penuh menutup telinga
     const ear = block(0.16, 0.34, 0.34, mats.skin, 0.08);
     ear.position.set(s * (BASE_BODY.headW / 2 + 0.02), 0.64, 0);
     headGroup.add(ear);
@@ -685,6 +1046,22 @@ export function makeCharacter(presetInput) {
     for (const s of [-1, 1]) {
       const strapB = block(0.16, 1.25, 0.07, plastic(preset.bagColor || '#8a5a2b'), 0.03);
       strapB.position.set(s * 0.52, 0.85, BASE_BODY.torsoD / 2 + 0.05); torsoGroup.add(strapB);
+    }
+  } else if (preset.bag === 'tas-perkakas') {
+    const pack = block(1.30, 1.25, 0.62, plastic(preset.bagColor || '#6e4a2f', { roughness: 0.85 }), 0.12);
+    pack.position.set(0, 0.72, -0.84); torsoGroup.add(pack);
+    const flap = block(1.34, 0.42, 0.66, plastic(shadeOf(preset.bagColor || '#6e4a2f', 0.72), { roughness: 0.85 }), 0.08);
+    flap.position.set(0, 1.22, -0.84); torsoGroup.add(flap);
+    const handle = mesh(new THREE.TorusGeometry(0.34, 0.07, 10, 24, Math.PI),
+      plastic('#3a2a1a', { roughness: 0.7 }), 0, 1.42, -0.84);
+    torsoGroup.add(handle);
+    for (const sd of [-1, 1]) { // perkakas menyembul dari tas
+      const shaft = cyl(0.05, 0.05, 0.62, plastic('#c0c8d4', { metalness: 0.5, roughness: 0.3 }));
+      shaft.position.set(sd * 0.42, 1.58, -0.84); shaft.rotation.z = sd * 0.22; torsoGroup.add(shaft);
+      const grip = cyl(0.09, 0.09, 0.30, plastic(sd < 0 ? '#c0272d' : '#e8a13a'));
+      grip.position.set(sd * 0.49, 1.86, -0.84); grip.rotation.z = sd * 0.22; torsoGroup.add(grip);
+      const strapB = block(0.17, 1.25, 0.07, plastic(preset.bagColor || '#6e4a2f'), 0.03);
+      strapB.position.set(sd * 0.54, 0.85, BASE_BODY.torsoD / 2 + 0.16); torsoGroup.add(strapB);
     }
   } else if (preset.bag === 'tas-selempang') {
     const pouch = block(0.80, 0.62, 0.34, plastic(preset.bagColor || '#8a5a2b'), 0.10);
@@ -743,6 +1120,19 @@ export function makeCharacter(presetInput) {
     } else if (id === 'paket') {
       const box = block(0.80, 0.64, 0.64, propMat, 0.05); box.position.y = -0.22; holder.add(box);
       const tape = block(0.82, 0.14, 0.66, plastic('#a87f4f'), 0.02); tape.position.y = -0.22; holder.add(tape);
+    } else if (id === 'kunci-inggris') {
+      holder.position.set(0.10, -0.30, 0.42); holder.rotation.z = -0.42;
+      const steel = plastic(preset.propColor || '#c0c8d4', { metalness: 0.55, roughness: 0.28 });
+      const handleK = block(0.23, 1.25, 0.14, steel, 0.06);
+      handleK.position.y = 0.34; holder.add(handleK);
+      const hole = ball(0.09, plastic('#8a94a4', { metalness: 0.5, roughness: 0.3 }), 1, 1, 0.6);
+      hole.position.set(0, -0.18, 0.04); holder.add(hole);
+      const jaw = mesh(new THREE.TorusGeometry(0.34, 0.14, 12, 28, Math.PI * 1.45), steel, 0, 1.18, 0);
+      jaw.rotation.z = Math.PI * 0.78; holder.add(jaw);
+      const jawTip = block(0.20, 0.30, 0.12, steel, 0.04);
+      jawTip.position.set(0.30, 1.34, 0); jawTip.rotation.z = -0.35; holder.add(jawTip);
+      const screw = cyl(0.10, 0.10, 0.16, plastic('#8a94a4', { metalness: 0.5, roughness: 0.3 }));
+      screw.rotation.x = Math.PI / 2; screw.position.set(0, 0.86, 0.06); holder.add(screw);
     } else if (id === 'wajan') {
       const pan = cyl(0.52, 0.44, 0.16, plastic('#2e2e36', { roughness: 0.35 }));
       pan.position.set(0, -0.12, 0.42); holder.add(pan);
@@ -797,14 +1187,14 @@ export function makeCharacter(presetInput) {
     joints: { body, torsoGroup, headGroup, armL, armR, legL, legR },
     setExpression(name) {
       exprChain = null; lastFaceKey = '';
-      drawFace(faceCanvas, name, { ...preset.face, bandage: preset.bandage ? 1 : 0 });
+      drawFace(faceCanvas, name, { ...preset.face, eyeModel: preset.eyeModel, eyeColor: preset.eyeColor, bandage: preset.bandage ? 1 : 0 });
       faceTex.needsUpdate = true;
       api.expression = name;
       api.expressionState = { face: name, fromFace: name, k: 1, settled: true };
     },
     setExpressionChain(chain, opts = {}) {
       exprChain = chain;
-      exprChainOpts = { parts: { ...preset.face, bandage: preset.bandage ? 1 : 0 }, ...opts };
+      exprChainOpts = { parts: { ...preset.face, eyeModel: preset.eyeModel, eyeColor: preset.eyeColor, bandage: preset.bandage ? 1 : 0 }, ...opts };
       lastFaceKey = '';
       api.updateExpression(opts.t ?? 0);
       return validateExpressionChain(chain, opts);
@@ -818,7 +1208,7 @@ export function makeCharacter(presetInput) {
     updateExpression(t) {
       if (!exprChain) return api.expressionState;
       const s = expressionAt(exprChain, t, exprChainOpts);
-      const key = Object.values(s.params).map((v) => v.toFixed(3)).join(',');
+      const key = Object.values(s.params).map((v) => typeof v === 'number' ? v.toFixed(3) : v).join(',');
       drawParams(s.params, key);
       api.expression = s.face;
       api.expressionState = s;

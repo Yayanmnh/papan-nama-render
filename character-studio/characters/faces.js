@@ -28,7 +28,23 @@ export const EXPRESSIONS = [
   'senyum-lebar', // Sapi'i kedua (Papan Nama): sama seperti smile, mulut lebih lebar
   // ekspresi besar kit lava (film Presiden + katalog studio 2026-12-27):
   'ngantuk', 'bingung', 'melongo', 'panik', 'senang', 'tidur', 'gemas',
+  // aset wajah ekspresi nama Indonesia (2026-12-29, arahan Iyan
+  // "aset wajahnya dong ekspresi"): tinggal setExpression('<nama>').
+  'netral', 'tertawa', 'kaget', 'takut', 'marah', 'curiga', 'sedih',
+  'menangis', 'malu', 'lega', 'fokus', 'jijik', 'pusing', 'melirik',
+  'sombong', 'menahan-tawa',
 ];
+
+// Label Indonesia untuk sheet/katalog aset ekspresi.
+export const EXPRESSION_LABELS_ID = {
+  netral: 'Netral', senang: 'Senang', tertawa: 'Tertawa',
+  kaget: 'Kaget / melongo', melongo: 'Melongo', panik: 'Panik',
+  takut: 'Takut', marah: 'Marah', curiga: 'Curiga', bingung: 'Bingung',
+  sedih: 'Sedih', menangis: 'Menangis', malu: 'Malu', lega: 'Lega',
+  ngantuk: 'Ngantuk', fokus: 'Fokus', jijik: 'Jijik', pusing: 'Pusing',
+  melirik: 'Melirik (side-eye)', sombong: 'Senyum sombong',
+  'menahan-tawa': 'Menahan tawa',
+};
 
 // Parameter wajah. Semua angka supaya bisa di-blend:
 //   browY     posisi alis relatif mata (px, makin negatif makin naik)
@@ -50,6 +66,8 @@ const NEUTRAL = {
   eyeOpen: 0.72, eyeWhite: 0, lidArc: 0, gazeX: 0, eyeX: 0, eyeStar: 0,
   mouthCurve: 0, mouthOpen: 0, mouthW: 27, teeth: 0, mouthDark: 0,
   mouthFlat: 0, wavy: 0, mouthAsym: 0, tear: 0, blush: 0.3, bandage: 0,
+  sweat: 0, noseWrinkle: 0, // keringat pelipis + kerut hidung (jijik)
+  eyeDefaultK: 0, // 0 mata model preset, 1 mata default lama melotot (kaget)
 };
 const P = (over) => ({ ...NEUTRAL, ...over });
 
@@ -86,6 +104,39 @@ export const FACE_PARAMS = {
   tidur: P({ lidArc: 1, browY: -40, browAlpha: 0.35, mouthOpen: 0.45, mouthW: 12, mouthDark: 1, blush: 0.35 }),
   // gemas: mata titik besar + gigi rapat (frame akhir sampel lava)
   gemas: P({ browY: -44, browTilt: -7, browAlpha: 0.8, eyeOpen: 0.92, mouthOpen: 0.55, mouthW: 31, teeth: 1, mouthFlat: 1, blush: 0.4 }),
+  // ---- aset ekspresi nama Indonesia (2026-12-29) ----
+  // netral: alis datar terlihat, mata titik, mulut nyaris lurus
+  netral: P({ browAlpha: 0.85, browTilt: -1, mouthCurve: 0.08, mouthW: 24, blush: 0.25 }),
+  // tertawa: mata lengkung ∩ rapat, mulut D paling lebar + gigi atas
+  tertawa: P({ lidArc: -1, browArc: 0.85, browAlpha: 0.5, mouthCurve: 0.7, mouthOpen: 1.05, mouthW: 48, mouthDark: 1, teeth: 0.85, blush: 0.55 }),
+  // kaget/melongo: alis naik paling tinggi, melotot, mulut O, keringat
+  kaget: P({ browY: -58, browAlpha: 1, eyeOpen: 1, eyeWhite: 1, mouthOpen: 0.9, mouthW: 18, mouthDark: 1, sweat: 0.7, blush: 0.1 }),
+  // takut: alis cemas miring naik, melotot melirik, mulut gelombang kecil
+  takut: P({ browY: -52, browTilt: 16, browAlpha: 1, eyeOpen: 1, eyeWhite: 1, gazeX: -5, wavy: 1, mouthW: 22, sweat: 1, blush: 0 }),
+  // marah: alis turun tajam ke tengah, mata menyipit, gigi rapat cemberut
+  marah: P({ browY: -40, browTilt: -18, browAlpha: 1, eyeOpen: 0.55, mouthCurve: -0.45, mouthOpen: 0.55, mouthW: 31, teeth: 0.9, mouthFlat: 1, blush: 0.15 }),
+  // curiga: satu alis naik, mata menyipit melirik, mulut miring
+  curiga: P({ browY: -47, browTilt: -4, browAsym: 14, browAlpha: 1, gazeX: 7, eyeOpen: 0.5, mouthCurve: -0.1, mouthW: 20, mouthAsym: 0.8 }),
+  // sedih: alis miring naik, mata sayu, cemberut, satu air mata
+  sedih: P({ browY: -48, browTilt: 14, browAlpha: 1, eyeOpen: 0.6, mouthCurve: -0.7, mouthW: 22, tear: 0.7, blush: 0.15 }),
+  // menangis: mata tutup ∪, mulut terbuka menangis, air mata dua sisi
+  menangis: P({ lidArc: 0.9, browY: -46, browTilt: 16, browAlpha: 1, mouthCurve: -0.3, mouthOpen: 0.7, mouthW: 24, mouthDark: 1, tear: 2, blush: 0.35 }),
+  // malu: mata menyipit melirik samping, senyum kecil miring, pipi merah
+  malu: P({ browY: -46, browTilt: 8, browAlpha: 0.7, eyeOpen: 0.5, gazeX: 7, mouthCurve: 0.35, mouthW: 16, mouthAsym: 0.6, blush: 0.95, sweat: 0.4 }),
+  // lega: mata tutup ∪, alis lengkung santai, senyum kecil
+  lega: P({ lidArc: 1, browArc: 0.6, browAlpha: 0.35, mouthCurve: 0.65, mouthW: 28, blush: 0.4 }),
+  // fokus: alis turun konsentrasi, mata tegas, mulut lurus rapat
+  fokus: P({ browY: -42, browTilt: -15, browAlpha: 1, eyeOpen: 0.8, mouthCurve: 0, mouthW: 22, blush: 0.2 }),
+  // jijik: hidung berkerut, mata menyipit melirik menjauh, mulut miring turun
+  jijik: P({ browY: -44, browTilt: -10, browAsym: 8, browAlpha: 1, eyeOpen: 0.42, gazeX: -6, noseWrinkle: 1, mouthCurve: -0.55, mouthW: 20, mouthAsym: 0.9, blush: 0.1 }),
+  // pusing: mata X, mulut gelombang, keringat
+  pusing: P({ browY: -48, browAsym: 10, browAlpha: 0.8, eyeX: 1, wavy: 1, mouthW: 28, sweat: 0.5, blush: 0.2 }),
+  // melirik/side-eye: pupil ke samping, kelopak turun, mulut datar miring
+  melirik: P({ browAlpha: 1, browTilt: -4, gazeX: 13, eyeOpen: 0.5, mouthCurve: 0.05, mouthW: 16, mouthAsym: 1, blush: 0.2 }),
+  // sombong: kelopak turun pede, satu alis naik, grin miring bergigi
+  sombong: P({ browY: -46, browTilt: -6, browAsym: 6, browAlpha: 1, eyeOpen: 0.5, mouthCurve: 0.5, mouthOpen: 0.5, mouthW: 34, teeth: 0.7, mouthAsym: 0.9, blush: 0.2 }),
+  // menahan tawa: mata menyipit lengkung, gigi rapat menahan, pipi merah
+  'menahan-tawa': P({ lidArc: -0.7, browArc: 0.6, browAlpha: 0.7, eyeOpen: 0.45, mouthCurve: 0.45, mouthOpen: 0.3, mouthW: 24, teeth: 1, mouthFlat: 1, blush: 0.6, sweat: 0.5 }),
 };
 
 // Override bagian wajah dari studio (alis/mata/mulut bernama Indonesia).
@@ -120,19 +171,49 @@ const MOUTH_PARTS = {
   gigi: { mouthOpen: 0.58, mouthW: 20, teeth: 1, mouthFlat: 1, mouthCurve: 0 },
 };
 
+// Aset bentuk mata default (2026-12-29, Iyan: "bentuk mata defaultnya
+// boleh yang lain ga?"). Dipasang lewat preset.eyeModel / parts.eyeModel,
+// warna iris preset.eyeColor. Semua model menghormati eyeOpen/lidArc/
+// gazeX ekspresi, jadi ekspresi lama tidak rusak. 'default' = mata lama.
+export const EYE_MODELS = ['default','oval-besar','bulat-kecil','sipit',
+  'almond','titik-minimal','besar','sayu','oval-besar-setengah'];
+// Pilihan Iyan 2026-12-29: "oval besar tapi kelopaknya setengah, gapapa
+// keliatan ngantuk, tapi kalo kaget pake yg default". Model
+// 'oval-besar-setengah' = oval besar beriris, kelopak atas turun setengah
+// (terbaca santai/ngantuk). Khusus ekspresi kaget di bawah, mata otomatis
+// ganti bentuk default lama (oval titik hitam melotot) supaya nendang;
+// ekspresi lain tetap oval besar kelopak setengah.
+export const EYE_SHOCK_EXPRESSIONS = ['kaget', 'melongo', 'panik', 'shock'];
+export const EYE_LABELS_ID = {
+  default:'Default lama (oval titik)', 'oval-besar':'Oval besar beriris',
+  'bulat-kecil':'Bulat kecil', sipit:'Sipit melengkung', almond:'Almond',
+  'titik-minimal':'Titik minimal', besar:'Besar (manusia)',
+  sayu:'Sayu setengah tertutup',
+  'oval-besar-setengah':'Oval besar kelopak setengah (kaget: default lama)',
+};
+
 export function faceParams(name, parts) {
   const p = { ...(FACE_PARAMS[name] || FACE_PARAMS.smile) };
+  p.eyeModel = 'default'; p.eyeColor = '#4a2c17';
   if (parts) {
     if (parts.alis && BROW_PARTS[parts.alis]) Object.assign(p, BROW_PARTS[parts.alis]);
     if (parts.mata && EYE_PARTS[parts.mata]) Object.assign(p, EYE_PARTS[parts.mata]);
     if (parts.mulut && MOUTH_PARTS[parts.mulut]) Object.assign(p, MOUTH_PARTS[parts.mulut]);
     if (parts.bandage) p.bandage = parts.bandage;
+    if (parts.eyeModel && EYE_MODELS.includes(parts.eyeModel)) p.eyeModel = parts.eyeModel;
+    else if (parts.mata && EYE_MODELS.includes(parts.mata)) p.eyeModel = parts.mata;
+    if (parts.eyeColor) p.eyeColor = parts.eyeColor;
   }
+  // kaget/melongo/panik/shock pada model kelopak-setengah -> mata default
+  // lama melotot. Angka 0..1 supaya blend rantai ekspresi crossfade halus
+  // (kelopak membuka jadi melotot), bukan teleport ganti bentuk.
+  p.eyeDefaultK = (p.eyeModel === 'oval-besar-setengah'
+    && EYE_SHOCK_EXPRESSIONS.includes(name)) ? 1 : 0;
   return p;
 }
 
 const BROW_KEYS = ['browY', 'browTilt', 'browArc', 'browAsym', 'browAlpha'];
-const EYE_KEYS = ['eyeOpen', 'eyeWhite', 'lidArc', 'gazeX', 'eyeX', 'eyeStar', 'tear'];
+const EYE_KEYS = ['eyeOpen', 'eyeWhite', 'lidArc', 'gazeX', 'eyeX', 'eyeStar', 'tear', 'sweat', 'noseWrinkle', 'eyeDefaultK'];
 const MOUTH_KEYS = ['mouthCurve', 'mouthOpen', 'mouthW', 'teeth', 'mouthDark',
   'mouthFlat', 'wavy', 'mouthAsym', 'blush', 'bandage'];
 
@@ -149,7 +230,8 @@ const easeOutBack = (k, s = 1.1) => {
 // Blend dua set parameter dengan kemajuan per saluran (alis/mata/mulut
 // bergerak berurutan, bukan barengan — inti leakage).
 export function blendFaceParams(a, b, kBrow, kEye, kMouth) {
-  const out = {};
+  const out = { eyeModel: b.eyeModel || a.eyeModel || 'default',
+    eyeColor: b.eyeColor || a.eyeColor || '#4a2c17' };
   for (const key of BROW_KEYS) out[key] = lerp(a[key], b[key], kBrow);
   for (const key of EYE_KEYS) out[key] = lerp(a[key], b[key], kEye);
   for (const key of MOUTH_KEYS) out[key] = lerp(a[key], b[key], kMouth);
@@ -168,7 +250,11 @@ function scaleIntensity(p, intensity = 3) {
   out.teeth = clamp01(out.teeth);
   out.mouthDark = clamp01(out.mouthDark);
   out.wavy = clamp01(out.wavy);
-  out.tear = clamp01(out.tear);
+  out.tear = Math.min(2, Math.max(0, out.tear)); // 2 = menangis dua sisi
+  out.sweat = clamp01(out.sweat);
+  out.noseWrinkle = clamp01(out.noseWrinkle);
+  out.eyeDefaultK = clamp01(out.eyeDefaultK ?? 0);
+  out.eyeModel = p.eyeModel || 'default'; out.eyeColor = p.eyeColor || '#4a2c17';
   return out;
 }
 
@@ -309,18 +395,152 @@ function drawBrows(ctx, p, cx, eyeY, eyeDX) {
   ctx.restore();
 }
 
-function drawEye(ctx, p, x, y) {
+
+// Bentuk mata per model. Menghormati eyeOpen (kaget membuka lebih lebar,
+// menyipit menutup), gazeX (melirik), dan lidArc ditangani pemanggil.
+function eyeShapePath(ctx, model, x, y, rx, ry, side) {
+  ctx.beginPath();
+  if (model === 'almond' || model === 'sipit' || model === 'sayu') {
+    const lift = model === 'sipit' ? -ry * 0.55 * side : -ry * 0.18 * side;
+    ctx.moveTo(x - rx, y + (side < 0 ? lift : 0));
+    ctx.quadraticCurveTo(x, y - ry * 1.25, x + rx, y + (side > 0 ? lift : 0));
+    ctx.quadraticCurveTo(x, y + ry * 1.05, x - rx, y + (side < 0 ? lift : 0));
+  } else {
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  }
+  ctx.closePath();
+}
+
+// Oval besar kelopak setengah: bentuk mata = oval besar yang bagian
+// atasnya dipotong garis kelopak turun. Netral (eyeOpen 0,72) kelopak
+// menutup tepat setengah; menyipit/ngantuk kelopak turun lebih jauh,
+// mata membuka (fokus/bingung) kelopak naik sedikit. Kulit di atas garis
+// kelopak adalah kulit wajah asli (canvas transparan), jadi terbaca
+// kelopak beneran, bukan blok warna.
+function halfLidPath(ctx, p, x, y, rx, ry) {
+  const cover = Math.min(0.92, Math.max(0.16, 0.5 + (0.72 - p.eyeOpen) * 0.95));
+  const lidY = y - ry + ry * 2 * cover;
+  // titik potong garis kelopak dengan oval
+  const t = Math.min(1, Math.abs((lidY - y) / ry));
+  const cutX = rx * Math.sqrt(Math.max(0, 1 - t * t));
+  ctx.beginPath();
+  ctx.moveTo(x - cutX, lidY);
+  // garis kelopak: lengkung tipis turun di tengah (kelopak berat)
+  ctx.quadraticCurveTo(x, lidY + ry * 0.16, x + cutX, lidY);
+  // keliling oval bawah dari kanan kembali ke kiri
+  ctx.ellipse(x, y, rx, ry, 0, Math.asin(Math.min(1, Math.max(-1, (lidY - y) / ry))),
+    Math.PI - Math.asin(Math.min(1, Math.max(-1, (lidY - y) / ry))), false);
+  ctx.closePath();
+  return lidY;
+}
+
+function drawEyeModel(ctx, p, x, y, side) {
+  const model = p.eyeModel;
+  const openK = Math.min(1.45, Math.max(0.12, p.eyeOpen / 0.72));
+  const gaze = p.gazeX || 0;
+  const iris = p.eyeColor || '#4a2c17';
+  ctx.save();
+  ctx.strokeStyle = INK; ctx.lineCap = 'round';
+  if (model === 'titik-minimal') {
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.ellipse(x + gaze, y, 6.5, Math.max(2, 8.5 * openK), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore(); return;
+  }
+  const spec = {
+    'oval-besar':  { rx: 21, ry: 25, irisR: 12.5, lash: 5 },
+    'bulat-kecil': { rx: 15, ry: 15, irisR: 8,    lash: 4 },
+    'sipit':       { rx: 23, ry: 11, irisR: 8.5, lash: 5 },
+    'almond':      { rx: 23, ry: 17, irisR: 10.5, lash: 4.5 },
+    'besar':       { rx: 20, ry: 31, irisR: 14.5, lash: 7 },
+    'sayu':        { rx: 22, ry: 18, irisR: 10.5, lash: 5 },
+    'oval-besar-setengah': { rx: 21, ry: 25, irisR: 12.5, lash: 6 },
+  }[model];
+  if (!spec) { ctx.restore(); return; }
+  let ry = spec.ry * (model === 'sipit' ? Math.min(1.9, openK) : openK);
+  if (model === 'sayu') ry = spec.ry * Math.min(1.15, 0.45 + openK * 0.55);
+  // kelopak setengah: ovalnya tetap ukuran oval besar, yang bergerak
+  // garis kelopaknya (mengikuti eyeOpen), bukan ovalnya menyusut.
+  if (model === 'oval-besar-setengah') ry = spec.ry;
+  const rx = spec.rx * (p.eyeOpen > 0.9 ? 1.08 : 1);
+  const shape = () => model === 'oval-besar-setengah'
+    ? halfLidPath(ctx, p, x, y, rx, ry)
+    : eyeShapePath(ctx, model, x, y, rx, ry, side);
+  // putih mata
+  shape();
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+  // iris + pupil terpotong bentuk mata (sayu/kelopak setengah: atas tertutup)
+  ctx.save();
+  shape(); ctx.clip();
+  const iy = y + (model === 'sayu' ? ry * 0.34
+    : model === 'oval-besar-setengah' ? ry * 0.30
+    : model === 'besar' ? ry * 0.08 : 0);
+  ctx.fillStyle = iris;
+  ctx.beginPath(); ctx.ellipse(x + gaze, iy, spec.irisR, spec.irisR * Math.min(1.25, ry / spec.irisR + 0.35), 0, 0, Math.PI * 2); ctx.fill();
+  if (model === 'besar') { // iris dua nada, tetap manusia bukan anime
+    ctx.fillStyle = 'rgba(255,190,120,0.55)';
+    ctx.beginPath(); ctx.ellipse(x + gaze, iy + spec.irisR * 0.45, spec.irisR * 0.72, spec.irisR * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = '#14100c';
+  ctx.beginPath(); ctx.ellipse(x + gaze, iy, spec.irisR * 0.48, spec.irisR * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.ellipse(x + gaze + spec.irisR * 0.36, iy - spec.irisR * 0.42,
+    model === 'besar' ? 4.6 : 3.2, model === 'besar' ? 6 : 4.2, 0, 0, Math.PI * 2); ctx.fill();
+  if (model === 'besar') {
+    ctx.beginPath(); ctx.ellipse(x + gaze - spec.irisR * 0.4, iy + spec.irisR * 0.5, 2.2, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+  // garis mata + bulu mata atas (sayu: garis kelopak turun berat)
+  ctx.lineWidth = spec.lash; ctx.strokeStyle = INK;
+  shape(); ctx.stroke();
+  if (model === 'oval-besar-setengah') {
+    // garis lipatan kelopak di atas garis mata: terbaca kelopak turun,
+    // bukan mata kepotong. Mengikuti posisi kelopak.
+    const cover = Math.min(0.92, Math.max(0.16, 0.5 + (0.72 - p.eyeOpen) * 0.95));
+    const lidY = y - ry + ry * 2 * cover;
+    ctx.save(); ctx.globalAlpha = 0.45; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x - rx * 0.78, lidY - ry * 0.42);
+    ctx.quadraticCurveTo(x, lidY - ry * 0.62, x + rx * 0.78, lidY - ry * 0.42);
+    ctx.stroke(); ctx.restore();
+  } else {
+    ctx.beginPath();
+    const topY = y - ry * (model === 'almond' || model === 'sipit' || model === 'sayu' ? 1.12 : 1);
+    ctx.moveTo(x - rx * 0.92, y - ry * 0.35);
+    ctx.quadraticCurveTo(x, topY - 2, x + rx * 0.92, y - ry * 0.35 - (model === 'sipit' ? 4 * side : 0));
+    ctx.stroke();
+  }
+  if (model === 'sayu') { // bulu mata bawah kelopak sayu
+    ctx.lineWidth = 4;
+    for (const dx of [-0.55, 0, 0.55]) {
+      ctx.beginPath();
+      ctx.moveTo(x + dx * rx, y - ry * 0.95);
+      ctx.lineTo(x + dx * rx * 1.08, y - ry * 0.62);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawEye(ctx, p, x, y, side = 1) {
   ctx.save();
   ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineWidth = 11; ctx.lineCap = 'round';
   const arcK = Math.min(1, Math.abs(p.lidArc));
   const ovalK = (1 - arcK) * (1 - clamp01(p.eyeX)) * (1 - clamp01(p.eyeStar));
-  if (ovalK > 0.02) {
+  const shockK = clamp01(p.eyeDefaultK || 0);
+  if (ovalK > 0.02 && p.eyeModel && p.eyeModel !== 'default' && shockK < 0.98) {
+    ctx.save(); ctx.globalAlpha = ovalK * (1 - shockK);
+    drawEyeModel(ctx, p, x, y, side);
+    ctx.restore();
+  }
+  if (ovalK > 0.02 && (!p.eyeModel || p.eyeModel === 'default' || shockK > 0.02)) {
     ctx.save();
-    ctx.globalAlpha = ovalK;
+    ctx.globalAlpha = ovalK * (p.eyeModel && p.eyeModel !== 'default' ? shockK : 1);
     const white = clamp01(p.eyeWhite);
     const open = Math.max(0.06, p.eyeOpen);
     if (white > 0.02) { // putih mata melotot, memudar masuk (anti bulan sabit)
-      ctx.save(); ctx.globalAlpha = ovalK * white;
+      ctx.save(); ctx.globalAlpha = ovalK * white * (p.eyeModel && p.eyeModel !== 'default' ? shockK : 1);
       ctx.fillStyle = '#ffffff';
       ctx.beginPath(); ctx.ellipse(x, y, lerp(14, 23, white), Math.min(30, lerp(23 * open / 0.72, 29 * open, white)) * (1 - arcK * 0.85), 0, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
@@ -340,9 +560,11 @@ function drawEye(ctx, p, x, y) {
     ctx.save();
     ctx.globalAlpha = arcK;
     const lid = Math.sign(p.lidArc) || 1;
+    const arcW = p.eyeModel === 'titik-minimal' ? 12 : p.eyeModel === 'bulat-kecil' ? 15 : 21;
+    ctx.lineWidth = p.eyeModel === 'besar' ? 13 : 11;
     ctx.beginPath();
-    ctx.moveTo(x - 19, y);
-    ctx.quadraticCurveTo(x, y + lid * 30, x + 19, y);
+    ctx.moveTo(x - arcW, y);
+    ctx.quadraticCurveTo(x, y + lid * 30, x + arcW, y);
     ctx.stroke();
     ctx.restore();
   }
@@ -450,12 +672,45 @@ export function drawFaceParams(canvas, p) {
   ctx.scale(S / 256, S / 256); // koordinat fitur tetap basis 256
   const eyeY = 256 * 0.40, eyeDX = 256 * 0.20, cx = 128;
   drawBrows(ctx, p, cx, eyeY, eyeDX);
-  drawEye(ctx, p, cx - eyeDX, eyeY);
-  drawEye(ctx, p, cx + eyeDX, eyeY);
+  drawEye(ctx, p, cx - eyeDX, eyeY, -1);
+  drawEye(ctx, p, cx + eyeDX, eyeY, 1);
   drawMouth(ctx, p, cx, 256 * 0.67);
   if (p.tear > 0.02) {
-    ctx.save(); ctx.globalAlpha = clamp01(p.tear); ctx.fillStyle = '#7ec8f7';
-    ctx.beginPath(); ctx.ellipse(cx - eyeDX, eyeY + 44, 11, 20 * clamp01(p.tear), 0, 0, Math.PI * 2); ctx.fill();
+    // tear 1 = satu tetes (sedih); tear 2 = aliran dua sisi (menangis)
+    ctx.save(); ctx.fillStyle = '#7ec8f7';
+    if (p.tear > 1.2) {
+      ctx.globalAlpha = 0.85;
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.roundRect(cx + s * eyeDX - 8, eyeY + 16, 16, 52, 8); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + s * eyeDX, eyeY + 78, 11, 16, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    } else {
+      ctx.globalAlpha = clamp01(p.tear);
+      ctx.beginPath(); ctx.ellipse(cx - eyeDX, eyeY + 44, 11, 20 * clamp01(p.tear), 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  if (p.sweat > 0.02) { // tetes keringat di pelipis (takut/panik/malu)
+    ctx.save(); ctx.globalAlpha = clamp01(p.sweat); ctx.fillStyle = '#7ec8f7';
+    for (const [sx, sy, r] of [[-92, -34, 10], [94, -18, 8]]) {
+      ctx.beginPath();
+      ctx.moveTo(cx + sx, eyeY + sy - r * 1.7);
+      ctx.quadraticCurveTo(cx + sx + r, eyeY + sy, cx + sx, eyeY + sy + r * 1.2);
+      ctx.quadraticCurveTo(cx + sx - r, eyeY + sy, cx + sx, eyeY + sy - r * 1.7);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  if (p.noseWrinkle > 0.02) { // kerut hidung jijik, di antara/bawah mata
+    ctx.save(); ctx.globalAlpha = clamp01(p.noseWrinkle);
+    ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    for (const dy of [22, 36]) {
+      ctx.beginPath();
+      ctx.moveTo(cx - 18, eyeY + dy);
+      ctx.quadraticCurveTo(cx, eyeY + dy - 10, cx + 18, eyeY + dy);
+      ctx.stroke();
+    }
     ctx.restore();
   }
   // pipi merona khas gaya lava

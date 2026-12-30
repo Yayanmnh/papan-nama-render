@@ -48,6 +48,15 @@ export const POSES = {
   sleep:   { armL: [10, 20], elbowL: -40, armR: [10, 20], elbowR: -40, legL: -3, kneeL: 4, legR: 3, kneeR: 4, head: [22, 16], torso: 10, rootY: -0.05 },
   dance:   { armL: [150, 40], elbowL: -35, armR: [30, 70], elbowR: -50, legL: -20, kneeL: 30, legR: 18, kneeR: 12, head: [-6, 14], torso: -5, rootY: 0.08 },
   pray:    { armL: [45, 12], elbowL: -95, armR: [45, 12], elbowR: -95, legL: -3, kneeL: 2, legR: 3, kneeR: 2, head: [20, 0], torso: 8, rootY: 0 },
+  // --- Pengembangan gerakan+ukuran 2026-12-30 (Iyan) ---
+  kneel:   { armL: [18, 14], elbowL: -25, armR: [18, 14], elbowR: -25, legL: 78, kneeL: 105, legR: -8, kneeR: 96, head: [18, 0], torso: 14, rootY: -1.05, squash: 0.94 }, // berlutut satu kaki
+  kneelBoth:{ armL: [30, 18], elbowL: -40, armR: [30, 18], elbowR: -40, legL: 70, kneeL: 112, legR: 70, kneeR: 112, head: [22, 0], torso: 18, rootY: -1.25, squash: 0.92 }, // berlutut dua kaki (warga ke GRATIS)
+  fall:    { armL: [155, 55], elbowL: -35, armR: [120, 65], elbowR: -55, legL: -28, kneeL: 35, legR: 38, kneeR: 55, head: [-14, 12], torso: -16, torsoYaw: 14, hipRoll: 8, rootY: 0.35, squash: 1.08 }, // jatuh/terpental
+  loadJump:{ armL: [-38, 22], elbowL: -18, armR: [-38, 22], elbowR: -18, legL: 42, kneeL: 68, legR: 42, kneeR: 68, head: [12, 0], torso: 26, rootY: -0.52, squash: 0.84 }, // anticipation lompat
+  tiptoe:  { armL: [95, 18], elbowL: -12, armR: [95, 18], elbowR: -12, legL: -6, kneeL: 4, legR: 8, kneeR: 6, ankleL: -38, ankleR: -38, head: [-14, 0], torso: -8, rootY: 0.22, squash: 1.10 }, // jinjit meraih
+  stagger: { armL: [70, 75], elbowL: -45, armR: [-20, 70], elbowR: -30, legL: -24, kneeL: 22, legR: 26, kneeR: 34, head: [10, 18], torso: 12, torsoYaw: -16, hipRoll: 10, rootY: -0.08, squash: 0.96 }, // sempoyongan
+  recoil:  { armL: [88, 38], elbowL: -70, armR: [88, 38], elbowR: -70, legL: -20, kneeL: 18, legR: 14, kneeR: 12, head: [-12, 0], torso: -18, rootY: 0.04, squash: 1.05 }, // mundur kaget
+  reach:   { armL: [0, 12], elbowL: -10, armR: [132, 8], elbowR: -6, legL: -10, kneeL: 6, legR: 14, kneeR: 10, head: [-10, -6], torso: -6, torsoYaw: -12, rootY: 0.08, squash: 1.06 },
 };
 
 export const POSE_NAMES = Object.keys(POSES);
@@ -115,3 +124,46 @@ export const EASE = {
   outBack: (x, s = 1.9) => 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2),
   inOutQuint: x => x < 0.5 ? 16 * x ** 5 : 1 - Math.pow(-2 * x + 2, 5) / 2,
 };
+
+// Ukuran karakter: variasi tinggi antar tokoh (preset.scale), proporsi sama,
+// kaki tetap di tanah (scale dari origin kaki). ECU wajah besar diatur kamera,
+// bukan membesarkan kepala (kepala raksasa = karikatur, bukan ukuran).
+export const SIZE_PRESETS = {
+  anak:   { scale: 0.78, label: 'Anak', rasa: 'kecil, dilindungi, komedi skala' },
+  remaja: { scale: 0.92, label: 'Remaja', rasa: 'tokoh utama muda' },
+  dewasa: { scale: 1.00, label: 'Dewasa', rasa: 'standar 5,2 unit' },
+  tinggi: { scale: 1.09, label: 'Tinggi', rasa: 'berwibawa/mengancam ringan' },
+  raksasa:{ scale: 1.35, label: 'Raksasa', rasa: 'ancaman/komedi, beat khusus saja' },
+};
+// Fraksi tinggi frame yang sehat per ukuran shot (cek di preview).
+export const FRAME_OCCUPANCY = {
+  'extreme-wide':[0.15,0.35], wide:[0.4,0.65], medium:[0.55,0.8],
+  'close-up':[0.35,0.6], 'extreme-close-up':[0.55,0.75],
+};
+
+// Sekuens gerakan berkeyframe: anticipation -> aksi -> follow-through -> settle.
+// poseAtSequence(nama,t) deterministik; t dalam detik dari awal sekuens.
+export const MOTION_SEQUENCES = {
+  lompat: { dur: 1.1, keys: [ // jongkok muat -> lepas stretch -> mendarat squash -> pulih
+    [0.00,'stand','inOutCubic'],[0.28,'loadJump','inCubic'],[0.48,'leap','outCubic'],
+    [0.78,'land','inCubic'],[1.10,'stand','outBack']] },
+  jatuh: { dur: 1.2, keys: [
+    [0.00,'stand','inOutCubic'],[0.22,'stagger','outCubic'],[0.55,'fall','inCubic'],
+    [0.85,'land','outCubic'],[1.20,'crouch','settle']] },
+  berlutut: { dur: 1.6, keys: [ // warga ke tokoh GRATIS: sadar -> turun -> tahan
+    [0.00,'stand','inOutCubic'],[0.35,'recoil','outCubic'],[0.95,'kneel','inOutCubic'],
+    [1.60,'kneelBoth','settle']] },
+  kaget: { dur: 0.9, keys: [
+    [0.00,'stand','inOutCubic'],[0.16,'recoil','outCubic'],[0.45,'panic','settle'],[0.90,'stand','inOutCubic']] },
+  meraih: { dur: 1.3, keys: [
+    [0.00,'stand','inOutCubic'],[0.35,'loadJump','inCubic'],[0.70,'tiptoe','outCubic'],[1.30,'reach','settle']] },
+};
+export function poseAtSequence(name, t) {
+  const seq = MOTION_SEQUENCES[name]; if (!seq) return POSES.stand;
+  const tt = Math.min(Math.max(t, 0), seq.dur);
+  let i = 0; while (i < seq.keys.length - 2 && tt > seq.keys[i + 1][0]) i++;
+  const [t0, p0] = seq.keys[i], [t1, p1, easeName] = seq.keys[i + 1];
+  const k = Math.min(Math.max((tt - t0) / Math.max(t1 - t0, 1e-6), 0), 1);
+  const ease = EASE[easeName] || EASE.inOutCubic;
+  return blendPose(POSES[p0], POSES[p1], ease(k));
+}

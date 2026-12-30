@@ -8,8 +8,9 @@ export { makeProp, PROP_CATALOG, PROP_NAMES } from '../props/props.js';
 export { makeCreature } from './creature.js';
 export { makeCat, CAT_POSES, CAT_EXPRESSIONS } from './cat.js';
 export { BASE_CHARACTERS, resolvePreset } from './presets.js';
-export { POSES, POSE_NAMES, blendPose, resolvePose, EASE } from './poses.js';
-export { EXPRESSIONS, FACE_PARAMS, EXPRESSION_CHAINS, TRANSITION_DUR, CHANNEL_LAG,
+export { makeHair, HAIR_MODELS, HAIR_LABELS } from './hair.js';
+export { POSES, POSE_NAMES, blendPose, resolvePose, EASE, SIZE_PRESETS, FRAME_OCCUPANCY, MOTION_SEQUENCES, poseAtSequence } from './poses.js';
+export { EXPRESSIONS, FACE_PARAMS, EYE_MODELS, EYE_LABELS_ID, EXPRESSION_CHAINS, TRANSITION_DUR, CHANNEL_LAG,
   drawFace, drawFaceParams, faceParams, blendFaceParams, expressionAt,
   validateExpressionChain } from './faces.js';
 

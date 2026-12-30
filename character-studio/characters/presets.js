@@ -148,6 +148,36 @@ export const BASE_CHARACTERS = {
     pants: '#f2762e', hair: '#d95f1e', accessory: 'none',
     expression: 'diam', pose: 'duduk-tegak', scale: 0.88, skirt: false,
   },
+  'nara-kurir': {
+    // Karakter baru kode Mat sendiri (2026-12-29, belajar animasi):
+    // kurir cewek kampung — hijab syar'i kain berlipatan (makeHijab,
+    // diperbaiki 2026-12-29) tidak menutup wajah, jaket luaran,
+    // tas kurir di punggung, paket di tangan kanan, ID card.
+    name: 'Nara Kurir', base: 'nara-kurir',
+    skin: '#f0c096', shirt: '#0e9594', shirtPattern: 'solid', outfit: 'kaos',
+    outerItem: 'jaket', outerColor: '#0b6e6d',
+    pants: '#232b3d', hair: '#e58bb1', accessory: 'hijab',
+    bag: 'tas-kurir', bagColor: '#f2762e',
+    prop: 'paket', propColor: '#c9a06b',
+    neckItem: 'id-card',
+    // mata pilihan Iyan 2026-12-29: oval besar kelopak setengah,
+    // kaget/melongo/panik otomatis mata default lama melotot.
+    eyeModel: 'oval-besar-setengah',
+    expression: 'senang', pose: 'stand', scale: 0.97, skirt: false, shoes: '#ffffff',
+  },
+  'dimas-servis': {
+    // Karakter cowok baru kode Mat sendiri (2026-12-29, belajar animasi):
+    // montir muda kampung — rambut poni runcing menyapu samping (aset hair.js) + ikat merah tipis, wajah bebas, rompi kerja,
+    // tas perkakas di punggung, sabuk perkakas, kunci inggris di tangan kanan.
+    name: 'Dimas Servis', base: 'dimas-servis',
+    skin: '#b97a4e', shirt: '#e8a13a', shirtPattern: 'solid', outfit: 'kaos',
+    outerItem: 'rompi', outerColor: '#333a44',
+    pants: '#4a3826', hair: '#1c1410', hairModel: 'poni-samping', accessory: 'rambut-ikat', accessoryColor: '#c0272d',
+    bag: 'tas-perkakas', bagColor: '#6e4a2f',
+    prop: 'kunci-inggris', propColor: '#c0c8d4', toolBelt: true,
+    eyeModel: 'oval-besar-setengah', // pilihan Iyan 2026-12-29, lihat faces.js
+    expression: 'senang', pose: 'stand', scale: 1.03, skirt: false, shoes: '#26221f',
+  },
   'gurita': {
     name: 'Gurita Segmen', base: 'gurita',
     skin: '#8e5bb5', shirt: '#6e3f96', shirtPattern: 'solid',
@@ -163,7 +193,9 @@ const ITEM_ACCESSORY = { kopyah:'kopyah', peci:'kopyah', 'baret-hijau':'baret-hi
   'topi-polisi':'topi-polisi', 'topi-merah':'topi-merah', hijab:'hijab',
   sanggul:'sanggul', 'helm-kurir':'helm-kurir', cap:'cap', caping:'caping',
   mahkota:'mahkota', 'topi-koki':'topi-koki', 'helm-astronot':'helm-astronot',
-  bandana:'bandana', beanie:'beanie', 'helm-pasukan':'helm-pasukan', 'rambut-acak':'rambut-acak' };
+  bandana:'bandana', 'rambut-ikat':'rambut-ikat', beanie:'beanie', 'helm-pasukan':'helm-pasukan', 'rambut-acak':'rambut-acak',
+  'rambut-spiky':'rambut-spiky', 'rambut-poni-samping':'rambut-poni-samping', 'rambut-mohawk':'rambut-mohawk',
+  'rambut-acak-natural':'rambut-acak-natural', 'rambut-undercut':'rambut-undercut' };
 
 export function resolvePreset(preset) {
   // preset boleh string nama dasar, atau objek parsial hasil Studio (menimpa dasar).

@@ -35,6 +35,9 @@ export const ITEM_CATEGORIES = [
     ['mahkota','Mahkota'],['topi-koki','Topi koki'],['helm-astronot','Helm astronot'],
     ['peci','Peci'],['bandana','Bandana'],['beanie','Beanie lava'],
     ['helm-pasukan','Helm pasukan'],['rambut-acak','Rambut acak bangun tidur'],
+    ['rambut-spiky','Rambut spiky natural'],['rambut-poni-samping','Rambut poni samping'],
+    ['rambut-mohawk','Rambut mohawk'],['rambut-acak-natural','Rambut acak natural'],
+    ['rambut-undercut','Rambut undercut jambul'],
   ]},
   { id: 'kacamata', label: 'Kacamata', items: [
     ['kosong','Kosong'],['kacamata-bulat','Kacamata bulat'],
